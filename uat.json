@@ -1,0 +1,21 @@
+{
+  "target": "ReadingList",
+  "expect": {
+    "verdict": "PASSED"
+  },
+  "sources": [
+    "sources/reading-list.md",
+    "sources/full_test.sh"
+  ],
+  "RENAME_updates": [
+    "RENAME_updates/reading-list.md"
+  ],
+  "sea_trials": "inputs/SEA_TRIALS.md",
+  "technology_stack": "inputs/TECHNOLOGY_STACK.md",
+  "acceptance": {
+    "full": [
+      "sh",
+      "sources/full_test.sh"
+    ]
+  }
+}
