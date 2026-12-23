@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "import": {
+    "root": "/home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/sources",
+    "format": "markdown"
+  },
+  "sources": {
+    "full_test.sh": {
+      "state": "current",
+      "versions": [
+        {
+          "commit": "43cec01",
+          "date": "2026-12-22",
+          "hash": "d4b7169755d1b5e6bf7a2a8a452d916a27904219951cacaf9cf1edb7f50f7aa2",
+          "release": "",
+          "state": "consumed",
+          "via": "plan",
+          "ticket": null,
+          "requirements": [
+            {
+              "name": "provide-posix-test-runner",
+              "text": "st-001 requires the application to provide a POSIX-compatible bin/test.sh that exits zero when every automated test passes.",
+              "stories": [
+                "test-runner",
+                "test-coverage"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "reading-list.md": {
+      "state": "current",
+      "versions": [
+        {
+          "commit": "43cec01",
+          "date": "2026-12-22",
+          "hash": "1b61badf71d1b0f24f23ba0873e4fed00b20b5ff927d05b4a4eede34aa515a58",
+          "release": "",
+          "state": "consumed",
+          "via": "plan",
+          "ticket": null,
+          "requirements": [
+            {
+              "name": "add-remove-books",
+              "text": "The reader can add a book with a title and author, view the books in the order added, and remove a book.",
+              "stories": [
+                "add-book",
+                "remove-book",
+                "database",
+                "reading-list-screen"
+              ]
+            },
+            {
+              "name": "reject-empty-fields",
+              "text": "An empty title or author is rejected with a clear error message.",
+              "stories": [
+                "book-validation"
+              ]
+            },
+            {
+              "name": "automated-tests-per-behavior",
+              "text": "The application includes automated tests for each behavior.",
+              "stories": [
+                "test-coverage"
+              ]
+            },
+            {
+              "name": "posix-test-runner",
+              "text": "The completed application provides a POSIX-compatible `bin/test.sh` that runs the complete automated test suite from the application root.",
+              "stories": [
+                "test-runner"
+              ]
+            },
+            {
+              "name": "test-runner-exit-status",
+              "text": "`sh bin/test.sh` exits zero only when every test passes.",
+              "stories": [
+                "test-runner"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

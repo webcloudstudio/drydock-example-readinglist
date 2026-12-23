@@ -1,0 +1,203 @@
+=== BEGIN ARTIFACT TOPOLOGY.md ===
+## Declarations
+
+## story foundation
+summary:      Establish the Python project tree, uv environment, pytest runner, and Flask application factory.
+type:         foundational
+kind:         capability
+phase:        1
+implements:   ARCHITECTURE.md
+covers:       —
+accepts:      st-001
+stack:        python.md, flask.md
+provides:     create_app
+depends:
+acceptance:   yes
+instructions: |
+  Create pyproject.toml and the committed uv.lock, with the .venv created by uv venv.
+  Add the app_server package with create_app() returning a Flask application.
+  Add app_server/testing.py with web_client() returning the Flask test client.
+  Add the startup environment check before third-party imports.
+  Do not add routes or persistence here.
+
+## story database
+summary:      Provide the declared persistence contract for books, using the SQLite engine.
+type:         foundational
+kind:         capability
+phase:        1
+implements:   DATABASE.md
+stack:        persistence.md, sqlite.md, python.md
+provides:     books.create, books.list, books.delete
+depends:      foundation
+acceptance:   yes
+instructions: |
+  Generate the persistence package from DATABASE.md and apply schema.sql to the configured store.
+  The DATABASE step writes no application persistence code.
+  Declare the books table with an integer primary key, a title, and an author.
+
+## story book-validation
+summary:      Reject a book submission whose title or author is empty.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BookValidation.md
+covers:       VALIDATION-001
+accepts:      st-005
+stack:        python.md
+provides:     validate_book
+depends:      foundation
+acceptance:   yes
+instructions: |
+  Provide validate_book(title, author) that returns the accepted title and author with surrounding whitespace removed.
+  An empty or whitespace-only title or author raises a validation error whose message names the empty field.
+
+## story add-book
+summary:      Add a book with a title and author to the reading list.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-AddBook.md
+covers:       BOOK-LIST-001
+accepts:      st-002
+stack:        python.md, flask.md
+provides:     POST /books
+consumes:     validate_book, books.create
+depends:      foundation, database, book-validation
+acceptance:   yes
+instructions: |
+  Accept a JSON body with title and author. Validate them with validate_book before storing.
+  Store the book through books.create and return 201 with the stored book.
+  A validation failure returns 400 with a JSON error message naming the empty field.
+
+## story list-books
+summary:      List the books in the order they were added.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-ListBooks.md
+covers:       BOOK-LIST-002
+accepts:      st-003
+stack:        python.md, flask.md
+provides:     GET /books
+consumes:     books.list
+depends:      foundation, database, add-book
+acceptance:   yes
+instructions: |
+  Return all books ordered by ascending id, which is insertion order, as a JSON list.
+  Return an empty list when no books exist.
+
+## story remove-book
+summary:      Remove a book from the reading list.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-RemoveBook.md
+covers:       BOOK-LIST-003
+accepts:      st-004
+stack:        python.md, flask.md
+provides:     DELETE /books/{id}
+consumes:     books.delete
+depends:      foundation, database, add-book, list-books
+acceptance:   yes
+instructions: |
+  Delete the book with the given id through books.delete.
+  Return 204 when the book is removed. Return 404 when no book has that id.
+  A removed book is absent from GET /books on the next read.
+
+## story reading-list-screen
+summary:      Provide the browser page for adding, viewing, and removing books.
+type:         service
+kind:         capability
+phase:        1
+implements:   SCREEN-ReadingList.md
+accepts:      st-002, st-003, st-004, st-005
+stack:        python.md, flask.md
+provides:     GET /
+consumes:     POST /books, GET /books, DELETE /books/{id}
+depends:      foundation, add-book, list-books, remove-book
+acceptance:   yes
+instructions: |
+  Serve an HTML page at GET / with a form for title and author, the ordered book list, and a remove control per book.
+  The page calls the book routes and shows validation errors returned by POST /books.
+  Styling is plain CSS embedded in the page.
+
+## story test-coverage
+summary:      Provide automated tests covering adding, listing in order, removing, and rejecting empty fields.
+type:         feature
+kind:         test harness
+phase:        1
+implements:   FEATURE-TestCoverage.md
+covers:       TEST-001
+accepts:      st-006
+stack:        python.md
+acceptance:   yes
+depends:      add-book, list-books, remove-book, book-validation, reading-list-screen
+instructions: |
+  Assemble the pytest suite covering each behavior story.
+  Each behavior has at least one test that exercises its route or function through the application.
+  The suite runs with pytest -q from the application root.
+
+## story test-runner
+summary:      Provide the POSIX bin/test.sh runner that executes the complete automated test suite.
+type:         feature
+kind:         test harness
+phase:        1
+implements:   FEATURE-TestRunner.md
+covers:       TEST-002
+accepts:      st-001
+stack:        python.md
+acceptance:   yes
+depends:      foundation, database, book-validation, add-book, list-books, remove-book, reading-list-screen, test-coverage
+instructions: |
+  Create bin/test.sh at the application root as a POSIX sh script.
+  It selects the .venv/bin/python interpreter and runs pytest -q, exiting with that exit status.
+  This is the terminal story. Its acceptance runs the complete suite through sources/full_test.sh with Suite: full.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT DECISIONS.json ===
+[
+  {
+    "id": "Q-001",
+    "type": "text",
+    "severity": "material",
+    "blueprint": "FEATURE-AddBook.md",
+    "story": "add-book",
+    "title": "HTTP status for rejected submissions",
+    "description": "The sources state that an empty title or author is rejected with a clear error message but name no status code. The conventional narrowest contract is used.",
+    "options": [],
+    "system_choice": "Return 400 with a JSON body containing an error message. Successful adds return 201."
+  },
+  {
+    "id": "Q-002",
+    "type": "text",
+    "severity": "low",
+    "blueprint": "FEATURE-BookValidation.md",
+    "story": "book-validation",
+    "title": "Whitespace-only fields",
+    "description": "The sources say empty but do not address whitespace-only values.",
+    "options": [],
+    "system_choice": "Strip surrounding whitespace first. A field that is empty after stripping is rejected."
+  },
+  {
+    "id": "Q-003",
+    "type": "text",
+    "severity": "low",
+    "blueprint": "FEATURE-RemoveBook.md",
+    "story": "remove-book",
+    "title": "Removing an unknown book",
+    "description": "The sources do not state the response for removing a book that does not exist.",
+    "options": [],
+    "system_choice": "Return 404 with a JSON error message."
+  },
+  {
+    "id": "Q-004",
+    "type": "text",
+    "severity": "low",
+    "blueprint": "FEATURE-ListBooks.md",
+    "story": "list-books",
+    "title": "Ordering basis",
+    "description": "Insertion order is required. The sources do not name a timestamp or id.",
+    "options": [],
+    "system_choice": "Order by the autoincrement integer id ascending, which equals insertion order."
+  }
+]
+=== END ARTIFACT ===

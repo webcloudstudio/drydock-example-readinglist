@@ -1,0 +1,83 @@
+I'll start by reading the tree and the governed gate's script, then probe the behaviors the gate doesn't cover.The governed gate is green (111 passed). Now I'll read the application source so the probes call real functions.The routes use `open_database`, which the docstring says does not initialize the schema. I need to check that path on a fresh database, so I'll read the schema, the store's `list` and `delete`, and the template.I've read the routes, validation, store operations, and template. Next I'll write an ephemeral probe under `.drydock-probe` that exercises the real app through its test client against a fresh database. It covers add, list order, remove, empty-field rejection, and the page.The probe ran from `/tmp`, so `os.getcwd()` pointed at the wrong root. I'll derive the root from the script's location and rerun.On a fresh database the app returns 500 with "no such table: books". I'll check whether anything in the product initializes the schema, and capture the top of the probe output that the tail cut off.Nothing in the product calls `initialize_database`; it is defined but never invoked outside the persistence module. I'll check how the test suite gets its tables, then rerun the probe with the schema initialized to separate the behavior from the missing-table problem.With the schema initialized, every behavior works. Without it, the shipped app 500s on every book route. The suite passes green, so I need to see how the tests create their tables and whether they hide this.The suite never creates its own tables. It relies on a "DATABASE step" that provisions the store outside the application, and the product never calls `initialize_database`. Last, I'll confirm that the tests cover each required behavior, which st-006 needs.Every behavior has test coverage. I'll remove my probe directory so the tree is left as I found it, then write the verdicts.```json
+{
+  "criteria": [
+    {
+      "id": "st-001",
+      "verdict": "MET",
+      "rationale": "The governed gate ran bin/test.sh through sources/full_test.sh against this tree and returned exit 0 with 111 passed.",
+      "evidence": [
+        "bin/test.sh:1-16 is a POSIX sh script that runs .venv/bin/python -m pytest -q and propagates its exit status",
+        "governed gate 'full': return_code 0, outcome PASS, stdout '111 passed in 0.71s'"
+      ]
+    },
+    {
+      "id": "st-002",
+      "verdict": "NOT MET",
+      "rationale": "On a fresh store a reader's submission returns 500 and the book is never listed. The add path works only after a schema the product never creates.",
+      "evidence": [
+        "probe on fresh DATABASE_PATH: POST /books {title:'Dune',author:'Herbert'} returned 500; log: 'FEATURE-BOOK-002 failed: no such table: books' (the page and list reads fail the same way)",
+        "app_server/books.py:53-54 and app_server/screen.py:22 call open_database(), which persistence/schema.py:68-69 and persistence/__init__.py:11-16 document as not initializing the schema",
+        "grep: initialize_database is defined at persistence/__init__.py:11 but has no caller anywhere in the product",
+        "persistence/testing.py:14-16 says the store must be 'already provisioned' by an external 'DATABASE step'; the tests therefore pass only because something outside the app creates the table",
+        "probe after initialize_database(): POST returned 201 with id 1, and GET / then contained 'Emma'. The behavior is correct once the schema exists, which is the gap."
+      ]
+    },
+    {
+      "id": "st-003",
+      "verdict": "MET",
+      "rationale": "With the schema provisioned, books are listed in ascending id, which is insertion order, both from GET /books and from the server-rendered page.",
+      "evidence": [
+        "app_server/books.py:59-65 lists via db.books.list(); schema.py:52 sets order=(('id','asc'),)",
+        "probe (provisioned store): after adding Dune then Emma, GET /books returned [Dune id 1, Emma id 2]",
+        "app_server/screen.py:21-25 renders rows in the same store order",
+        "tests/test_list_books.py:51 and tests/test_reading_list_screen.py:140 assert insertion order"
+      ]
+    },
+    {
+      "id": "st-004",
+      "verdict": "MET",
+      "rationale": "With the schema provisioned, DELETE removes the book and the next GET omits it, and a repeat delete returns 404.",
+      "evidence": [
+        "probe (provisioned store): DELETE /books/1 returned 204; the following GET /books returned only Emma; a second DELETE /books/1 returned 404 with a JSON error",
+        "app_server/books.py:68-85 returns 204 on removal and 404 when absent",
+        "tests/test_remove_book.py:57 asserts absence on the next read"
+      ]
+    },
+    {
+      "id": "st-005",
+      "verdict": "MET",
+      "rationale": "An empty or whitespace-only title or author is rejected with 400 and a JSON reason naming the field, and nothing is stored.",
+      "evidence": [
+        "probe: POST {title:'  ',author:'X'} returned 400 {\"error\":\"title must not be empty\"}; POST {title:'X',author:''} returned 400 {\"error\":\"author must not be empty\"}",
+        "app_server/validation.py:27-33 strips and rejects empty values; books.py:45-51 returns 400 before any store call",
+        "tests/test_add_book.py:105-119 assert no book is stored after rejection"
+      ]
+    },
+    {
+      "id": "st-006",
+      "verdict": "MET",
+      "rationale": "Automated tests exist for adding, listing in insertion order, removing, and rejecting empty title or author, and the governed run executed them green.",
+      "evidence": [
+        "tests/test_add_book.py:48-119 covers add and empty-field rejection",
+        "tests/test_list_books.py:51 and tests/test_add_book.py:186 cover insertion-order listing",
+        "tests/test_remove_book.py:45-72 covers removal",
+        "tests/test_validation.py:47-59 covers empty title and author rejection",
+        "governed gate 'full': 111 passed, rc 0"
+      ]
+    }
+  ],
+  "improvements": [
+    "Make the application provision its own store: call persistence.initialize_database() at startup (or in create_app) so a fresh install serves the page and routes instead of 500ing. This is the one defect that blocks st-002, and it also makes st-003 and st-004 hold on a fresh install.",
+    "Add an end-to-end test that starts from an empty DATABASE_PATH, POSTs a book, and reads it back. The current suite depends on an external 'DATABASE step' and so cannot catch this gap.",
+    "Rewrite st-003 and st-004 to name the store precondition (for example 'given a provisioned store') so the criteria state what they assume."
+  ]
+}
+```
+
+**Verdict: st-002 is NOT MET, so the release is blocked. The other five criteria are MET.**
+
+The governed gate is green: `bin/test.sh` exits 0 with 111 tests passing. But the shipped app cannot store a book on a fresh database. `create_app()` never calls `persistence.initialize_database()`, so the first request fails with `no such table: books` and returns 500. The test suite passes only because it runs against a store created outside the product.
+
+With the schema provisioned by hand, the behavior is correct: add returns 201, listing is in insertion order, removal works, and empty fields are rejected with a reason. I graded st-003 and st-004 MET on that basis, but they carry the same provisioning precondition. Fixing the startup initialization resolves st-002 and removes that caveat.
+
+I created the `.drydock-probe` directory for the probe and deleted it afterwards. The tree is unchanged.

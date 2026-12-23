@@ -1,0 +1,21 @@
+Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+Drydock status
+
+  Target          /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList
+  Name            ReadingList
+  Phase           Implement
+  State           9 pending
+  Metadata        planned · approved
+  Sources         2 imported · 9 authored blueprint files
+  Analysis        Ready · 6 stories · 0 questions · 0 blockers
+  Blueprint       ✗  1 errors · 0 warnings
+    ✗  METADATA fields: short_description not set in METADATA.md
+       → Set `short_description:` in ReadingList/METADATA.md to one line describing the project, or run `drydock analyze ReadingList` to have one proposed from the sources.
+  Plan            9 pending
+  Frontier        foundation: Establish the Python project tree, uv environment, pytest runner, and Flask application factory.
+  Workflow        4 steps
+                  Initialize         complete at 2026-12-23T03:31:00.962+00:00
+                  Import             complete at 2026-12-23T03:31:01.093+00:00
+                  Analyze            complete at 2026-12-23T03:31:15.244+00:00
+                  Plan               complete at 2026-12-23T03:34:12.257+00:00
+  Next step       drydock build ReadingList  (frontier: Establish the Python project tree, uv environment, pytest runner, and Flask application factory.)

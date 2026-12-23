@@ -1,0 +1,52 @@
+{
+  "schema_version": 5,
+  "recorded_at": "2026-12-23T03:41:22+00:00",
+  "target": "ReadingList",
+  "verdict": "ERROR",
+  "verdict_line": "ReadingList: ERROR \u2014 Drydock could not judge; this says nothing about the product",
+  "statement": "ReadingList: ERROR \u2014 Drydock could not judge; this says nothing about the product\n  Grader output could not be read: score model output is invalid JSON: content-shaped text outside JSON payload",
+  "complete": false,
+  "governed_gate": {
+    "name": "full",
+    "outcome": "PASS",
+    "argv": [
+      "sh",
+      "sources/full_test.sh"
+    ],
+    "return_code": 0,
+    "duration_ms": 906,
+    "detail": "",
+    "timed_out": false,
+    "build_identity": "4e66b05d212bbb60",
+    "stdout": "........................................................................ [ 64%]\n.......................................                                  [100%]\n111 passed in 0.71s\n",
+    "stderr": ""
+  },
+  "criteria": [],
+  "guardrail_ids": [],
+  "observations": [],
+  "blockers": [],
+  "attestations": [],
+  "kit_faults": [
+    "Grader output could not be read: score model output is invalid JSON: content-shaped text outside JSON payload"
+  ],
+  "warnings": [],
+  "improvements": [],
+  "identities": {
+    "code": "a07a23dce065d5238f90dc9536f481cf95b5dd47",
+    "sea_trials": "0d1c05649d96f906f963f89c12ad5c9c510e8d13a03b81ebff4efd9b9d691e9f",
+    "blueprint": {
+      "ARCHITECTURE.md": "a718efefe53ef2d07e0bae752f5c81b68e6a28a9e19e406b197bfdd8d2012858",
+      "ARCHITECTURE_compact.md": "3dbed1629082edb280d7ab725b652e3a15791fb8550d9852950fb3b493e531c2",
+      "DATABASE.md": "5cdabf88e8b2fcd77bc18c303f083021af739c1b610822d066e40fde12466e35",
+      "DATABASE_compact.md": "6cdb30a708025a5f51155d26cf71a5790a0bd6c4c743368e68a6801462f1a63a",
+      "FEATURE-AddBook.md": "c5fc0f9c7011efd12d710b4cda26341c6e20dadfd93af416e60c8061fe9c3548",
+      "FEATURE-BookValidation.md": "5d01750fa9ac1d6c5b70a96856b56fc91b5dcab0dca530a8d392cb621e284eb4",
+      "FEATURE-ListBooks.md": "3cdcd54efc9f612bbf85b286daa6c76c32cbe0f1674197106a257af6d3fb5356",
+      "FEATURE-RemoveBook.md": "2b85ad4e9005183d202563f3d150644a6a5bd22111cc5c5ce6fc06bced3164b4",
+      "FEATURE-TestCoverage.md": "811140373291692476927ed7ae8d5681a10004565c89e1556f5d9edc62cde501",
+      "FEATURE-TestRunner.md": "657af9431db38ded281c95006547e317a54b075dfef48a91850b4ea643b494e6",
+      "SCREEN-ReadingList.md": "f8f2f70fa0317f0d895fe77242e8da9e08d01f393c25bac3405566ba35f826f8"
+    }
+  },
+  "execution_id": "20261223.034042.252Z-723f94e0"
+}

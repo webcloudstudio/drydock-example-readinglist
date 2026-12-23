@@ -1,0 +1,11 @@
+Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+2026-12-22 22:40:42 EST  Calling CLAUDE/haiku (score release)...
+[output] json: content-shaped text outside JSON payload; retained for validation
+  Completed CLAUDE/claude-haiku-5-5 (score release)  rc=0
+
+ReadingList: ERROR — Drydock could not judge; this says nothing about the product
+  Grader output could not be read: score model output is invalid JSON: content-shaped text outside JSON payload
+
+Scorecard: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/SCORECARD.md
+Evidence: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/evidence/score-release.json
+Target - committed project workspace git store

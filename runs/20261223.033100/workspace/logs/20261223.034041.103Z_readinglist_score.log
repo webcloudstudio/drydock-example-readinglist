@@ -1,0 +1,28 @@
+Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+
+Build report: ReadingList
+  evidence: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/evidence
+  usage:    /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/logs/llm.jsonl
+
+  Blueprint acceptance (last `score ac`): PASS 22  FAIL 0  UNVERIFIED 0  PREPASSED 8  (30 AC)
+
+  Block                     Build AC  Calls     Cached  Uncached     Hit  Output    Time
+  ──────────────────────────────────────────────────────────────────────────────────────
+  ✓ Block 2 · Foundational       3/3      1          0         0       —       0      0s
+  ✓ Block 8 · Feature            5/5      1          0         0       —       0      0s
+  ✓ Block 9 · Feature            2/2      1          0         0       —       0      0s
+  ✓ Block 1 · Foundational       3/3      1    269,433        24  100.0%   9,099     44s
+  ✓ Block 3 · Service            4/4      1    277,948        22  100.0%   7,712     32s
+  ✓ Block 4 · Service            5/5      1    381,285        26  100.0%  11,436     49s
+  ✓ Block 5 · Service            2/2      1    374,810        28  100.0%   9,544     42s
+  ✓ Block 6 · Service            2/2      1    516,356        34  100.0%  10,350     47s
+  ✓ Block 7 · Service            4/4      1    647,729        34  100.0%  20,462  1m 27s
+  ──────────────────────────────────────────────────────────────────────────────────────
+  TOTAL                        30/30      9  2,467,561       168  100.0%  68,603  5m 04s
+
+  Blocks: 9/9 verified · 9 on first call · 0 repaired
+  Model:  haiku
+  Tokens: 2,467,561 cached · 168 uncached · 68,603 out
+
+  Note: 1 execution(s) have no usage record; their tokens read as zero.
+

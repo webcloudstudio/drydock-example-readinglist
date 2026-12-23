@@ -1,0 +1,45 @@
+Empty project with only `pyproject.toml`. I'll set up the environment with uv first, then write the package, runner, and tests.Dependencies resolved through uv. Now the pytest configuration, the package, the environment check copy, the runner, and tests.Now the POSIX runner. It selects `.venv/bin/python` explicitly rather than relying on PATH, and it propagates pytest's exit status.All 16 tests pass through both runners. Next I'll run the declared Architecture acceptance checks verbatim, and confirm the missing-environment failure path.The foundation block is built and the full suite passes: 16 tests, run with `sh bin/test.sh` and with the staged `sh sources/full_test.sh`, both exit 0.
+
+Decisions I made where the spec left room:
+- **`bin/test.sh` added in this block.** The block didn't list it, but the Python foundation makes launchers and the test command its responsibility, COMPASS requires `sh bin/test.sh`, and the staged `full_test.sh` dispatches to it. It selects `.venv/bin/python` explicitly and propagates pytest's exit status.
+- **Environment check runs at import of `app_server`.** It exits with the diagnostic if Flask or Werkzeug is missing. It is stdlib-only and never installs anything.
+- **`.gitignore` added** to keep `.venv/`, caches, and `.env` out of Git.
+
+Other changes:
+- **Dependencies, via uv:** Flask is a runtime dependency. pytest and Werkzeug are in the dev group. `uv.lock` is committed. `uv sync --locked` is clean.
+- **Application factory:** `app_server/__init__.py` defines `create_app()` returning a Flask app with no routes.
+- **Test helper:** `app_server/testing.py` defines `web_client()`, returning a Werkzeug test client with `TESTING` set. `tests/conftest.py` provides the pytest `web_client` fixture on top of it.
+- **Environment check:** `app_server/check_environment.py` is a copy of the Rigging file.
+- **Tests:** `tests/test_foundation.py` covers the factory, the client, manifest declarations, and the environment check. Each test reads state back and compares it, not stdout.
+
+I ran the three Architecture acceptance checks (`foundation-create-app`, `foundation-web-client`, `foundation-pyproject`) directly, and all pass. A run of `bin/test.sh` with an unrelated PATH also passes, and a run with no `.venv` fails with an install hint and exit 1.
+
+FILES CHANGED:
+- pyproject.toml
+- uv.lock
+- .gitignore
+- app_server/__init__.py
+- app_server/testing.py
+- app_server/check_environment.py
+- bin/test.sh
+- tests/conftest.py
+- tests/test_foundation.py
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- pyproject.toml
+- uv.lock
+- .gitignore
+- app_server/__init__.py
+- app_server/testing.py
+- app_server/check_environment.py
+- bin/test.sh
+- tests/conftest.py
+- tests/test_foundation.py
+
+SUMMARY:
+Established the Python project tree with uv (`pyproject.toml`, committed `uv.lock`, `.venv` created by uv), a pytest runner (`bin/test.sh`, configured via `[tool.pytest.ini_options]`), and the Flask application factory `create_app() -> Flask` with `app_server.testing.web_client()` returning a Werkzeug test client. The startup environment check runs before the Flask import. No routes or persistence were added. Verified: `sh bin/test.sh` → 16 passed, exit 0; `sh sources/full_test.sh` → 16 passed, exit 0; the three declared Architecture acceptance checks pass when run directly. Nothing was committed.
+
+BLOCKERS:
+- None.

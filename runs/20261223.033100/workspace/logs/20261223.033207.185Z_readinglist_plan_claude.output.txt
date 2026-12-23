@@ -1,0 +1,544 @@
+=== BEGIN ARTIFACT ARCHITECTURE.md ===
+# ARCHITECTURE: ReadingList
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261222 V1 |
+| Description | Module layout, route ownership, and persistence boundaries for the ReadingList web application. |
+
+## Purpose
+
+ReadingList is a Flask web application. The `app_server` package holds the application factory and
+the book routes. Persistence is reached only through the generated `persistence` package, which the
+DATABASE step builds from `DATABASE.md`.
+
+## Application Factory
+
+- `app_server/__init__.py` defines `create_app() -> Flask`. It returns a configured Flask application.
+- `app_server/testing.py` defines `web_client()`, which returns a Flask test client for `create_app()`.
+- Route stories add their route registration to `create_app` when they build. The foundation adds no routes.
+- At startup, `app_server` copies and calls `require_environment` from the shipped Python environment
+  check before any third-party import. Startup never installs dependencies.
+
+## Modules
+
+| Module | Owner | Responsibility | May access |
+|--------|-------|----------------|------------|
+| `app_server/__init__.py` | foundation | `create_app()`; route registration calls added by route stories | Flask, route modules |
+| `app_server/testing.py` | foundation | `web_client()` | `create_app` |
+| `app_server/validation.py` | book-validation | `validate_book`, `BookValidationError` | standard library only |
+| `app_server/books.py` | add-book, list-books, remove-book | Blueprint `books_bp` with `POST /books`, `GET /books`, `DELETE /books/<id>` | `app_server.validation`, `persistence` |
+| `app_server/pages.py` | reading-list-screen | `GET /` browser page | `app_server.books` service calls only |
+| `persistence/` | DATABASE step (generated) | Declared `books` operations | SQLite engine via DSN |
+
+## Route Ownership
+
+| Route | Story | Owner module |
+|-------|-------|--------------|
+| `POST /books` | add-book | `app_server/books.py` |
+| `GET /books` | list-books | `app_server/books.py` |
+| `DELETE /books/<id>` | remove-book | `app_server/books.py` |
+| `GET /` | reading-list-screen | `app_server/pages.py` |
+
+## Persistence Boundary
+
+| Boundary | Owner | Rule |
+|----------|-------|------|
+| Raw store access | `persistence/` (generated) | Only the generated package reaches the store. |
+| Store selection | `persistence` configuration | `DATABASE_URL`, else `DATABASE_PATH`, else `data/app.db`. |
+| Caller access | `app_server/books.py` | Calls `db.books.create`, `db.books.list`, `db.books.delete` only. |
+| Schema | `DATABASE.md` | Changed only by editing `DATABASE.md` and rebuilding. |
+
+## Configuration
+
+- No `.env` keys are declared. The only configuration is the persistence DSN resolution above.
+
+## File Stores
+
+- None. The application writes no files other than the SQLite store.
+
+## External Services
+
+- None.
+
+## Interaction Flow
+
+`browser or client → app_server routes → app_server.validation (submissions) → persistence db.books.<op> → SQLite`.
+
+## Programmatic Acceptance
+
+=== AC foundation-create-app ===
+Intent: The application factory returns a Flask application instance.
+Requires: python-package=flask; scope=runtime
+
+from flask import Flask
+from app_server import create_app
+
+app = create_app()
+assert isinstance(app, Flask)
+=== END AC foundation-create-app ===
+
+=== AC foundation-web-client ===
+Intent: The test client helper returns a client that is an instance of the Werkzeug test client, so requests can be issued in process.
+Requires: python-package=werkzeug; scope=test
+
+from werkzeug.test import Client
+from app_server.testing import web_client
+
+client = web_client()
+assert isinstance(client, Client)
+=== END AC foundation-web-client ===
+
+=== AC foundation-pyproject ===
+Intent: The project dependency manifest declares Flask as a runtime dependency.
+
+import tomllib
+from pathlib import Path
+
+manifest = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+dependencies = manifest["project"]["dependencies"]
+assert any(dep.lower().startswith("flask") for dep in dependencies)
+=== END AC foundation-pyproject ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Rejecting empty titles and authors belongs to `app_server/validation.py` and the add-book route, not to the persistence layer.
+- Books are listed in insertion order (ascending `id`); no route reorders them.
+- No route or persistence code is added by the foundation.
+- Dependencies are never installed automatically at application startup.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-BookValidation.md ===
+# FEATURE: Book Validation
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261222 V1 |
+| Description | Rejects a book submission whose title or author is empty, after trimming surrounding whitespace. |
+
+## Purpose
+
+Guards the reading list against empty titles and authors. Every submission passes through this
+validation before it reaches storage.
+
+## Interface
+
+Module: `app_server/validation.py`
+
+- `validate_book(title, author) -> tuple[str, str]` returns the accepted title and author with
+  surrounding whitespace removed.
+- An empty or whitespace-only title or author raises `BookValidationError`. Its message names the
+  empty field, `title` or `author`.
+- `BookValidationError` is a subclass of `ValueError`.
+
+## Behavior
+
+1. Strip surrounding whitespace from `title` and `author`.
+2. If `title` is empty after stripping, raise `BookValidationError` naming `title`.
+3. If `author` is empty after stripping, raise `BookValidationError` naming `author`.
+4. Otherwise return the stripped pair.
+
+## Questions
+
+- Whitespace-only fields: resolved by Q-002. Surrounding whitespace is stripped first, and a field
+  empty after stripping is rejected.
+
+## Database Interface
+
+- None — persistence is owned by FEATURE-AddBook.md.
+
+## Programmatic Acceptance
+
+=== AC validation-trims-and-accepts ===
+Intent: A title and author padded with surrounding spaces are returned with the padding removed.
+
+from app_server.validation import validate_book
+
+bare_title = "Dune"
+bare_author = "Frank Herbert"
+title = f"  {bare_title}  "
+author = f"  {bare_author}  "
+result_title, result_author = validate_book(title, author)
+assert result_title == bare_title
+assert result_author == bare_author
+=== END AC validation-trims-and-accepts ===
+
+=== AC validation-rejects-empty-title ===
+Intent: An empty title is rejected with a validation error whose message names the title field.
+
+from app_server.validation import validate_book, BookValidationError
+
+raised = None
+try:
+    validate_book("", "Frank Herbert")
+except BookValidationError as error:
+    raised = error
+assert raised is not None
+assert "title" in str(raised)
+=== END AC validation-rejects-empty-title ===
+
+=== AC validation-rejects-empty-author ===
+Intent: An empty author is rejected with a validation error whose message names the author field.
+
+from app_server.validation import validate_book, BookValidationError
+
+raised = None
+try:
+    validate_book("Dune", "")
+except BookValidationError as error:
+    raised = error
+assert raised is not None
+assert "author" in str(raised)
+=== END AC validation-rejects-empty-author ===
+
+=== AC validation-rejects-whitespace-title ===
+Intent: A title made only of whitespace is treated as empty and rejected, naming the title field.
+
+from app_server.validation import validate_book, BookValidationError
+
+raised = None
+try:
+    validate_book("   ", "Frank Herbert")
+except BookValidationError as error:
+    raised = error
+assert raised is not None
+assert "title" in str(raised)
+=== END AC validation-rejects-whitespace-title ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never accept an empty title or an empty author; reject with a message that names the empty field.
+- Whitespace-only values count as empty.
+- Validation never reorders, merges, or drops submissions.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-AddBook.md ===
+# FEATURE: Add Book
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261222 V1 |
+| Description | Adds a book with a title and author to the reading list. |
+
+## Purpose
+
+The reader adds a book by title and author. The book is stored and returned in the response.
+
+## Route
+
+`POST /books` with a JSON body `{"title": <string>, "author": <string>}`.
+
+| Condition | Status | Body |
+|-----------|--------|------|
+| Book stored | 201 | JSON `{"id": <int>, "title": <string>, "author": <string>}` |
+| Empty title or author after trimming | 400 | JSON `{"error": <message naming the empty field>}` |
+
+## Behavior
+
+1. Read the JSON body.
+2. Call `validate_book(title, author)` from `app_server.validation`.
+3. On `BookValidationError`, respond 400 with the error message in `error`. Store nothing.
+4. Otherwise call `db.books.create(title=..., author=...)` with the stripped values.
+5. Respond 201 with the stored book.
+
+## Questions
+
+- HTTP status for rejected submissions: resolved by Q-001. Rejections return 400 with a JSON error
+  body; successful adds return 201.
+- Whitespace-only fields: resolved by Q-002 through `validate_book`.
+
+## Database Interface
+
+- `FEATURE-BOOK-001` — write: create a book - supplies: `title`, `author` - returns: `id`, `title`, `author`
+
+## Programmatic Acceptance
+
+=== AC add-book-stores-and-returns-book ===
+Intent: Posting a title and author returns 201 with the book, and the stored book has that title and author.
+Requires: python-package=werkzeug; scope=test
+
+from app_server.testing import web_client
+from persistence.testing import db_session
+
+title = "Dune"
+author = "Frank Herbert"
+client = web_client()
+response = client.post("/books", json={"title": title, "author": author})
+assert response.status_code == 201
+body = response.get_json()
+assert body["title"] == title
+assert body["author"] == author
+with db_session() as db:
+    stored = [row for row in db.books.list() if row.id == body["id"]]
+assert len(stored) == 1
+assert stored[0].title == title
+assert stored[0].author == author
+=== END AC add-book-stores-and-returns-book ===
+
+=== AC add-book-trims-surrounding-whitespace ===
+Intent: A title and author padded with surrounding spaces are stored and returned without the padding.
+
+from app_server.testing import web_client
+
+bare_title = "Dune"
+bare_author = "Frank Herbert"
+client = web_client()
+response = client.post(
+    "/books",
+    json={"title": f"  {bare_title}  ", "author": f"  {bare_author}  "},
+)
+assert response.status_code == 201
+body = response.get_json()
+assert body["title"] == bare_title
+assert body["author"] == bare_author
+=== END AC add-book-trims-surrounding-whitespace ===
+
+=== AC add-book-rejects-empty-title ===
+Intent: A submission with an empty title returns 400 with a JSON error naming the title, and stores no book.
+
+from app_server.testing import web_client
+from persistence.testing import db_session
+
+author = "Frank Herbert"
+client = web_client()
+with db_session() as db:
+    before = {row.id for row in db.books.list()}
+response = client.post("/books", json={"title": "", "author": author})
+assert response.status_code == 400
+body = response.get_json()
+assert "error" in body
+assert "title" in body["error"]
+with db_session() as db:
+    after = {row.id for row in db.books.list()}
+assert after == before
+=== END AC add-book-rejects-empty-title ===
+
+=== AC add-book-rejects-empty-author ===
+Intent: A submission with an empty author returns 400 with a JSON error naming the author, and stores no book.
+
+from app_server.testing import web_client
+from persistence.testing import db_session
+
+title = "Dune"
+client = web_client()
+with db_session() as db:
+    before = {row.id for row in db.books.list()}
+response = client.post("/books", json={"title": title, "author": ""})
+assert response.status_code == 400
+body = response.get_json()
+assert "error" in body
+assert "author" in body["error"]
+with db_session() as db:
+    after = {row.id for row in db.books.list()}
+assert after == before
+=== END AC add-book-rejects-empty-author ===
+
+=== AC add-book-rejects-whitespace-only-title ===
+Intent: A title made only of spaces returns 400 with a JSON error naming the title, and stores no book.
+
+from app_server.testing import web_client
+from persistence.testing import db_session
+
+blank_title = "   "
+author = "Frank Herbert"
+client = web_client()
+with db_session() as db:
+    before = {row.id for row in db.books.list()}
+response = client.post("/books", json={"title": blank_title, "author": author})
+assert response.status_code == 400
+body = response.get_json()
+assert "error" in body
+assert "title" in body["error"]
+with db_session() as db:
+    after = {row.id for row in db.books.list()}
+assert after == before
+=== END AC add-book-rejects-whitespace-only-title ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never accept an empty title or an empty author; reject with 400 and a clear JSON error message.
+- Never store a submission that failed validation.
+- Never present or reorder books here; insertion order is the store's responsibility.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-ListBooks.md ===
+# FEATURE: List Books
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261222 V1 |
+| Description | Lists the books on the reading list in the order they were added. |
+
+## Purpose
+
+The reader views the reading list. Books appear in insertion order, oldest first.
+
+## Route
+
+`GET /books`
+
+| Condition | Status | Body |
+|-----------|--------|------|
+| Always | 200 | JSON list of `{"id": <int>, "title": <string>, "author": <string>}`, ascending by `id` |
+
+An empty reading list returns 200 with an empty JSON list.
+
+## Behavior
+
+1. Call `db.books.list()`. The operation returns rows ordered by `id` ascending.
+2. Serialize each row as `{"id", "title", "author"}` in that order.
+3. Respond 200 with the list.
+
+## Questions
+
+- Ordering basis: resolved by Q-004. Insertion order is ascending autoincrement `id`.
+
+## Database Interface
+
+- `FEATURE-BOOK-002` — read: list books in insertion order - supplies: — - returns: `id`, `title`, `author`
+
+## Programmatic Acceptance
+
+=== AC list-books-ascending-insertion-order ===
+Intent: Books added earlier appear before books added later in the list response, and the ids are ascending.
+
+from app_server.testing import web_client
+
+client = web_client()
+first = client.post("/books", json={"title": "First Title", "author": "First Author"})
+second = client.post("/books", json={"title": "Second Title", "author": "Second Author"})
+assert first.status_code == 201
+assert second.status_code == 201
+first_id = first.get_json()["id"]
+second_id = second.get_json()["id"]
+response = client.get("/books")
+assert response.status_code == 200
+body = response.get_json()
+assert isinstance(body, list)
+ids = [book["id"] for book in body]
+assert first_id in ids
+assert second_id in ids
+assert ids.index(first_id) < ids.index(second_id)
+assert ids == sorted(ids)
+=== END AC list-books-ascending-insertion-order ===
+
+=== AC list-books-matches-store-order ===
+Intent: The ids returned by the list route match the rows the store returns, in the same order, so the route neither drops nor reorders books.
+
+from app_server.testing import web_client
+from persistence.testing import db_session
+
+client = web_client()
+with db_session() as db:
+    stored_ids = [row.id for row in db.books.list()]
+response = client.get("/books")
+assert response.status_code == 200
+ids = [book["id"] for book in response.get_json()]
+assert ids == stored_ids
+=== END AC list-books-matches-store-order ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never present books in an order other than the order they were added.
+- Never filter, drop, or deduplicate rows returned by the store.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-RemoveBook.md ===
+# FEATURE: Remove Book
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261222 V1 |
+| Description | Removes a book from the reading list by id. |
+
+## Purpose
+
+The reader removes a book. A removed book no longer appears in the list on the next read.
+
+## Route
+
+`DELETE /books/<id>`
+
+| Condition | Status | Body |
+|-----------|--------|------|
+| Book removed | 204 | empty |
+| No book has that id | 404 | JSON `{"error": <message>}` |
+
+## Behavior
+
+1. Call `db.books.delete(id=<id>)`.
+2. If the operation returns a row, respond 204 with no body.
+3. If it returns `None`, respond 404 with a JSON error message.
+
+## Questions
+
+- Removing an unknown book: resolved by Q-003. Respond 404 with a JSON error message.
+
+## Database Interface
+
+- `FEATURE-BOOK-003` — write: delete a book by id - supplies: `id` - returns: `id`
+
+## Programmatic Acceptance
+
+=== AC remove-book-removes-from-list ===
+Intent: Deleting a book returns 204 with no body, and the book no longer appears in the list on the next read.
+Requires: python-package=werkzeug; scope=test
+
+from app_server.testing import web_client
+
+title = "Neuromancer"
+author = "William Gibson"
+client = web_client()
+created = client.post("/books", json={"title": title, "author": author})
+assert created.status_code == 201
+book_id = created.get_json()["id"]
+removed = client.delete(f"/books/{book_id}")
+assert removed.status_code == 204
+assert removed.data == b""
+listing = client.get("/books")
+assert listing.status_code == 200
+ids = [book["id"] for book in listing.get_json()]
+assert book_id not in ids
+=== END AC remove-book-removes-from-list ===
+
+=== AC remove-book-unknown-id-returns-404 ===
+Intent: Deleting a book that has already been removed returns 404 with a JSON error message.
+
+from app_server.testing import web_client
+
+title = "Neuromancer"
+author = "William Gibson"
+client = web_client()
+created = client.post("/books", json={"title": title, "author": author})
+assert created.status_code == 201
+book_id = created.get_json()["id"]
+first = client.delete(f"/books/{book_id}")
+assert first.status_code == 204
+again = client.delete(f"/books/{book_id}")
+assert again.status_code == 404
+body = again.get_json()
+assert "error" in body
+=== END AC remove-book-unknown-id-returns-404 ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never remove a book other than the one whose id was requested.
+- Never report 204 for a book that was not removed.
+- Removal never reorders the remaining books.
+=== END ARTIFACT ===

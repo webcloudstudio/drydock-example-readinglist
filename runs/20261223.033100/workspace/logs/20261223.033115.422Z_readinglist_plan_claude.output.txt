@@ -1,0 +1,5 @@
+I can't produce the planning artifacts in this turn. This environment gives me no tools for reading or writing files or running commands, so I can't read the imported sources, `TOPOLOGY.md`, or the Blueprint directory, and I can't write `TOPOLOGY.md`, `DECISIONS.json`, or any spec file to disk.
+
+The planning inputs above are complete enough to draft the Stage 1 output now, so I can emit it as text in the required format if you want. Stage 2 (the spec files and their Python acceptance blocks) is much larger and would also be text-only here.
+
+If you'd rather have the work written to disk, the session needs file-writing tools enabled, and then I can produce the topology, decisions, and specs directly into the Blueprint directory.

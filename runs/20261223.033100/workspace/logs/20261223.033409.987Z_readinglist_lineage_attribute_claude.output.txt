@@ -1,0 +1,17 @@
+<requirement name="add-remove-books" stories="add-book,remove-book,database,reading-list-screen">
+The reader can add a book with a title and author, view the books in the order added, and remove a book.
+</requirement>
+<requirement name="reject-empty-fields" stories="book-validation">
+An empty title or author is rejected with a clear error message.
+</requirement>
+<requirement name="automated-tests-per-behavior" stories="test-coverage">
+The application includes automated tests for each behavior.
+</requirement>
+<requirement name="posix-test-runner" stories="test-runner">
+The completed application provides a POSIX-compatible `bin/test.sh` that runs the complete automated test suite from the application root.
+</requirement>
+<requirement name="test-runner-exit-status" stories="test-runner">
+`sh bin/test.sh` exits zero only when every test passes.
+</requirement>
+<unattached story="foundation"/>
+<unattached story="list-books"/>
