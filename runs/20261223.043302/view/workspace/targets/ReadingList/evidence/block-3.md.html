@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/block-3.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/block-3.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/block-3.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 3 · Service (block-3)</h1>
+<ul><li>block type: block</li><li>date: 2026-12-22</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 8360</li><li>execution id: 20261223.043704.913Z-17e24e27</li></ul>
+<h2>Stories built</h2>
+<ul><li>A reader adds a book with a title and an author. (book-add) [story]</li></ul>
+<h2>Acceptance tooling authorization</h2>
+<ul><li>FEATURE-BookAdd.md#662f8b3f-fba2-576d-b02f-399547e13e0b: python-package=flask; scope=test; authorization=existing Target environment</li><li>FEATURE-BookAdd.md#39ab3938-162c-5e27-9891-b101743a7403: python-package=flask; scope=test; authorization=existing Target environment</li></ul>
+<h2>Reusable compacts</h2>
+<ul><li>ARCHITECTURE_compact.md</li><li>DATABASE_compact.md</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1490)</li><li>compass: COMPASS.md (SP 871)</li><li>implements: FEATURE-BookAdd.md (SP 1049)</li><li>context: ARCHITECTURE.md (SP 2209)</li><li>context: DATABASE.md (SP 1928)</li><li>stack: flask_compact.md (SP 773)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>.drydock-tests/.gitignore</li><li>app_server/<strong>init</strong>.py</li><li>app_server/config.py</li><li>app_server/routes.py</li><li>app_server/services.py</li><li>app_server/templates/books.html</li><li>tests/test_app_factory.py</li><li>tests/test_book_add.py</li><li>tests/test_config.py</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: 662f8b3f-fba2-576d-b02f-399547e13e0b (FEATURE-BookAdd.md)</li></ul>
+<p>intent: Submitting a title and an author stores the book, so the next list read shows both values. return code: 1 stdout: 404 stderr: Traceback (most recent call last): File &quot;662f8b3f-fba2-576d-b02f-399547e13e0b.py&quot;, line 8, in &lt;module&gt; assert submitted.status_code == 303 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: 39ab3938-162c-5e27-9891-b101743a7403 (FEATURE-BookAdd.md)</li></ul>
+<p>intent: A submitted book is read back from the store with the same title and author. return code: 1 stdout: 404 stderr: Traceback (most recent call last): File &quot;39ab3938-162c-5e27-9891-b101743a7403.py&quot;, line 9, in &lt;module&gt; assert submitted.status_code == 303 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 662f8b3f-fba2-576d-b02f-399547e13e0b (FEATURE-BookAdd.md)</li></ul>
+<p>intent: Submitting a title and an author stores the book, so the next list read shows both values. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/build/.drydock-candidates/fada65b9-f9f3-46e4-adc9-49331f156087/b70bade8-0c88-4925-9415-0a2e247c5234/application/.venv/bin/python provisioning: not required return code: 0 stdout: 303</p>
+<ul><li>PASS: 39ab3938-162c-5e27-9891-b101743a7403 (FEATURE-BookAdd.md)</li></ul>
+<p>intent: A submitted book is read back from the store with the same title and author. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/build/.drydock-candidates/fada65b9-f9f3-46e4-adc9-49331f156087/b70bade8-0c88-4925-9415-0a2e247c5234/application/.venv/bin/python provisioning: not required return code: 0 stdout: 303</p>
+<h2>Build summary</h2>
+<p>Before changing anything, I&#x27;ll record the baseline test run.Baseline is 13 passing tests. The block needs <code>POST /books</code> (add), <code>GET /books</code> (the list read-back the acceptance criteria use), and the title/author validation from COMPASS. <code>DELETE</code> belongs to a different block, so I&#x27;ll leave it out. Writing the config, service, and routes now.Now the application factory wires in settings and the blueprint.The existing <code>test_create_app_registers_no_routes_yet</code> asserts the block-1 state this step intentionally changes, so I&#x27;ll update it to assert the new routes. Then I&#x27;ll add tests for the new behavior.All 42 tests pass, and the scoring harness <code>sources/full_test.sh</code> exits 0. Next I&#x27;ll run the two declared acceptance criteria for this block directly, since Drydock will run them too.The <code>-I</code> flag ignores <code>PYTHONPATH</code>, so I&#x27;ll put the application root on <code>sys.path</code> inside the check scripts instead.Both declared criteria pass. Writing the reusable compacts and the decision record, then the closing result.</p>
+<p>&lt;reusable-compact filename=&quot;ARCHITECTURE.md&quot;&gt; Flask app <code>app_server</code>: <code>create_app() -&gt; Flask</code> (settings from <code>load_settings()</code>, stores DSN in <code>app.config[&quot;DATABASE_DSN&quot;]</code>, registers <code>books</code> blueprint; does not open or create schema). <code>app_server.testing.web_client()</code> -&gt; Flask test client with TESTING on. Settings (<code>app_server/config.py</code>): <code>DATABASE_URL</code> else <code>DATABASE_PATH</code> else <code>data/app.db</code>. Only this module reads them.<br>Routes: GET /books -&gt; 200 HTML list in insertion order; POST /books (form <code>title</code>, <code>author</code>) -&gt; 303 to /books, or 400 when a field is empty or whitespace-only (nothing stored); DELETE /books/{id} -&gt; 204, or 404 when unknown (not yet implemented).<br>Layering: route -&gt; service (<code>app_server/services.py</code>, no Flask) -&gt; <code>db.books.&lt;op&gt;(...)</code>. Per-request store open via <code>persistence.open_database(dsn)</code>; never share connections across request threads.<br>Guardrails: routes hold no persistence code; app code never imports the SQL driver; no automatic dependency install; <code>bin/test.sh</code> exits with pytest&#x27;s status. &lt;/reusable-compact&gt;</p>
+<p>&lt;reusable-compact filename=&quot;DATABASE.md&quot;&gt; Table <code>books</code>: id INTEGER PK (insertion-ordered), title TEXT NOT NULL, author TEXT NOT NULL. Operations (<code>db.books.&lt;op&gt;</code>): <code>create(title=str, author=str) -&gt; BookRecord(id,title,author)</code>; <code>list() -&gt; list[BookRecord]</code> ordered by id asc; <code>delete(id=int) -&gt; BooksDeleteOutput(id)</code>. Generated package <code>persistence/</code>: <code>open_database(dsn) -&gt; Database</code>, <code>initialize_database(dsn)</code> (explicit init only), <code>persistence.testing.db_session()</code> (rollback) and <code>committed_session()</code>. SQLite default; PostgreSQL via DSN. &lt;/reusable-compact&gt;</p>
+<p>&lt;blueprint-decisions&gt; [{&quot;spec&quot;:&quot;FEATURE-Book Add&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Validation placement and stored values&quot;,&quot;decision&quot;:&quot;FEATURE-BookValidation.md is not in this block, so I enforced the COMPASS guardrail and ARCHITECTURE 400 contract on POST /books in the service layer. Titles and authors are stored stripped of surrounding whitespace. Is that acceptable, or should validation move to FEATURE-BookValidation on replan?&quot;},{&quot;spec&quot;:&quot;ARCHITECTURE.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;GET /books and DELETE scope&quot;,&quot;decision&quot;:&quot;I implemented GET /books because the book-add read-back depends on it. DELETE /books/{id} belongs to the removal block and was not implemented here. Confirm this split holds on replan.&quot;},{&quot;spec&quot;:&quot;ARCHITECTURE.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Default store path resolution&quot;,&quot;decision&quot;:&quot;The default data/app.db is resolved relative to the working directory, matching persistence/testing.py. It is not anchored to the application root. Confirm this is wanted for production launch.&quot;}] &lt;/blueprint-decisions&gt;</p>
+<p>RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>app_server/<strong>init</strong>.py</li><li>app_server/config.py</li><li>app_server/routes.py</li><li>app_server/services.py</li><li>app_server/templates/books.html</li><li>tests/test_app_factory.py</li><li>tests/test_config.py</li><li>tests/test_book_add.py</li></ul>
+<p>SUMMARY: Implemented the book-add story. <code>POST /books</code> accepts <code>title</code> and <code>author</code> from a form, validates them, stores the book through <code>db.books.create</code>, and answers 303 to <code>/books</code>. Empty or whitespace-only fields answer 400 and store nothing. <code>GET /books</code> lists books in insertion order through a Jinja template with autoescaping. Settings resolve the store DSN from <code>DATABASE_URL</code>, then <code>DATABASE_PATH</code>, then <code>data/app.db</code>. Each request opens its own store connection.</p>
+<p>Checks run in this environment:</p>
+<ul><li><code>sh bin/test.sh</code> → 42 passed, exit 0 (baseline before this step was 13 passed).</li><li><code>sh sources/full_test.sh</code> → 42 passed, exit 0.</li><li><code>sh -n bin/test.sh</code> → parses OK.</li><li>Declared acceptance <code>book-add-stores-and-lists</code> run directly → 303 then 200 with title and author in the page, OK.</li><li>Declared acceptance <code>book-add-round-trip</code> run directly → 303, then a stored row found through <code>db_session</code>, OK.</li></ul>
+<p>Changed an existing test: <code>test_create_app_registers_no_routes_yet</code> asserted the block-1 state with no routes. It is replaced by a test that checks <code>/books</code> GET and POST are registered. I did not commit anything.</p>
+<p>BLOCKERS:</p>
+<ul><li>None.</li></ul></article>
+</main>
+</body>
+</html>

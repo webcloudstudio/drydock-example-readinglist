@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "import": {
+    "root": "/home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/sources",
+    "format": "markdown"
+  },
+  "sources": {
+    "full_test.sh": {
+      "state": "current",
+      "versions": [
+        {
+          "commit": "8321248",
+          "date": "2026-12-22",
+          "hash": "d4b7169755d1b5e6bf7a2a8a452d916a27904219951cacaf9cf1edb7f50f7aa2",
+          "release": "",
+          "state": "consumed",
+          "via": "plan",
+          "ticket": null,
+          "requirements": [
+            {
+              "name": "provide-posix-test-runner",
+              "text": "st-001 requires the application to provide a POSIX-compatible bin/test.sh that exits zero when every automated test passes.",
+              "stories": [
+                "foundation",
+                "automated-tests",
+                "test-runner"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "reading-list.md": {
+      "state": "current",
+      "versions": [
+        {
+          "commit": "8321248",
+          "date": "2026-12-22",
+          "hash": "1b61badf71d1b0f24f23ba0873e4fed00b20b5ff927d05b4a4eede34aa515a58",
+          "release": "",
+          "state": "consumed",
+          "via": "plan",
+          "ticket": null,
+          "requirements": [
+            {
+              "name": "build-web-application",
+              "text": "Build a web application that keeps a list of books to read.",
+              "stories": [
+                "foundation",
+                "database"
+              ]
+            },
+            {
+              "name": "add-book",
+              "text": "The reader can add a book with a title and author,",
+              "stories": [
+                "book-add",
+                "database"
+              ]
+            },
+            {
+              "name": "view-books-in-order-added",
+              "text": "view the books in the order added,",
+              "stories": [
+                "book-list",
+                "database"
+              ]
+            },
+            {
+              "name": "remove-book",
+              "text": "and remove a book.",
+              "stories": [
+                "book-remove",
+                "database"
+              ]
+            },
+            {
+              "name": "reject-empty-fields",
+              "text": "An empty title or author is rejected with a clear error message.",
+              "stories": [
+                "book-reject-empty"
+              ]
+            },
+            {
+              "name": "automated-tests-for-each-behavior",
+              "text": "The application includes automated tests for each behavior.",
+              "stories": [
+                "automated-tests"
+              ]
+            },
+            {
+              "name": "posix-test-runner",
+              "text": "The completed application provides a POSIX-compatible `bin/test.sh` that runs the complete automated test suite from the application root. `sh bin/test.sh` exits zero only when every test passes.",
+              "stories": [
+                "foundation",
+                "test-runner"
+              ]
+            },
+            {
+              "name": "final-build-evidence",
+              "text": "The final build story runs this command after every implementation story and preserves its command, exit code, standard output, and standard error as evidence.",
+              "stories": [
+                "test-runner"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/score-release.json</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/score-release.json</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/score-release.json">Raw file</a></div></header>
+<article class="doc"><pre>{
+  &quot;schema_version&quot;: 5,
+  &quot;recorded_at&quot;: &quot;2026-12-23T04:41:10+00:00&quot;,
+  &quot;target&quot;: &quot;ReadingList&quot;,
+  &quot;verdict&quot;: &quot;PASSED&quot;,
+  &quot;verdict_line&quot;: &quot;ReadingList: PASSED \u2014 6 of 6&quot;,
+  &quot;statement&quot;: &quot;ReadingList: PASSED \u2014 6 of 6\n\n  st-001  MET       bin/test.sh:1-19 is a /bin/sh script that execs pytest -q with exit status propagated; governed_gate full: return_code 0, stdout &#x27;74 passed in 0.70s&#x27;; sources/full_test.sh:17 execs sh bin/test.sh\n  st-002  MET       app_server/routes.py:27-37 POST /books calls services.add_book then redirects 303; app_server/services.py:add_book calls db.books.create with stripped values; app_server/templates/books.html:15 loops over books; tests/test_reading_list_behaviors.py test_add_book_stores_title_and_author_as_submitted and test_added_book_is_shown_on_list_page; governed gate: 74 passed\n  st-003  MET       app_server/services.py:list_books docstring and body: &#x27;in the order it was added (ascending id)&#x27;; tests/test_reading_list_behaviors.py test_list_returns_books_in_the_order_they_were_added and test_list_page_shows_earlier_added_book_before_later_one; tests/test_book_add.py test_list_books_returns_books_in_order_added; governed gate: 74 passed\n  st-004  MET       app_server/routes.py:45-52 DELETE returns 204 on removal and 404 when not found; app_server/services.py:remove_book deletes by id; tests/test_reading_list_behaviors.py test_removed_book_is_no_longer_stored and test_remove_leaves_other_books_in_order; tests/test_book_remove.py test_remove_book_returns_true_and_row_is_gone; governed gate: 74 passed\n  st-005  MET       app_server/services.py:validate_book raises BookValidationError(&#x27;title&#x27;) or (&#x27;author&#x27;); app_server/routes.py:34-35 returns f&#x27;{exc.field} is required&#x27;, 400; tests/test_reading_list_behaviors.py test_empty_title_is_rejected_with_400, test_empty_author_is_rejected_with_400, test_rejected_empty_title_stores_nothing; governed gate: 74 passed\n  st-006  MET       tests/test_reading_list_behaviors.py has sections for add, list-in-order, remove, and empty-field rejection; tests/test_book_add.py and tests/test_book_remove.py cover the same behaviors at service and route level; governed gate: 74 passed, return_code 0&quot;,
+  &quot;complete&quot;: true,
+  &quot;governed_gate&quot;: {
+    &quot;name&quot;: &quot;full&quot;,
+    &quot;outcome&quot;: &quot;PASS&quot;,
+    &quot;argv&quot;: [
+      &quot;sh&quot;,
+      &quot;sources/full_test.sh&quot;
+    ],
+    &quot;return_code&quot;: 0,
+    &quot;duration_ms&quot;: 855,
+    &quot;detail&quot;: &quot;&quot;,
+    &quot;timed_out&quot;: false,
+    &quot;build_identity&quot;: &quot;6eda8b0712700a3f&quot;,
+    &quot;stdout&quot;: &quot;........................................................................ [ 97%]\n..                                                                       [100%]\n74 passed in 0.70s\n&quot;,
+    &quot;stderr&quot;: &quot;&quot;
+  },
+  &quot;criteria&quot;: [
+    {
+      &quot;criterion_id&quot;: &quot;st-001&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;bin/test.sh exists, is POSIX sh, and runs `.venv/bin/python -m pytest -q`; the governed full gate ran it and returned 0 with 74 passed.&quot;,
+      &quot;evidence&quot;: [
+        &quot;bin/test.sh:1-19 is a /bin/sh script that execs pytest -q with exit status propagated&quot;,
+        &quot;governed_gate full: return_code 0, stdout &#x27;74 passed in 0.70s&#x27;&quot;,
+        &quot;sources/full_test.sh:17 execs sh bin/test.sh&quot;
+      ]
+    },
+    {
+      &quot;criterion_id&quot;: &quot;st-002&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;POST /books stores the submitted title and author via the service and the list page renders them; the tests that assert this passed in the green run.&quot;,
+      &quot;evidence&quot;: [
+        &quot;app_server/routes.py:27-37 POST /books calls services.add_book then redirects 303&quot;,
+        &quot;app_server/services.py:add_book calls db.books.create with stripped values&quot;,
+        &quot;app_server/templates/books.html:15 loops over books&quot;,
+        &quot;tests/test_reading_list_behaviors.py test_add_book_stores_title_and_author_as_submitted and test_added_book_is_shown_on_list_page&quot;,
+        &quot;governed gate: 74 passed&quot;
+      ]
+    },
+    {
+      &quot;criterion_id&quot;: &quot;st-003&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;The list is returned in ascending id order, which is insertion order, and tests assert the order on both the store and the rendered page; those tests passed.&quot;,
+      &quot;evidence&quot;: [
+        &quot;app_server/services.py:list_books docstring and body: &#x27;in the order it was added (ascending id)&#x27;&quot;,
+        &quot;tests/test_reading_list_behaviors.py test_list_returns_books_in_the_order_they_were_added and test_list_page_shows_earlier_added_book_before_later_one&quot;,
+        &quot;tests/test_book_add.py test_list_books_returns_books_in_order_added&quot;,
+        &quot;governed gate: 74 passed&quot;
+      ]
+    },
+    {
+      &quot;criterion_id&quot;: &quot;st-004&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;DELETE /books/&lt;id&gt; removes the row and returns 204, and a subsequent store read no longer includes it; tests for this passed.&quot;,
+      &quot;evidence&quot;: [
+        &quot;app_server/routes.py:45-52 DELETE returns 204 on removal and 404 when not found&quot;,
+        &quot;app_server/services.py:remove_book deletes by id&quot;,
+        &quot;tests/test_reading_list_behaviors.py test_removed_book_is_no_longer_stored and test_remove_leaves_other_books_in_order&quot;,
+        &quot;tests/test_book_remove.py test_remove_book_returns_true_and_row_is_gone&quot;,
+        &quot;governed gate: 74 passed&quot;
+      ]
+    },
+    {
+      &quot;criterion_id&quot;: &quot;st-005&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;An empty or whitespace-only title or author is rejected with 400 and a message naming the missing field, and nothing is stored; tests for both fields passed.&quot;,
+      &quot;evidence&quot;: [
+        &quot;app_server/services.py:validate_book raises BookValidationError(&#x27;title&#x27;) or (&#x27;author&#x27;)&quot;,
+        &quot;app_server/routes.py:34-35 returns f&#x27;{exc.field} is required&#x27;, 400&quot;,
+        &quot;tests/test_reading_list_behaviors.py test_empty_title_is_rejected_with_400, test_empty_author_is_rejected_with_400, test_rejected_empty_title_stores_nothing&quot;,
+        &quot;governed gate: 74 passed&quot;
+      ]
+    },
+    {
+      &quot;criterion_id&quot;: &quot;st-006&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;Automated tests exist for adding, listing in order, removing, and rejecting empty title or author, and the full suite of 74 passed.&quot;,
+      &quot;evidence&quot;: [
+        &quot;tests/test_reading_list_behaviors.py has sections for add, list-in-order, remove, and empty-field rejection&quot;,
+        &quot;tests/test_book_add.py and tests/test_book_remove.py cover the same behaviors at service and route level&quot;,
+        &quot;governed gate: 74 passed, return_code 0&quot;
+      ]
+    }
+  ],
+  &quot;guardrail_ids&quot;: [],
+  &quot;observations&quot;: [],
+  &quot;blockers&quot;: [],
+  &quot;attestations&quot;: [],
+  &quot;kit_faults&quot;: [],
+  &quot;warnings&quot;: [],
+  &quot;improvements&quot;: [
+    &quot;Add an explicit test that a removed book disappears from the rendered GET /books page, not only from the store; st-004 is currently met by inference from the store read.&quot;,
+    &quot;Add an assertion on the rejection message text in the empty-field route tests; the reason &#x27;title is required&#x27; is produced by the code but no test pins its wording.&quot;,
+    &quot;The .venv must exist for bin/test.sh to run; document it in README or make bin/test.sh fail with the same guidance it already prints, so a fresh clone is not silently unrunnable.&quot;
+  ],
+  &quot;identities&quot;: {
+    &quot;code&quot;: &quot;6818d68b01b7370ce641d44ca2a619620b339d97&quot;,
+    &quot;sea_trials&quot;: &quot;0d1c05649d96f906f963f89c12ad5c9c510e8d13a03b81ebff4efd9b9d691e9f&quot;,
+    &quot;blueprint&quot;: {
+      &quot;ARCHITECTURE.md&quot;: &quot;24d8ce76e142e7031210624707d746192318cf2650aeaea375253a8adadbe4a4&quot;,
+      &quot;ARCHITECTURE_compact.md&quot;: &quot;4c29556aaf6d42f4bb462b4fd95b4cd4fe7139de349f690e47fc9a60157bfb7a&quot;,
+      &quot;DATABASE.md&quot;: &quot;fdf071d8e95df1711453969fd5a01e657697486c8a7d773e4b1d2656545d9d05&quot;,
+      &quot;DATABASE_compact.md&quot;: &quot;67d46e94f7f3bd7f102031db8505ad8978200edb803b7af0905519b7e801d6eb&quot;,
+      &quot;FEATURE-AutomatedTests.md&quot;: &quot;fdef4a01b83554ab282fb2306d0ee974958c4975f88eba87b1bc0aa9a0180435&quot;,
+      &quot;FEATURE-BookAdd.md&quot;: &quot;437ae3946d9d6abd70b90b2f61e4c5309e137cb9e4a31919064cdd1a9f426daa&quot;,
+      &quot;FEATURE-BookList.md&quot;: &quot;9174501cf671f96ea269349cc87c60899824f7c714360d026208901144ae32c1&quot;,
+      &quot;FEATURE-BookRemove.md&quot;: &quot;2156aa84cf132bf63695f2a7a06d6280779ab99b5dc91f5d2f71e0ef6599be21&quot;,
+      &quot;FEATURE-BookValidation.md&quot;: &quot;3693cb9ade43a5f49dc6d22c30ac669bed14c4306017eab36ee1b08591e87956&quot;,
+      &quot;FEATURE-TestRunner.md&quot;: &quot;d8fdb19cb0210055017642c146cf4deb17f570b2d8ef7e92ec36c906a3b00c26&quot;
+    }
+  },
+  &quot;execution_id&quot;: &quot;20261223.044054.769Z-db8c6178&quot;
+}
+</pre></article>
+</main>
+</body>
+</html>

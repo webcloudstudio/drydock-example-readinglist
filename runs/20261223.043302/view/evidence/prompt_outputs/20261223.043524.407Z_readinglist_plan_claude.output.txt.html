@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261223.043524.407Z_readinglist_plan_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261223.043524.407Z_readinglist_plan_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261223.043524.407Z_readinglist_plan_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>=== BEGIN ARTIFACT FEATURE-AutomatedTests.md ===
+# FEATURE: Automated Tests
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261222 V1 |
+| Description | Automated tests covering adding a book, listing books in the order added, removing a book, and rejecting an empty title or author. |
+
+## Purpose
+
+Provide the application&#x27;s automated test suite for the four reading list behaviors. The suite
+lives in `tests/test_reading_list_behaviors.py` at the application root. The builder writes each
+test against the delivered HTTP routes through the `web_client` fixture, which is the client
+published by `app_server.testing.web_client()`. Each behavior has at least one test:
+
+- adding a book with a title and an author (`POST /books`)
+- listing books in the order they were added (`GET /books`)
+- removing a book (`DELETE /books/{id}`)
+- rejecting an empty title or author (`POST /books`)
+
+Tests run through the language foundation&#x27;s `pytest -q` and do not depend on one another&#x27;s
+residue. Each test creates the books it asserts on.
+
+## Database Interface
+
+- None — persistence is owned by FEATURE-BookAdd.md, FEATURE-BookList.md, and FEATURE-BookRemove.md.
+
+## Programmatic Acceptance
+
+=== AC automated-tests-suite ===
+Intent: The automated test module for the reading list behaviors runs to completion with every test passing.
+Requires: python-package=pytest; scope=test
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, &quot;-m&quot;, &quot;pytest&quot;, &quot;-q&quot;, &quot;tests/test_reading_list_behaviors.py&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC automated-tests-suite ===
+
+=== AC automated-tests-coverage ===
+Intent: The automated test module carries at least one test for each of the four reading list behaviors.
+
+import importlib.util
+import os
+
+spec = importlib.util.spec_from_file_location(
+    &quot;reading_list_behaviors&quot;, os.path.abspath(&quot;tests/test_reading_list_behaviors.py&quot;)
+)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+test_functions = [name for name in dir(module) if name.startswith(&quot;test_&quot;)]
+print(f&quot;{len(test_functions)} test functions collected&quot;)
+assert len(test_functions) &gt;= 4
+=== END AC automated-tests-coverage ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Every behavior in BOOK-001 through BOOK-004 keeps at least one test in the suite; no behavior is omitted.
+- Tests never skip, xfail, or filter out a failing case to make the suite pass.
+- Tests assert only rows they created, never an absolute count of stored books or a store-wide ordering.
+- Tests observe behavior through the delivered routes and their status codes, not through captured text.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-TestRunner.md ===
+# FEATURE: Test Runner
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261222 V1 |
+| Description | Terminal verification: the complete automated test suite passes through the POSIX bin/test.sh runner. |
+
+## Purpose
+
+Provide the terminal verification gate for the reading list. The application provides a
+POSIX-compatible `bin/test.sh` at the application root that runs the complete automated test suite
+with `pytest -q` inside `.venv`, and returns pytest&#x27;s exit status. This story is the last story in
+the build order and runs after every implementation story and the automated tests story.
+
+The scoring entry point `sources/full_test.sh` dispatches to `bin/test.sh` from the application
+root. Its exit code and output are preserved as build evidence, which is the single gate for
+st-001.
+
+## Database Interface
+
+- None — persistence is owned by FEATURE-BookAdd.md, FEATURE-BookList.md, FEATURE-BookRemove.md, and FEATURE-BookValidation.md.
+
+## Programmatic Acceptance
+
+=== AC test-runner-full-suite ===
+Intent: The complete automated test suite of the delivered application passes when run through its bin/test.sh runner from the application root.
+Suite: full
+
+import subprocess
+import sys
+
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/full_test.sh&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr, file=sys.stderr)
+assert result.returncode == 0
+=== END AC test-runner-full-suite ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- `sources/full_test.sh` is run unmodified; it is never filtered, skipped, or reinterpreted.
+- `bin/test.sh` is the only delivery gate; the suite is never reported as passing unless `bin/test.sh` exits zero.
+- The runner&#x27;s standard output, standard error, and exit code are preserved as build evidence.
+=== END ARTIFACT ===</pre></article>
+</main>
+</body>
+</html>

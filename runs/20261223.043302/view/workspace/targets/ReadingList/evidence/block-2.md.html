@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/block-2.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/block-2.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/block-2.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 2 · Foundational (block-2)</h1>
+<ul><li>block type: block</li><li>date: 2026-12-22</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 18506</li><li>execution id: -</li></ul>
+<h2>Stories built</h2>
+<ul><li>Provide the SQLite persistence layer for the reading list. (database) [story]</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1490)</li><li>compass: COMPASS.md (SP 871)</li><li>implements: DATABASE.md (SP 1928)</li><li>context: ARCHITECTURE.md (SP 2209)</li><li>stack: persistence.md (SP 7674)</li><li>stack: sqlite.md (SP 4255)</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: a4c38434-24ee-53e4-a438-4fc7a91cfc25 (DATABASE.md)</li></ul>
+<p>intent: Creating a book stores its title and author and returns the stored row, which the list then shows with the same values. error: foundation not built: <code>persistence</code> is the package the database foundation (postgres.md, sqlite.md) builds, and the build directory has no <code>persistence/</code>. The criterion exercises the built application, so it was not run.</p>
+<ul><li>RED: 78326d06-9b46-5cf9-9dfd-86d4ccf4c06c (DATABASE.md)</li></ul>
+<p>intent: Listing books returns the books created by the criterion in ascending id order, matching the order they were added. error: foundation not built: <code>persistence</code> is the package the database foundation (postgres.md, sqlite.md) builds, and the build directory has no <code>persistence/</code>. The criterion exercises the built application, so it was not run.</p>
+<ul><li>RED: 192888b4-2495-5194-bd00-ba48b4cb883e (DATABASE.md)</li></ul>
+<p>intent: Deleting a book by id returns the removed id, and a later list no longer contains that book. error: foundation not built: <code>persistence</code> is the package the database foundation (postgres.md, sqlite.md) builds, and the build directory has no <code>persistence/</code>. The criterion exercises the built application, so it was not run.</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: a4c38434-24ee-53e4-a438-4fc7a91cfc25 (DATABASE.md)</li></ul>
+<p>intent: Creating a book stores its title and author and returns the stored row, which the list then shows with the same values. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/build/.drydock-candidates/fada65b9-f9f3-46e4-adc9-49331f156087/b70bade8-0c88-4925-9415-0a2e247c5234/application/.venv/bin/python provisioning: not requested return code: 0</p>
+<ul><li>PASS: 78326d06-9b46-5cf9-9dfd-86d4ccf4c06c (DATABASE.md)</li></ul>
+<p>intent: Listing books returns the books created by the criterion in ascending id order, matching the order they were added. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/build/.drydock-candidates/fada65b9-f9f3-46e4-adc9-49331f156087/b70bade8-0c88-4925-9415-0a2e247c5234/application/.venv/bin/python provisioning: not requested return code: 0</p>
+<ul><li>PASS: 192888b4-2495-5194-bd00-ba48b4cb883e (DATABASE.md)</li></ul>
+<p>intent: Deleting a book by id returns the removed id, and a later list no longer contains that book. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/build/.drydock-candidates/fada65b9-f9f3-46e4-adc9-49331f156087/b70bade8-0c88-4925-9415-0a2e247c5234/application/.venv/bin/python provisioning: not requested return code: 0</p>
+<h2>Build summary</h2>
+<p>(no summary returned)</p></article>
+</main>
+</body>
+</html>

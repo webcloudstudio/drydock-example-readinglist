@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/app_server/services.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/app_server/services.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/app_server/services.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Book validation and book operations.
+
+Services hold business rules and call ``db.books.&lt;operation&gt;(...)`` only. They do not import Flask.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from typing import Any
+
+__all__ = [&quot;BookValidationError&quot;, &quot;add_book&quot;, &quot;list_books&quot;, &quot;remove_book&quot;, &quot;validate_book&quot;]
+
+
+class BookValidationError(ValueError):
+    &quot;&quot;&quot;A submitted book field is empty or whitespace-only. ``field`` names it.&quot;&quot;&quot;
+
+    def __init__(self, field: str) -&gt; None:
+        super().__init__(f&quot;{field} is required&quot;)
+        self.field = field
+
+
+def validate_book(title: str | None, author: str | None) -&gt; tuple[str, str]:
+    &quot;&quot;&quot;Return the stripped ``(title, author)``; raise ``BookValidationError`` for an empty field.&quot;&quot;&quot;
+    cleaned_title = (title or &quot;&quot;).strip()
+    cleaned_author = (author or &quot;&quot;).strip()
+    if not cleaned_title:
+        raise BookValidationError(&quot;title&quot;)
+    if not cleaned_author:
+        raise BookValidationError(&quot;author&quot;)
+    return cleaned_title, cleaned_author
+
+
+def add_book(db: Any, title: str | None, author: str | None) -&gt; Any:
+    &quot;&quot;&quot;Validate, then store one book and return the stored ``BookRecord``.
+
+    Nothing is stored when validation fails.
+    &quot;&quot;&quot;
+    cleaned_title, cleaned_author = validate_book(title, author)
+    return db.books.create(title=cleaned_title, author=cleaned_author)
+
+
+def list_books(db: Any) -&gt; list[Any]:
+    &quot;&quot;&quot;Return every stored book in the order it was added (ascending id).&quot;&quot;&quot;
+    return list(db.books.list())
+
+
+def remove_book(db: Any, book_id: int) -&gt; bool:
+    &quot;&quot;&quot;Delete the book whose id is ``book_id``; return whether a book was removed.
+
+    Only the matching row is deleted; the remaining books keep their order and ids.
+    &quot;&quot;&quot;
+    return db.books.delete(id=book_id) is not None
+</pre></article>
+</main>
+</body>
+</html>

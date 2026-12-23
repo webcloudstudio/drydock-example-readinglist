@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/commands/18-score-build-report.stdout.log</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/commands/18-score-build-report.stdout.log</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/commands/18-score-build-report.stdout.log">Raw file</a></div></header>
+<article class="doc"><pre>Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+
+Build report: ReadingList
+  evidence: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/workspace/targets/ReadingList/evidence
+  usage:    /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/workspace/logs/llm.jsonl
+
+  Blueprint acceptance (last `score ac`): PASS 13  FAIL 0  UNVERIFIED 0  PREPASSED 6  (19 AC)
+
+  Block                     Build AC  Calls     Cached  Uncached     Hit  Output    Time
+  ──────────────────────────────────────────────────────────────────────────────────────
+  ✓ Block 2 · Foundational       3/3      1          0         0       —       0      0s
+  ✓ Block 4 · Service            5/5      1          0         0       —       0      0s
+  ✓ Block 7 · Feature            1/1      1          0         0       —       0      0s
+  ✓ Block 1 · Foundational       3/3      1    257,597        22  100.0%  11,664     50s
+  ✓ Block 3 · Service            2/2      1    676,033        36  100.0%  18,997  1m 33s
+  ✓ Block 5 · Service            3/3      1    681,180        34  100.0%  14,957  1m 05s
+  ✓ Block 6 · Service            2/2      1    170,733        14  100.0%   6,559     29s
+  ──────────────────────────────────────────────────────────────────────────────────────
+  TOTAL                        19/19      7  1,785,543       106  100.0%  52,177  3m 59s
+
+  Blocks: 7/7 verified · 7 on first call · 0 repaired
+  Model:  haiku
+  Tokens: 1,785,543 cached · 106 uncached · 52,177 out
+
+  Note: 1 execution(s) have no usage record; their tokens read as zero.
+
+</pre></article>
+</main>
+</body>
+</html>

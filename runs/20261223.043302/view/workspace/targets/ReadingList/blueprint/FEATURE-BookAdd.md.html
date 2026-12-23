@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-BookAdd.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-BookAdd.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-BookAdd.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 33a3409b-a09e-4279-ac6a-ee7dbbef6553 drydock_core_id: 33a3409b-a09e-4279-ac6a-ee7dbbef6553</p>
+<hr>
+<h1>FEATURE: Book Add</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>A reader adds a book with a title and an author.</td></tr><tr><td>Depends On</td><td>ARCHITECTURE.md, DATABASE.md</td></tr><tr><td>Provides</td><td>POST /books</td></tr><tr><td>Phase</td><td>1</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>A reader submits a title and an author. The application stores the book, and the book appears in the list on the next read.</p>
+<h2>Status</h2>
+<p>Planned.</p>
+<h2>Trigger</h2>
+<p>A form submission to <code>POST /books</code> with fields <code>title</code> and <code>author</code>.</p>
+<h2>Sequence</h2>
+<ol><li>The route receives <code>title</code> and <code>author</code> from the form.</li><li>The service passes non-empty values to <code>db.books.create(title=, author=)</code>.</li><li>The route answers 303 See Other, redirecting to <code>GET /books</code>.</li></ol>
+<p>Validation of empty fields is owned by FEATURE-BookValidation.md and runs before step 2.</p>
+<h2>Routes</h2>
+<ul><li><code>POST /books</code> — form fields <code>title</code>, <code>author</code>; answers 303 See Other on success.</li></ul>
+<h2>Reads</h2>
+<ul><li>None.</li></ul>
+<h2>Writes</h2>
+<ul><li><code>books</code> — one row per submitted book, with <code>title</code> and <code>author</code>.</li></ul>
+<h2>Database Interface</h2>
+<ul><li><code>FEATURE-BOOK-001</code> — write: store a book - supplies: <code>title</code>, <code>author</code> - returns: —</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC book-add-stores-and-lists ===<br>Intent: Submitting a title and an author stores the book, so the next list read shows both values.<br>Requires: python-package=flask; scope=test</p>
+<p>from app_server.testing import web_client</p>
+<p>title = &quot;Add Probe Title&quot; author = &quot;Add Probe Author&quot; client = web_client() submitted = client.post(&quot;/books&quot;, data={&quot;title&quot;: title, &quot;author&quot;: author}) print(submitted.status_code) assert submitted.status_code == 303 listing = client.get(&quot;/books&quot;) assert listing.status_code == 200 body = listing.get_data(as_text=True) assert title in body assert author in body === END AC book-add-stores-and-lists ===</p>
+<p>=== AC book-add-round-trip ===<br>Intent: A submitted book is read back from the store with the same title and author.<br>Requires: python-package=flask; scope=test</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>title = &quot;Round Trip Add Title&quot; author = &quot;Round Trip Add Author&quot; client = web_client() submitted = client.post(&quot;/books&quot;, data={&quot;title&quot;: title, &quot;author&quot;: author}) print(submitted.status_code) assert submitted.status_code == 303 with db_session() as db: stored = [r for r in db.books.list() if r.title == title and r.author == author] assert stored === END AC book-add-round-trip ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>A book is stored only when its title and author are non-empty; validation is owned by FEATURE-BookValidation.md.</li><li>A submitted book is never silently dropped.</li></ul></article>
+</main>
+</body>
+</html>

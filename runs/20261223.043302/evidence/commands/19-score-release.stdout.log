@@ -1,0 +1,16 @@
+Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+2026-12-22 23:40:54 EST  Calling CLAUDE/haiku (score release)...
+  Completed CLAUDE/claude-haiku-5-5 (score release)  rc=0
+
+ReadingList: PASSED — 6 of 6
+
+  st-001  MET       bin/test.sh:1-19 is a /bin/sh script that execs pytest -q with exit status propagated; governed_gate full: return_code 0, stdout '74 passed in 0.70s'; sources/full_test.sh:17 execs sh bin/test.sh
+  st-002  MET       app_server/routes.py:27-37 POST /books calls services.add_book then redirects 303; app_server/services.py:add_book calls db.books.create with stripped values; app_server/templates/books.html:15 loops over books; tests/test_reading_list_behaviors.py test_add_book_stores_title_and_author_as_submitted and test_added_book_is_shown_on_list_page; governed gate: 74 passed
+  st-003  MET       app_server/services.py:list_books docstring and body: 'in the order it was added (ascending id)'; tests/test_reading_list_behaviors.py test_list_returns_books_in_the_order_they_were_added and test_list_page_shows_earlier_added_book_before_later_one; tests/test_book_add.py test_list_books_returns_books_in_order_added; governed gate: 74 passed
+  st-004  MET       app_server/routes.py:45-52 DELETE returns 204 on removal and 404 when not found; app_server/services.py:remove_book deletes by id; tests/test_reading_list_behaviors.py test_removed_book_is_no_longer_stored and test_remove_leaves_other_books_in_order; tests/test_book_remove.py test_remove_book_returns_true_and_row_is_gone; governed gate: 74 passed
+  st-005  MET       app_server/services.py:validate_book raises BookValidationError('title') or ('author'); app_server/routes.py:34-35 returns f'{exc.field} is required', 400; tests/test_reading_list_behaviors.py test_empty_title_is_rejected_with_400, test_empty_author_is_rejected_with_400, test_rejected_empty_title_stores_nothing; governed gate: 74 passed
+  st-006  MET       tests/test_reading_list_behaviors.py has sections for add, list-in-order, remove, and empty-field rejection; tests/test_book_add.py and tests/test_book_remove.py cover the same behaviors at service and route level; governed gate: 74 passed, return_code 0
+
+Scorecard: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/workspace/targets/ReadingList/SCORECARD.md
+Evidence: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/workspace/targets/ReadingList/evidence/score-release.json
+Target - committed project workspace git store

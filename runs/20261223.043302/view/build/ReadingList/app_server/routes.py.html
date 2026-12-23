@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/app_server/routes.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/app_server/routes.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/app_server/routes.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;HTTP routes for books. Handlers parse input, call services, and map results to responses only.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from flask import Blueprint, current_app, redirect, render_template, request, url_for
+
+from app_server import services
+from app_server.services import BookValidationError
+from persistence import open_database
+
+__all__ = [&quot;books_blueprint&quot;]
+
+books_blueprint = Blueprint(&quot;books&quot;, __name__, template_folder=&quot;templates&quot;)
+
+
+def _open_store():
+    # A store is opened per request: connections are never shared across request threads.
+    return open_database(current_app.config[&quot;DATABASE_DSN&quot;])
+
+
+@books_blueprint.get(&quot;/books&quot;)
+def list_books():
+    with _open_store() as db:
+        books = services.list_books(db)
+    return render_template(&quot;books.html&quot;, books=books)
+
+
+@books_blueprint.post(&quot;/books&quot;)
+def add_book():
+    title = request.form.get(&quot;title&quot;)
+    author = request.form.get(&quot;author&quot;)
+    try:
+        with _open_store() as db:
+            services.add_book(db, title, author)
+    except BookValidationError as exc:
+        return f&quot;{exc.field} is required&quot;, 400
+    return redirect(url_for(&quot;books.list_books&quot;), code=303)
+
+
+@books_blueprint.delete(&quot;/books/&lt;int:book_id&gt;&quot;)
+def remove_book(book_id: int):
+    with _open_store() as db:
+        removed = services.remove_book(db, book_id)
+    if not removed:
+        return &quot;book not found&quot;, 404
+    return &quot;&quot;, 204
+</pre></article>
+</main>
+</body>
+</html>

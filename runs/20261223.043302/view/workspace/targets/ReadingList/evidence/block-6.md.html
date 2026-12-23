@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/block-6.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/block-6.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/block-6.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 6 · Service (block-6)</h1>
+<ul><li>block type: block</li><li>date: 2026-12-22</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 4159</li><li>execution id: 20261223.043959.477Z-e3e6b789</li></ul>
+<h2>Stories built</h2>
+<ul><li>Provide automated tests covering add, ordered list, remove, and empty-field rejection. (automated-tests) [story]</li></ul>
+<h2>Acceptance tooling authorization</h2>
+<ul><li>FEATURE-AutomatedTests.md#4f5ca1c3-44a7-52b9-9bfb-1507aac604ba: python-package=pytest; scope=test; authorization=existing Target environment</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1490)</li><li>compass: COMPASS.md (SP 871)</li><li>implements: FEATURE-AutomatedTests.md (SP 1073)</li><li>context: ARCHITECTURE_compact.md (SP 435)</li><li>context: DATABASE_compact.md (SP 250)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>data/app.db-shm</li><li>data/app.db-wal</li><li>tests/test_reading_list_behaviors.py</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: 4f5ca1c3-44a7-52b9-9bfb-1507aac604ba (FEATURE-AutomatedTests.md)</li></ul>
+<p>intent: The automated test module for the reading list behaviors runs to completion with every test passing. return code: 1 stdout: no tests ran in 0.00s stderr:<br>ERROR: file or directory not found: tests/test_reading_list_behaviors.py</p>
+<p>--- drydock: values at failure --- result = CompletedProcess(args=[&#x27;/home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/build/.drydock-candidates/fada65b9-f9f3-46e4-adc9-49331f156087/b70bade8-0c88-4925-9415-0a2e247c5234/application/.venv/bin/python&#x27;, &#x27;-m&#x27;, &#x27;pytest&#x27;, &#x27;-q&#x27;, &#x27;tests/test_reading_list_behaviors.py&#x27;], returncode=4, stdout=&#x27;\nno tests ran in 0.00s\n&#x27;, stderr=&#x27;ERROR: file or directory not found: tests/test_reading_lis… (+20 chars) --- drydock: end values --- Traceback (most recent call last): File &quot;4f5ca1c3-44a7-52b9-9bfb-1507aac604ba.py&quot;, line 10, in &lt;module&gt; assert result.returncode == 0 ^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: b25be108-064d-56bc-a2eb-e672c588e1d0 (FEATURE-AutomatedTests.md)</li></ul>
+<p>intent: The automated test module carries at least one test for each of the four reading list behaviors. return code: 1 stderr: Traceback (most recent call last): File &quot;b25be108-064d-56bc-a2eb-e672c588e1d0.py&quot;, line 8, in &lt;module&gt; spec.loader.exec_module(module) File &quot;&lt;frozen importlib._bootstrap_external&gt;&quot;, line 995, in exec_module File &quot;&lt;frozen importlib._bootstrap_external&gt;&quot;, line 1132, in get_code File &quot;&lt;frozen importlib._bootstrap_external&gt;&quot;, line 1190, in get_data<br>FileNotFoundError: [Errno 2] No such file or directory: &#x27;/home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/build/.drydock-candidates/fada65b9-f9f3-46e4-adc9-49331f156087/b70bade8-0c88-4925-9415-0a2e247c5234/application/tests/test_reading_list_behaviors.py&#x27;</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 4f5ca1c3-44a7-52b9-9bfb-1507aac604ba (FEATURE-AutomatedTests.md)</li></ul>
+<p>intent: The automated test module for the reading list behaviors runs to completion with every test passing. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/build/.drydock-candidates/fada65b9-f9f3-46e4-adc9-49331f156087/b70bade8-0c88-4925-9415-0a2e247c5234/application/.venv/bin/python provisioning: not required return code: 0 stdout: ................                                                         [100%] 16 passed in 0.51s</p>
+<ul><li>PASS: b25be108-064d-56bc-a2eb-e672c588e1d0 (FEATURE-AutomatedTests.md)</li></ul>
+<p>intent: The automated test module carries at least one test for each of the four reading list behaviors. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/build/.drydock-candidates/fada65b9-f9f3-46e4-adc9-49331f156087/b70bade8-0c88-4925-9415-0a2e247c5234/application/.venv/bin/python provisioning: not required return code: 0 stdout: 14 test functions collected</p>
+<h2>Build summary</h2>
+<p>I&#x27;ll start by looking at the build directory and the staged test harness.The listing was cut off at 100 lines. I&#x27;ll check for <code>sources/</code> and read the existing app, test, and fixture files.The app code and the add/remove test files already exist. The spec calls for a new module, <code>tests/test_reading_list_behaviors.py</code>. Next I&#x27;ll read the staged harness, the persistence test fixtures, and the existing list test coverage.I have what I need. The spec names <code>tests/test_reading_list_behaviors.py</code> with the <code>web_client</code> fixture, and the AC requires at least four <code>test_</code> functions. The existing add/remove test files are separate, so I&#x27;ll add the new module without touching them. Each test tags its own rows, reads state back through the store, and cleans up after itself.Next I&#x27;ll run the new module, the two declared acceptance checks (with the same commands the spec uses), and the project&#x27;s full runner.All checks pass. I&#x27;ll confirm the only change is the new file.RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>tests/test_reading_list_behaviors.py</li></ul>
+<p>SUMMARY: I added <code>tests/test_reading_list_behaviors.py</code> with 14 test functions (16 cases after parametrization) covering the four behaviors. Each test goes through the <code>web_client</code> fixture, which wraps <code>app_server.testing.web_client()</code>.</p>
+<ul><li><strong>Add:</strong> a valid POST answers 303 to <code>/books</code>, the stored row matches the submitted title and author, and the book appears on the list page.</li><li><strong>Ordered list:</strong> three books come back in insertion order from the store, and an earlier-added book appears before a later one on the page.</li><li><strong>Remove:</strong> DELETE answers 204 and the row is gone on read-back. Removing one book leaves the others in order. An unknown id answers 404 and nothing else changes.</li><li><strong>Empty-field rejection:</strong> empty and whitespace-only title or author each answer 400, and nothing is stored.</li></ul>
+<p>Each test tags its rows with a unique marker and deletes them afterwards, so no test depends on a count or on store-wide ordering. I did not modify <code>sources/full_test.sh</code>, and I did not touch the existing add/remove test files.</p>
+<p>Checks run, from the application root:</p>
+<ul><li><code>.venv/bin/python -m pytest -q tests/test_reading_list_behaviors.py</code>: 16 passed, exit 0.</li><li>Declared AC <code>automated-tests-suite</code> (same pytest command): exit 0.</li><li>Declared AC <code>automated-tests-coverage</code> (module-level <code>test_</code> count): 14 collected, which meets the minimum of 4, exit 0.</li><li><code>sh bin/test.sh</code> (project runner): 74 passed, exit 0.</li></ul>
+<p>I did not run <code>sources/full_test.sh</code>, since this story does not declare a full suite.</p>
+<p>BLOCKERS:</p>
+<ul><li>None.</li></ul></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/commands/04-plan.stdout.log</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/commands/04-plan.stdout.log</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/commands/04-plan.stdout.log">Raw file</a></div></header>
+<article class="doc"><pre>Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+2026-12-22 23:33:16 EST  Calling CLAUDE/haiku (plan · topology)...
+  Claude session: start id=a42f7204-d0e6-47ab-a317-242d8086114c
+  Completed CLAUDE/claude-haiku-5-5 (plan · topology)  rc=0
+2026-12-22 23:33:20 EST  Calling CLAUDE/haiku (plan · topology retry)...
+  Claude session: resume id=a42f7204-d0e6-47ab-a317-242d8086114c
+  Completed CLAUDE/claude-haiku-5-5 (plan · topology retry)  rc=0
+========================================================================
+PLAN PROGRESS  ·  STAGE 1 · TOPOLOGY
+========================================================================
+Topology Created:  True
+Blueprints Created: 0 / 8
+Manifest Created:  False
+Blueprints Remaining: 8
+Batch Result:       Topology accepted
+========================================================================
+[plan] blueprint prompt: 51,577 estimated tokens (target 50,000)
+2026-12-22 23:33:38 EST  Calling CLAUDE/haiku (plan · blueprint batch 1)...
+  Claude session: start id=7a94d77b-7b03-46ca-87e4-8232676f9b9e
+  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 1)  rc=0
+========================================================================
+PLAN PROGRESS  ·  STAGE 2 · BLUEPRINT BATCH 1
+========================================================================
+Topology Created:  True
+Blueprints Created: 1 / 8
+Manifest Created:  False
+Blueprints Remaining: 7
+Batch Result:       Accepted 1 Blueprint(s)
+========================================================================
+[plan] blueprint prompt: 51,526 estimated tokens (target 50,000)
+2026-12-22 23:34:09 EST  Calling CLAUDE/haiku (plan · blueprint batch 2)...
+  Claude session: start id=a1b1b561-3478-4476-9ffc-5e2394a5eaa9
+  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 2)  rc=0
+========================================================================
+PLAN PROGRESS  ·  STAGE 2 · BLUEPRINT BATCH 2
+========================================================================
+Topology Created:  True
+Blueprints Created: 6 / 8
+Manifest Created:  False
+Blueprints Remaining: 2
+Batch Result:       Accepted 5 Blueprint(s)
+========================================================================
+[plan] blueprint prompt: 51,233 estimated tokens (target 50,000)
+2026-12-22 23:35:24 EST  Calling CLAUDE/haiku (plan · blueprint batch 3)...
+  Claude session: start id=f97375b7-4545-4f64-b4fc-66422538f688
+  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 3)  rc=0
+========================================================================
+PLAN PROGRESS  ·  STAGE 2 · BLUEPRINT BATCH 3
+========================================================================
+Topology Created:  True
+Blueprints Created: 8 / 8
+Manifest Created:  False
+Blueprints Remaining: 0
+Batch Result:       Accepted 2 Blueprint(s)
+========================================================================
+========================================================================
+PLAN PROGRESS  ·  STAGE 3 · MANIFEST
+========================================================================
+Topology Created:  True
+Blueprints Created: 8 / 8
+Manifest Created:  True
+Blueprints Remaining: 0
+Batch Result:       Manifest validated and serialized
+========================================================================
+2026-12-22 23:35:51 EST  Calling CLAUDE/haiku (lineage_attribute)...
+  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+2026-12-22 23:35:57 EST  Calling CLAUDE/haiku (lineage_attribute)...
+  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+
+Mode: OVERWRITE (Blueprint specs regenerated from analysis)
+Provider: claude / haiku
+Graph: 0 features, 8 stories, 0 spikes, 0 acceptance gates
+Warnings: 2
+Outcome: updated
+Execution: 20261223.043320.053Z-a7f5481f
+Elapsed: 2 minutes 50 seconds
+Review: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/workspace/targets/ReadingList/QuarterDeck
+
+Planning warnings:
+  - ARCHITECTURE.md [arch-runner-syntax] uses undeclared executable=sh; no per-criterion Requires declaration; project selection in Rigging or TECHNOLOGY_STACK.md is separate
+  - DATABASE.md: Drydock verified SQLite construction and connectivity for 1 declared table(s)
+Target - committed project workspace git store
+</pre></article>
+</main>
+</body>
+</html>

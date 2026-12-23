@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ReadingList</title>
+</head>
+<body>
+  <h1>ReadingList</h1>
+  <form method="post" action="{{ url_for('books.add_book') }}">
+    <label>Title <input type="text" name="title"></label>
+    <label>Author <input type="text" name="author"></label>
+    <button type="submit">Add book</button>
+  </form>
+  <ul>
+    {% for book in books %}
+    <li>{{ book.title }} by {{ book.author }}</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

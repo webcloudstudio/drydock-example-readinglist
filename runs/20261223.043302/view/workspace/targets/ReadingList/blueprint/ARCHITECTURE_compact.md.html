@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/ARCHITECTURE_compact.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/ARCHITECTURE_compact.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/ARCHITECTURE_compact.md">Raw file</a></div></header>
+<article class="doc"><p>&lt;!-- Compacted from ARCHITECTURE.md sha256=24d8ce76e142e7031210624707d746192318cf2650aeaea375253a8adadbe4a4 on 2026-12-22 by drydock build agent --&gt;</p>
+<p>Flask app <code>app_server</code>: <code>create_app() -&gt; Flask</code> (settings from <code>load_settings()</code>, stores DSN in <code>app.config[&quot;DATABASE_DSN&quot;]</code>, registers <code>books</code> blueprint; does not open or create schema). <code>app_server.testing.web_client()</code> -&gt; Flask test client with TESTING on. Settings (<code>app_server/config.py</code>): <code>DATABASE_URL</code> else <code>DATABASE_PATH</code> else <code>data/app.db</code>. Only this module reads them.<br>Routes: GET /books -&gt; 200 HTML list in insertion order; POST /books (form <code>title</code>, <code>author</code>) -&gt; 303 to /books, or 400 when a field is empty or whitespace-only (nothing stored); DELETE /books/{id} -&gt; 204, or 404 when unknown (not yet implemented).<br>Layering: route -&gt; service (<code>app_server/services.py</code>, no Flask) -&gt; <code>db.books.&lt;op&gt;(...)</code>. Per-request store open via <code>persistence.open_database(dsn)</code>; never share connections across request threads.<br>Guardrails: routes hold no persistence code; app code never imports the SQL driver; no automatic dependency install; <code>bin/test.sh</code> exits with pytest&#x27;s status.</p></article>
+</main>
+</body>
+</html>

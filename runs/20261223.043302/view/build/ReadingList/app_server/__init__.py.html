@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/app_server/__init__.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/app_server/__init__.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/app_server/__init__.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;ReadingList Flask application package.
+
+The startup environment check runs before any third-party import, so a missing
+dependency stops with an actionable diagnostic instead of a bare ImportError.
+Dependencies are never installed here.
+&quot;&quot;&quot;
+
+import sys
+
+from app_server.check_environment import require_environment
+
+if not require_environment(required_modules=(&quot;flask&quot;,)):
+    raise SystemExit(1)
+
+from flask import Flask  # noqa: E402
+
+from app_server.config import load_settings  # noqa: E402
+from app_server.routes import books_blueprint  # noqa: E402
+
+
+def create_app() -&gt; Flask:
+    &quot;&quot;&quot;Build and return the ReadingList Flask application.
+
+    Resolves the store DSN from settings and registers the book routes. The store is not
+    opened or initialized here; each request opens its own connection.
+    &quot;&quot;&quot;
+    settings = load_settings()
+    app = Flask(__name__)
+    app.config[&quot;DATABASE_DSN&quot;] = settings.database_dsn
+    app.register_blueprint(books_blueprint)
+    return app
+
+
+__all__ = [&quot;create_app&quot;]
+</pre></article>
+</main>
+</body>
+</html>

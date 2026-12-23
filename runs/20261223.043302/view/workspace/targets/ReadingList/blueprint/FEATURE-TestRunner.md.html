@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-TestRunner.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-TestRunner.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-TestRunner.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 6b8689e2-4fd6-4a63-bc77-0fde17f6de38 drydock_core_id: 6b8689e2-4fd6-4a63-bc77-0fde17f6de38</p>
+<hr>
+<h1>FEATURE: Test Runner</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>Terminal verification: the complete automated test suite passes through the POSIX bin/test.sh runner.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Provide the terminal verification gate for the reading list. The application provides a POSIX-compatible <code>bin/test.sh</code> at the application root that runs the complete automated test suite with <code>pytest -q</code> inside <code>.venv</code>, and returns pytest&#x27;s exit status. This story is the last story in the build order and runs after every implementation story and the automated tests story.</p>
+<p>The scoring entry point <code>sources/full_test.sh</code> dispatches to <code>bin/test.sh</code> from the application root. Its exit code and output are preserved as build evidence, which is the single gate for st-001.</p>
+<h2>Database Interface</h2>
+<ul><li>None — persistence is owned by FEATURE-BookAdd.md, FEATURE-BookList.md, FEATURE-BookRemove.md, and FEATURE-BookValidation.md.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC test-runner-full-suite ===<br>Intent: The complete automated test suite of the delivered application passes when run through its bin/test.sh runner from the application root.<br>Suite: full</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [&quot;sh&quot;, &quot;sources/full_test.sh&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC test-runner-full-suite ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li><code>sources/full_test.sh</code> is run unmodified; it is never filtered, skipped, or reinterpreted.</li><li><code>bin/test.sh</code> is the only delivery gate; the suite is never reported as passing unless <code>bin/test.sh</code> exits zero.</li><li>The runner&#x27;s standard output, standard error, and exit code are preserved as build evidence.</li></ul></article>
+</main>
+</body>
+</html>

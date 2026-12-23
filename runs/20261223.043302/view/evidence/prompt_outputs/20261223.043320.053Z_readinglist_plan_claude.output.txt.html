@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261223.043320.053Z_readinglist_plan_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261223.043320.053Z_readinglist_plan_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261223.043320.053Z_readinglist_plan_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>=== BEGIN ARTIFACT TOPOLOGY.md ===
+## Declarations
+
+## story foundation
+summary:      Establish the Flask application factory, project layout, and the bin/test.sh runner.
+type:         foundational
+kind:         capability
+phase:        1
+implements:   ARCHITECTURE.md
+context:      COMPASS.md
+stack:        python.md, flask.md
+provides:     create_app
+depends:
+acceptance:   yes
+instructions: |
+  Create the application package with create_app() -&gt; Flask, a pyproject.toml, and a uv-managed .venv
+  with a committed uv.lock. Provide bin/test.sh as a POSIX sh runner that runs the full pytest suite
+  from the application root and exits with pytest&#x27;s exit status. Do not install dependencies at startup.
+
+## story database
+summary:      Provide the SQLite persistence layer for the reading list.
+type:         foundational
+kind:         capability
+phase:        1
+implements:   DATABASE.md
+context:      ARCHITECTURE.md
+stack:        persistence.md, sqlite.md, python.md
+provides:     books.create, books.list, books.delete
+depends:      foundation
+acceptance:   yes
+instructions: |
+  Declare a books table with id as the primary key, title, author, and an insertion-ordered sequence.
+  Expose create, list (ordered by id ascending), and delete by id through the generated persistence package.
+
+## story book-add
+summary:      A reader adds a book with a title and an author.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BookAdd.md
+covers:       BOOK-001
+accepts:      st-002
+context:      DATABASE.md
+stack:        flask.md, python.md
+provides:     POST /books
+consumes:     books.create
+depends:      foundation, database
+acceptance:   yes
+instructions: |
+  Accept title and author from a form submission on POST /books, store the book, and show it in the list.
+
+## story book-list
+summary:      A reader views books in the order they were added.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BookList.md
+covers:       BOOK-002
+accepts:      st-003
+context:      DATABASE.md
+stack:        flask.md, python.md
+provides:     GET /books
+consumes:     books.list
+depends:      foundation, database, book-add
+acceptance:   yes
+instructions: |
+  Render GET /books with every stored book in insertion order.
+
+## story book-reject-empty
+summary:      An empty title or author is rejected with a reason naming the empty field.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BookValidation.md
+covers:       BOOK-004
+accepts:      st-005
+context:      DATABASE.md
+stack:        flask.md, python.md
+provides:     POST /books validation
+consumes:     books.create
+depends:      book-add
+acceptance:   yes
+instructions: |
+  Reject a submission whose title or author is empty or whitespace-only. Respond with HTTP 400 and a
+  message naming the empty field, and store nothing.
+
+## story book-remove
+summary:      A reader removes a book so it no longer appears in the list.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BookRemove.md
+covers:       BOOK-003
+accepts:      st-004
+context:      DATABASE.md
+stack:        flask.md, python.md
+provides:     DELETE /books/{id}
+consumes:     books.delete
+depends:      foundation, database, book-list
+acceptance:   yes
+instructions: |
+  Remove the book identified by id on DELETE /books/{id}. A later GET /books omits it.
+
+## story automated-tests
+summary:      Provide automated tests covering add, ordered list, remove, and empty-field rejection.
+type:         service
+kind:         test harness
+phase:        1
+implements:   FEATURE-AutomatedTests.md
+covers:       TEST-001
+accepts:      st-006
+context:      COMPASS.md
+stack:        python.md
+consumes:     POST /books, GET /books, DELETE /books/{id}
+depends:      book-add, book-list, book-reject-empty, book-remove
+acceptance:   yes
+instructions: |
+  Write pytest tests for each behavior using the web_client fixture. Each behavior has at least one test.
+
+## story test-runner
+summary:      Terminal verification: the full suite passes through bin/test.sh.
+type:         feature
+kind:         test harness
+phase:        1
+implements:   FEATURE-TestRunner.md
+covers:       TEST-002
+accepts:      st-001
+context:      COMPASS.md
+stack:        python.md
+depends:      foundation, database, book-add, book-list, book-reject-empty, book-remove, automated-tests
+acceptance:   yes
+instructions: |
+  Terminal story. Its acceptance declares Suite: full and runs sh sources/full_test.sh from the application root.
+  It requires exit status zero and that every automated test passes.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT DECISIONS.json ===
+[
+  {
+    &quot;id&quot;: &quot;Q-001&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;material&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;foundation&quot;,
+    &quot;title&quot;: &quot;Authoritative test runner&quot;,
+    &quot;description&quot;: &quot;The sources require bin/test.sh to exit zero only when every test passes. TECHNOLOGY_STACK.md names pytest as the test runner. Both are kept: bin/test.sh is the POSIX entry point and delegates to pytest -q inside .venv.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;bin/test.sh is authoritative for delivery; it runs pytest -q from the application root and returns pytest&#x27;s exit status.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-002&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;blueprint&quot;: &quot;DATABASE.md&quot;,
+    &quot;story&quot;: &quot;database&quot;,
+    &quot;title&quot;: &quot;Persistence store&quot;,
+    &quot;description&quot;: &quot;The sources name no database. TECHNOLOGY_STACK.md selects SQLite.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Use SQLite through the generated persistence package, configured by DATABASE_URL, then DATABASE_PATH, then data/app.db.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-003&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;material&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-BookValidation.md&quot;,
+    &quot;story&quot;: &quot;book-reject-empty&quot;,
+    &quot;title&quot;: &quot;Rejection response contract&quot;,
+    &quot;description&quot;: &quot;The sources require a clear error message but do not name a status code.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Respond with HTTP 400 and a message naming the empty field (title or author). Nothing is stored.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-004&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-BookRemove.md&quot;,
+    &quot;story&quot;: &quot;book-remove&quot;,
+    &quot;title&quot;: &quot;Removal identifier and ordering&quot;,
+    &quot;description&quot;: &quot;The sources do not state how a book is identified for removal or how order is kept after removal.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Removal targets the book&#x27;s id. The list keeps insertion order by id ascending; removing a book does not reorder the others.&quot;
+  }
+]
+=== END ARTIFACT ===</pre></article>
+</main>
+</body>
+</html>

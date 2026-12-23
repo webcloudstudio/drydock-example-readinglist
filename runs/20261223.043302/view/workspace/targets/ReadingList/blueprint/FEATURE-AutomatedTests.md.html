@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-AutomatedTests.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-AutomatedTests.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-AutomatedTests.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 9f1b7dde-0ecf-451f-9209-44dc3e5a844b drydock_core_id: 9f1b7dde-0ecf-451f-9209-44dc3e5a844b</p>
+<hr>
+<h1>FEATURE: Automated Tests</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>Automated tests covering adding a book, listing books in the order added, removing a book, and rejecting an empty title or author.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Provide the application&#x27;s automated test suite for the four reading list behaviors. The suite lives in <code>tests/test_reading_list_behaviors.py</code> at the application root. The builder writes each test against the delivered HTTP routes through the <code>web_client</code> fixture, which is the client published by <code>app_server.testing.web_client()</code>. Each behavior has at least one test:</p>
+<ul><li>adding a book with a title and an author (<code>POST /books</code>)</li><li>listing books in the order they were added (<code>GET /books</code>)</li><li>removing a book (<code>DELETE /books/{id}</code>)</li><li>rejecting an empty title or author (<code>POST /books</code>)</li></ul>
+<p>Tests run through the language foundation&#x27;s <code>pytest -q</code> and do not depend on one another&#x27;s residue. Each test creates the books it asserts on.</p>
+<h2>Database Interface</h2>
+<ul><li>None — persistence is owned by FEATURE-BookAdd.md, FEATURE-BookList.md, and FEATURE-BookRemove.md.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC automated-tests-suite ===<br>Intent: The automated test module for the reading list behaviors runs to completion with every test passing.<br>Requires: python-package=pytest; scope=test</p>
+<p>import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;-m&quot;, &quot;pytest&quot;, &quot;-q&quot;, &quot;tests/test_reading_list_behaviors.py&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC automated-tests-suite ===</p>
+<p>=== AC automated-tests-coverage ===<br>Intent: The automated test module carries at least one test for each of the four reading list behaviors.</p>
+<p>import importlib.util import os</p>
+<p>spec = importlib.util.spec_from_file_location( &quot;reading_list_behaviors&quot;, os.path.abspath(&quot;tests/test_reading_list_behaviors.py&quot;) ) module = importlib.util.module_from_spec(spec) spec.loader.exec_module(module) test_functions = [name for name in dir(module) if name.startswith(&quot;test_&quot;)] print(f&quot;{len(test_functions)} test functions collected&quot;) assert len(test_functions) &gt;= 4 === END AC automated-tests-coverage ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Every behavior in BOOK-001 through BOOK-004 keeps at least one test in the suite; no behavior is omitted.</li><li>Tests never skip, xfail, or filter out a failing case to make the suite pass.</li><li>Tests assert only rows they created, never an absolute count of stored books or a store-wide ordering.</li><li>Tests observe behavior through the delivered routes and their status codes, not through captured text.</li></ul></article>
+</main>
+</body>
+</html>

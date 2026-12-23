@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/commands/10-initial-build-1.stdout.log</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/commands/10-initial-build-1.stdout.log</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/commands/10-initial-build-1.stdout.log">Raw file</a></div></header>
+<article class="doc"><pre>Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+Build: ReadingList
+scope: entire project
+frontier: foundation
+git: baseline application 1718f2618775
+git: baseline ReadingList a0e0fba7ac8b
+
+BLOCK block-1  name=&quot;Block 1 · Foundational&quot;  calls_max=7
+  story=foundation  &quot;Establish the Flask application factory, project layout, and the bin/test.sh runner.&quot;
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-1 | python.md, ARCHITECTURE.md | call=1 | app=cfab56ad078a target=b934ba81ac6f
+    result=ok  rc=0  execution=20261223.043608.474Z-2d7f6e58
+    status  3/3 checks passed
+      story=foundation  3/3 checks passed
+        check=386ceee5-486e-5d89-8632-4dd7ed7ff9c8  PASS
+        check=d67ec094-0304-5971-a9d1-0a510c8a42e4  PASS
+        check=cb7a0c25-9af3-59f0-a7d0-96bdd94afb27  PASS
+git: block-1 | python.md, ARCHITECTURE.md | call=1 | app=unchanged target=97e3811fbf7b
+
+  DONE  story=foundation  state=closed/implemented  execution=20261223.043608.474Z-2d7f6e58  elapsed=54.7s
+git: block-1 | python.md, ARCHITECTURE.md | step_completed | app=unchanged target=0fe25af4abbc
+
+  DONE  story=database  state=closed/implemented  elapsed=0.7s
+git: block-2 | DATABASE.md | step_completed | app=63508cf6bb9c target=b6fefa0099ec
+
+BLOCK block-3  name=&quot;Block 3 · Service&quot;  calls_max=7
+  story=book-add  &quot;A reader adds a book with a title and an author.&quot;
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-3 | FEATURE-BookAdd.md | call=1 | app=fe12e0a70447 target=a3b514a75486
+    result=ok  rc=0  execution=20261223.043704.913Z-17e24e27
+    status  2/2 checks passed
+      story=book-add  2/2 checks passed
+        check=662f8b3f-fba2-576d-b02f-399547e13e0b  PASS
+        check=39ab3938-162c-5e27-9891-b101743a7403  PASS
+git: block-3 | FEATURE-BookAdd.md | call=1 | app=unchanged target=79b5afed07bb
+
+  DONE  story=book-add  state=closed/implemented  execution=20261223.043704.913Z-17e24e27  elapsed=1m37s
+git: block-3 | FEATURE-BookAdd.md | step_completed | app=unchanged target=e982917f3a54
+git: block-4 | FEATURE-BookList.md, FEATURE-BookValidation.md | presatisfied | app=unchanged target=9dc9e92c2c62
+
+  DONE  story=book-list  state=closed/implemented  elapsed=5.7s
+
+  DONE  story=book-reject-empty  state=closed/implemented  elapsed=5.7s
+git: block-4 | FEATURE-BookList.md, FEATURE-BookValidation.md | step_completed | app=unchanged target=c1ec6e6c76ae
+
+BLOCK block-5  name=&quot;Block 5 · Service&quot;  calls_max=7
+  story=book-remove  &quot;A reader removes a book so it no longer appears in the list.&quot;
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-5 | FEATURE-BookRemove.md | call=1 | app=8e277dabe61a target=b0dc62b47b5d
+    result=ok  rc=0  execution=20261223.043848.723Z-17ada653
+    status  3/3 checks passed
+      story=book-remove  3/3 checks passed
+        check=d6f6c230-58b4-5b1c-bf1b-5a8dc78caa07  PASS
+        check=c5efb295-a524-56f2-81f4-3b0d467b0f5b  PASS
+        check=fc7e7642-8cb1-5c98-9b85-404e1a6232a3  PASS
+git: block-5 | FEATURE-BookRemove.md | call=1 | app=unchanged target=f2e03dfc2f4b
+
+  DONE  story=book-remove  state=closed/implemented  execution=20261223.043848.723Z-17ada653  elapsed=1m09s
+git: block-5 | FEATURE-BookRemove.md | step_completed | app=unchanged target=9ab3fb204384
+
+BLOCK block-6  name=&quot;Block 6 · Service&quot;  calls_max=7
+  story=automated-tests  &quot;Provide automated tests covering add, ordered list, remove, and empty-field rejection.&quot;
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-6 | FEATURE-AutomatedTests.md | call=1 | app=686b10e42dec target=b03dd17528c3
+    result=ok  rc=0  execution=20261223.043959.477Z-e3e6b789
+    status  2/2 checks passed
+      story=automated-tests  2/2 checks passed
+        check=4f5ca1c3-44a7-52b9-9bfb-1507aac604ba  PASS
+        check=b25be108-064d-56bc-a2eb-e672c588e1d0  PASS
+git: block-6 | FEATURE-AutomatedTests.md | call=1 | app=unchanged target=9fb800e8c7bf
+
+  DONE  story=automated-tests  state=closed/implemented  execution=20261223.043959.477Z-e3e6b789  elapsed=35.1s
+git: block-6 | FEATURE-AutomatedTests.md | step_completed | app=unchanged target=ccaefe90f22d
+git: block-7 | FEATURE-TestRunner.md | presatisfied | app=unchanged target=a024dd5ca22e
+
+  DONE  story=test-runner  state=closed/implemented  elapsed=7.9s
+git: block-7 | FEATURE-TestRunner.md | step_completed | app=unchanged target=b3c2b43721fe
+git: build complete application 6818d68b01b7
+git: build complete ReadingList 1420bcdde4f3
+cleanup: removed 1 temporary build working copy
+
+result: 8 built, 0 failed, 0 unchanged
+elapsed: 4 minutes 35 seconds
+time: agent 3m59s (4 calls) · checks 31s (22 runs, 58 checks) · other 5s
+Target - committed project workspace git store
+</pre></article>
+</main>
+</body>
+</html>

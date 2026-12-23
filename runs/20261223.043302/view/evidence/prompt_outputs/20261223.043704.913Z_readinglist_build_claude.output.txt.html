@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261223.043704.913Z_readinglist_build_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261223.043704.913Z_readinglist_build_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261223.043704.913Z_readinglist_build_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>Before changing anything, I&#x27;ll record the baseline test run.Baseline is 13 passing tests. The block needs `POST /books` (add), `GET /books` (the list read-back the acceptance criteria use), and the title/author validation from COMPASS. `DELETE` belongs to a different block, so I&#x27;ll leave it out. Writing the config, service, and routes now.Now the application factory wires in settings and the blueprint.The existing `test_create_app_registers_no_routes_yet` asserts the block-1 state this step intentionally changes, so I&#x27;ll update it to assert the new routes. Then I&#x27;ll add tests for the new behavior.All 42 tests pass, and the scoring harness `sources/full_test.sh` exits 0. Next I&#x27;ll run the two declared acceptance criteria for this block directly, since Drydock will run them too.The `-I` flag ignores `PYTHONPATH`, so I&#x27;ll put the application root on `sys.path` inside the check scripts instead.Both declared criteria pass. Writing the reusable compacts and the decision record, then the closing result.
+
+&lt;reusable-compact filename=&quot;ARCHITECTURE.md&quot;&gt;
+Flask app `app_server`: `create_app() -&gt; Flask` (settings from `load_settings()`, stores DSN in `app.config[&quot;DATABASE_DSN&quot;]`, registers `books` blueprint; does not open or create schema). `app_server.testing.web_client()` -&gt; Flask test client with TESTING on.
+Settings (`app_server/config.py`): `DATABASE_URL` else `DATABASE_PATH` else `data/app.db`. Only this module reads them.
+Routes: GET /books -&gt; 200 HTML list in insertion order; POST /books (form `title`, `author`) -&gt; 303 to /books, or 400 when a field is empty or whitespace-only (nothing stored); DELETE /books/{id} -&gt; 204, or 404 when unknown (not yet implemented).
+Layering: route -&gt; service (`app_server/services.py`, no Flask) -&gt; `db.books.&lt;op&gt;(...)`. Per-request store open via `persistence.open_database(dsn)`; never share connections across request threads.
+Guardrails: routes hold no persistence code; app code never imports the SQL driver; no automatic dependency install; `bin/test.sh` exits with pytest&#x27;s status.
+&lt;/reusable-compact&gt;
+
+&lt;reusable-compact filename=&quot;DATABASE.md&quot;&gt;
+Table `books`: id INTEGER PK (insertion-ordered), title TEXT NOT NULL, author TEXT NOT NULL.
+Operations (`db.books.&lt;op&gt;`): `create(title=str, author=str) -&gt; BookRecord(id,title,author)`; `list() -&gt; list[BookRecord]` ordered by id asc; `delete(id=int) -&gt; BooksDeleteOutput(id)`.
+Generated package `persistence/`: `open_database(dsn) -&gt; Database`, `initialize_database(dsn)` (explicit init only), `persistence.testing.db_session()` (rollback) and `committed_session()`. SQLite default; PostgreSQL via DSN.
+&lt;/reusable-compact&gt;
+
+&lt;blueprint-decisions&gt;
+[{&quot;spec&quot;:&quot;FEATURE-Book Add&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Validation placement and stored values&quot;,&quot;decision&quot;:&quot;FEATURE-BookValidation.md is not in this block, so I enforced the COMPASS guardrail and ARCHITECTURE 400 contract on POST /books in the service layer. Titles and authors are stored stripped of surrounding whitespace. Is that acceptable, or should validation move to FEATURE-BookValidation on replan?&quot;},{&quot;spec&quot;:&quot;ARCHITECTURE.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;GET /books and DELETE scope&quot;,&quot;decision&quot;:&quot;I implemented GET /books because the book-add read-back depends on it. DELETE /books/{id} belongs to the removal block and was not implemented here. Confirm this split holds on replan.&quot;},{&quot;spec&quot;:&quot;ARCHITECTURE.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Default store path resolution&quot;,&quot;decision&quot;:&quot;The default data/app.db is resolved relative to the working directory, matching persistence/testing.py. It is not anchored to the application root. Confirm this is wanted for production launch.&quot;}]
+&lt;/blueprint-decisions&gt;
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- app_server/__init__.py
+- app_server/config.py
+- app_server/routes.py
+- app_server/services.py
+- app_server/templates/books.html
+- tests/test_app_factory.py
+- tests/test_config.py
+- tests/test_book_add.py
+
+SUMMARY:
+Implemented the book-add story. `POST /books` accepts `title` and `author` from a form, validates them, stores the book through `db.books.create`, and answers 303 to `/books`. Empty or whitespace-only fields answer 400 and store nothing. `GET /books` lists books in insertion order through a Jinja template with autoescaping. Settings resolve the store DSN from `DATABASE_URL`, then `DATABASE_PATH`, then `data/app.db`. Each request opens its own store connection.
+
+Checks run in this environment:
+- `sh bin/test.sh` → 42 passed, exit 0 (baseline before this step was 13 passed).
+- `sh sources/full_test.sh` → 42 passed, exit 0.
+- `sh -n bin/test.sh` → parses OK.
+- Declared acceptance `book-add-stores-and-lists` run directly → 303 then 200 with title and author in the page, OK.
+- Declared acceptance `book-add-round-trip` run directly → 303, then a stored row found through `db_session`, OK.
+
+Changed an existing test: `test_create_app_registers_no_routes_yet` asserted the block-1 state with no routes. It is replaced by a test that checks `/books` GET and POST are registered. I did not commit anything.
+
+BLOCKERS:
+- None.</pre></article>
+</main>
+</body>
+</html>

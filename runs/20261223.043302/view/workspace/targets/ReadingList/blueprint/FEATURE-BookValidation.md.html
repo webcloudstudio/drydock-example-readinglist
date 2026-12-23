@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-BookValidation.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-BookValidation.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-BookValidation.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: fad14159-c5c1-4f12-a5d7-7b3649195abc drydock_core_id: fad14159-c5c1-4f12-a5d7-7b3649195abc</p>
+<hr>
+<h1>FEATURE: Book Validation</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>An empty title or author is rejected with a reason naming the empty field.</td></tr><tr><td>Depends On</td><td>FEATURE-BookAdd.md</td></tr><tr><td>Provides</td><td>POST /books validation</td></tr><tr><td>Phase</td><td>1</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>A submission whose title or author is empty or whitespace-only is rejected. The response names the empty field, and the book is not stored.</p>
+<h2>Status</h2>
+<p>Planned.</p>
+<h2>Trigger</h2>
+<p>A form submission to <code>POST /books</code> in which <code>title</code> or <code>author</code> is empty or whitespace-only.</p>
+<h2>Sequence</h2>
+<ol><li>The service trims <code>title</code> and <code>author</code>.</li><li>If either is empty, the route answers 400 Bad Request with a message naming the empty field</li></ol>
+<p>(<code>title</code> or <code>author</code>). No store call is made.</p>
+<ol><li>Otherwise the submission proceeds to FEATURE-BookAdd.md.</li></ol>
+<p>When both fields are empty, the message names <code>title</code> first.</p>
+<h2>Routes</h2>
+<ul><li><code>POST /books</code> — answers 400 Bad Request for an empty or whitespace-only field.</li></ul>
+<h2>Reads</h2>
+<ul><li>None.</li></ul>
+<h2>Writes</h2>
+<ul><li>None on rejection.</li></ul>
+<h2>Database Interface</h2>
+<ul><li><code>FEATURE-BOOK-001</code> — write: store a book only after validation passes - supplies: <code>title</code>, <code>author</code> - returns: —</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC reject-empty-title ===<br>Intent: A submission with an empty title is rejected with status 400, its message names the title, and nothing is stored.<br>Requires: python-package=flask; scope=test</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>author = &quot;Validation Probe Empty Title Author&quot; client = web_client() response = client.post(&quot;/books&quot;, data={&quot;title&quot;: &quot;&quot;, &quot;author&quot;: author}) print(response.status_code) print(response.get_data(as_text=True)) assert response.status_code == 400 assert &quot;title&quot; in response.get_data(as_text=True).lower() with db_session() as db: stored = [r for r in db.books.list() if r.author == author] assert stored == [] === END AC reject-empty-title ===</p>
+<p>=== AC reject-empty-author ===<br>Intent: A submission with an empty author is rejected with status 400, its message names the author, and nothing is stored.<br>Requires: python-package=flask; scope=test</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>title = &quot;Validation Probe Empty Author Title&quot; client = web_client() response = client.post(&quot;/books&quot;, data={&quot;title&quot;: title, &quot;author&quot;: &quot;&quot;}) print(response.status_code) print(response.get_data(as_text=True)) assert response.status_code == 400 assert &quot;author&quot; in response.get_data(as_text=True).lower() with db_session() as db: stored = [r for r in db.books.list() if r.title == title] assert stored == [] === END AC reject-empty-author ===</p>
+<p>=== AC reject-whitespace-title ===<br>Intent: A submission whose title is only whitespace is rejected with status 400 and nothing is stored.<br>Requires: python-package=flask; scope=test</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>author = &quot;Validation Probe Whitespace Author&quot; client = web_client() response = client.post(&quot;/books&quot;, data={&quot;title&quot;: &quot;   &quot;, &quot;author&quot;: author}) print(response.status_code) assert response.status_code == 400 with db_session() as db: stored = [r for r in db.books.list() if r.author == author] assert stored == [] === END AC reject-whitespace-title ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never accept an empty title or empty author; reject the submission and report the reason.</li><li>A rejected submission stores nothing.</li><li>The rejection message names the empty field.</li></ul></article>
+</main>
+</body>
+</html>

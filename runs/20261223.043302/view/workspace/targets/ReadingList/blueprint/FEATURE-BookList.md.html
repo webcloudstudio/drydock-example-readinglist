@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-BookList.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-BookList.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-BookList.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: a2230c32-8bfd-48a9-baa3-b94a1a3748a0 drydock_core_id: a2230c32-8bfd-48a9-baa3-b94a1a3748a0</p>
+<hr>
+<h1>FEATURE: Book List</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>A reader views books in the order they were added.</td></tr><tr><td>Depends On</td><td>ARCHITECTURE.md, DATABASE.md, FEATURE-BookAdd.md</td></tr><tr><td>Provides</td><td>GET /books</td></tr><tr><td>Phase</td><td>1</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>A reader views every stored book in the order it was added.</p>
+<h2>Status</h2>
+<p>Planned.</p>
+<h2>Trigger</h2>
+<p>A request to <code>GET /books</code>.</p>
+<h2>Sequence</h2>
+<ol><li>The route calls the service list operation.</li><li>The service calls <code>db.books.list()</code>, which returns rows in ascending <code>id</code> order.</li><li>The route renders every returned book in that order and answers 200.</li></ol>
+<h2>Routes</h2>
+<ul><li><code>GET /books</code> — answers 200 with every stored book in insertion order.</li></ul>
+<h2>Reads</h2>
+<ul><li><code>books</code> — <code>id</code>, <code>title</code>, <code>author</code>, ordered by <code>id</code> ascending.</li></ul>
+<h2>Writes</h2>
+<ul><li>None.</li></ul>
+<h2>Database Interface</h2>
+<ul><li><code>FEATURE-BOOK-002</code> — read: list books in the order added - supplies: — - returns: <code>id</code>, <code>title</code>, <code>author</code></li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC book-list-insertion-order ===<br>Intent: Two books added in sequence appear in the list in the order they were added.<br>Requires: python-package=flask; scope=test</p>
+<p>from app_server.testing import web_client</p>
+<p>first = &quot;Ordering Probe First Title&quot; second = &quot;Ordering Probe Second Title&quot; client = web_client() for title in (first, second): submitted = client.post(&quot;/books&quot;, data={&quot;title&quot;: title, &quot;author&quot;: &quot;Order Probe Author&quot;}) print(submitted.status_code) assert submitted.status_code == 303 listing = client.get(&quot;/books&quot;) print(listing.status_code) assert listing.status_code == 200 body = listing.get_data(as_text=True) assert first in body assert second in body assert body.index(first) &lt; body.index(second) === END AC book-list-insertion-order ===</p>
+<p>=== AC book-list-store-order ===<br>Intent: The store returns books created in sequence with ascending identifiers, matching insertion order.<br>Requires: python-package=flask; scope=test</p>
+<p>from persistence.testing import db_session</p>
+<p>first_title = &quot;Store Order Probe First&quot; second_title = &quot;Store Order Probe Second&quot; with db_session() as db: first = db.books.create(title=first_title, author=&quot;Store Order Author&quot;) second = db.books.create(title=second_title, author=&quot;Store Order Author&quot;) owned = [r for r in db.books.list() if r.id in (first.id, second.id)] assert [r.title for r in owned] == [first_title, second_title] assert [r.id for r in owned] == sorted([first.id, second.id]) === END AC book-list-store-order ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Books are presented strictly in the order they were added; no reordering by title or author.</li><li>A book is never omitted from the list except through an explicit removal.</li></ul></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/tests/test_runner.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/tests/test_runner.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/tests/test_runner.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Behavior of bin/test.sh, the POSIX sh test runner.
+
+Each runner test copies bin/test.sh into a temporary application root so the
+suite never re-invokes itself.
+&quot;&quot;&quot;
+
+import os
+import shutil
+import stat
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+APP_ROOT = Path(__file__).resolve().parent.parent
+RUNNER = APP_ROOT / &quot;bin&quot; / &quot;test.sh&quot;
+
+
+def _make_app_root(tmp_path: Path, with_venv: bool) -&gt; Path:
+    root = tmp_path / &quot;app&quot;
+    (root / &quot;bin&quot;).mkdir(parents=True)
+    shutil.copy(RUNNER, root / &quot;bin&quot; / &quot;test.sh&quot;)
+    if with_venv:
+        venv_bin = root / &quot;.venv&quot; / &quot;bin&quot;
+        venv_bin.mkdir(parents=True)
+        # Wrapper that forwards to the interpreter running this test suite.
+        wrapper = venv_bin / &quot;python&quot;
+        wrapper.write_text(f&#x27;#!/bin/sh\nexec &quot;{sys.executable}&quot; &quot;$@&quot;\n&#x27;)
+        wrapper.chmod(wrapper.stat().st_mode | stat.S_IXUSR)
+    return root
+
+
+def _run_runner(root: Path) -&gt; subprocess.CompletedProcess:
+    return subprocess.run(
+        [&quot;sh&quot;, str(root / &quot;bin&quot; / &quot;test.sh&quot;)],
+        capture_output=True,
+        text=True,
+        cwd=str(root.parent),
+        env={**os.environ, &quot;PYTHONDONTWRITEBYTECODE&quot;: &quot;1&quot;},
+    )
+
+
+def test_runner_parses_as_posix_sh():
+    result = subprocess.run([&quot;sh&quot;, &quot;-n&quot;, str(RUNNER)], capture_output=True, text=True)
+    assert result.returncode == 0
+
+
+def test_runner_exits_nonzero_when_environment_is_missing(tmp_path):
+    root = _make_app_root(tmp_path, with_venv=False)
+    result = _run_runner(root)
+    assert result.returncode != 0
+
+
+def test_runner_exits_zero_when_every_test_passes(tmp_path):
+    root = _make_app_root(tmp_path, with_venv=True)
+    (root / &quot;tests&quot;).mkdir()
+    (root / &quot;tests&quot; / &quot;test_ok.py&quot;).write_text(&quot;def test_ok():\n    assert True\n&quot;)
+    result = _run_runner(root)
+    assert result.returncode == 0
+
+
+def test_runner_exits_nonzero_when_a_test_fails(tmp_path):
+    root = _make_app_root(tmp_path, with_venv=True)
+    (root / &quot;tests&quot;).mkdir()
+    (root / &quot;tests&quot; / &quot;test_bad.py&quot;).write_text(&quot;def test_bad():\n    assert False\n&quot;)
+    result = _run_runner(root)
+    assert result.returncode != 0
+
+
+def test_runner_passes_through_pytest_exit_status(tmp_path):
+    root = _make_app_root(tmp_path, with_venv=True)
+    (root / &quot;tests&quot;).mkdir()
+    (root / &quot;tests&quot; / &quot;test_empty_ok.py&quot;).write_text(&quot;&quot;)
+    # pytest exits 5 when no tests are collected; the runner must return that status.
+    result = _run_runner(root)
+    assert result.returncode == 5
+</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-BookRemove.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-BookRemove.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-BookRemove.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: dac8692f-0466-4cb7-95a0-e36f85686cc7 drydock_core_id: dac8692f-0466-4cb7-95a0-e36f85686cc7</p>
+<hr>
+<h1>FEATURE: Book Remove</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>A reader removes a book so it no longer appears in the list.</td></tr><tr><td>Depends On</td><td>ARCHITECTURE.md, DATABASE.md, FEATURE-BookList.md</td></tr><tr><td>Provides</td><td>DELETE /books/{id}</td></tr><tr><td>Phase</td><td>1</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>A reader removes a book by its identifier. A later list omits that book and keeps the order of the remaining books.</p>
+<h2>Status</h2>
+<p>Planned.</p>
+<h2>Trigger</h2>
+<p>A request to <code>DELETE /books/{id}</code>.</p>
+<h2>Sequence</h2>
+<ol><li>The route receives <code>id</code> from the path.</li><li>The service calls <code>db.books.delete(id=)</code>.</li><li>If a book was removed, the route answers 204 No Content.</li><li>If no book has that id, the route answers 404 Not Found and changes nothing.</li></ol>
+<p>Removing a book does not reorder the others. Identifiers are not reused.</p>
+<h2>Routes</h2>
+<ul><li><code>DELETE /books/{id}</code> — answers 204 on removal, 404 when no book has that id.</li></ul>
+<h2>Reads</h2>
+<ul><li>None.</li></ul>
+<h2>Writes</h2>
+<ul><li><code>books</code> — deletes the row whose <code>id</code> matches.</li></ul>
+<h2>Database Interface</h2>
+<ul><li><code>FEATURE-BOOK-003</code> — write: remove a book by id - supplies: <code>id</code> - returns: <code>id</code></li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC remove-by-id ===<br>Intent: Deleting a book by its id answers 204, and a later list no longer shows that book.<br>Requires: python-package=flask; scope=test</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>title = &quot;Removal Probe Title&quot; author = &quot;Removal Probe Author&quot; with db_session() as db: book = db.books.create(title=title, author=author) client = web_client() response = client.delete(f&quot;/books/{book.id}&quot;) print(response.status_code) assert response.status_code == 204 listing = client.get(&quot;/books&quot;) print(listing.status_code) assert listing.status_code == 200 assert title not in listing.get_data(as_text=True) remaining = db.books.list() assert all(r.id != book.id for r in remaining) === END AC remove-by-id ===</p>
+<p>=== AC remove-repeat-is-not-found ===<br>Intent: Deleting the same book a second time answers 404 and leaves the list unchanged.<br>Requires: python-package=flask; scope=test</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>title = &quot;Removal Repeat Probe Title&quot; with db_session() as db: book = db.books.create(title=title, author=&quot;Removal Repeat Author&quot;) client = web_client() first = client.delete(f&quot;/books/{book.id}&quot;) print(first.status_code) assert first.status_code == 204 second = client.delete(f&quot;/books/{book.id}&quot;) print(second.status_code) assert second.status_code == 404 listing = client.get(&quot;/books&quot;) assert listing.status_code == 200 assert title not in listing.get_data(as_text=True) === END AC remove-repeat-is-not-found ===</p>
+<p>=== AC remove-keeps-order ===<br>Intent: Removing a middle book leaves the other books in the order they were added.<br>Requires: python-package=flask; scope=test</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>first_title = &quot;Keep Order First Probe&quot; middle_title = &quot;Keep Order Middle Probe&quot; last_title = &quot;Keep Order Last Probe&quot; client = web_client() with db_session() as db: first = db.books.create(title=first_title, author=&quot;Keep Order Author&quot;) middle = db.books.create(title=middle_title, author=&quot;Keep Order Author&quot;) last = db.books.create(title=last_title, author=&quot;Keep Order Author&quot;) response = client.delete(f&quot;/books/{middle.id}&quot;) print(response.status_code) assert response.status_code == 204 owned = [r for r in db.books.list() if r.id in (first.id, middle.id, last.id)] assert [r.id for r in owned] == [first.id, last.id] listing = client.get(&quot;/books&quot;) assert listing.status_code == 200 body = listing.get_data(as_text=True) assert middle_title not in body assert body.index(first_title) &lt; body.index(last_title) === END AC remove-keeps-order ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>A book is omitted from the list only through an explicit removal.</li><li>Removal targets the book&#x27;s id; a removal never deletes an unrelated book.</li><li>Removing a book never reorders the remaining books.</li></ul></article>
+</main>
+</body>
+</html>

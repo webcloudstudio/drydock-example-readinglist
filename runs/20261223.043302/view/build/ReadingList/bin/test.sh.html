@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/bin/test.sh</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/bin/test.sh</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/bin/test.sh">Raw file</a></div></header>
+<article class="doc"><pre>#!/bin/sh
+# bin/test.sh — runs the complete ReadingList automated test suite.
+#
+# Runs `pytest -q` from the application root using the project&#x27;s .venv interpreter
+# and exits with pytest&#x27;s exit status. Exits zero only when every automated test passes.
+# Dependencies are never installed here; create the environment with:
+#   uv venv .venv &amp;&amp; uv sync
+
+set -u
+
+APP_ROOT=$(CDPATH= cd -- &quot;$(dirname -- &quot;$0&quot;)/..&quot; &amp;&amp; pwd) || exit 1
+cd &quot;$APP_ROOT&quot; || exit 1
+
+PYTHON=&quot;$APP_ROOT/.venv/bin/python&quot;
+
+if [ ! -x &quot;$PYTHON&quot; ]; then
+    echo &quot;error: project environment not found at $PYTHON.&quot; &gt;&amp;2
+    echo &quot;Install the declared project dependencies with: uv venv .venv &amp;&amp; uv sync&quot; &gt;&amp;2
+    exit 1
+fi
+
+&quot;$PYTHON&quot; -m pytest -q
+exit $?
+</pre></article>
+</main>
+</body>
+</html>

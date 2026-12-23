@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/commands/17-score-acceptance.stdout.log</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/commands/17-score-acceptance.stdout.log</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/commands/17-score-acceptance.stdout.log">Raw file</a></div></header>
+<article class="doc"><pre>Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+
+Acceptance verification: ReadingList  (2026-12-23T04:40:45+00:00)
+  PASS 13   FAIL 0   UNVERIFIED 0   PREPASSED 6   (19 AC)
+  Recorded passing commit 6818d68b01b7 for Refit
+
+  ✓ PASS        662f8b3f-fba2-576d-b02f-399547e13e0b  book-add           FEATURE-BookAdd.md
+  ✓ PASS        39ab3938-162c-5e27-9891-b101743a7403  book-add           FEATURE-BookAdd.md
+  ✓ PASS        386ceee5-486e-5d89-8632-4dd7ed7ff9c8  foundation         ARCHITECTURE.md
+  ✓ PASS        d67ec094-0304-5971-a9d1-0a510c8a42e4  foundation         ARCHITECTURE.md
+  ✓ PASS        cb7a0c25-9af3-59f0-a7d0-96bdd94afb27  foundation         ARCHITECTURE.md
+  ~ PREPASSED   cab892b7-703e-574f-a314-4a377427e12b  test-runner        FEATURE-TestRunner.md
+  ✓ PASS        a4c38434-24ee-53e4-a438-4fc7a91cfc25  database           DATABASE.md
+  ✓ PASS        78326d06-9b46-5cf9-9dfd-86d4ccf4c06c  database           DATABASE.md
+  ✓ PASS        192888b4-2495-5194-bd00-ba48b4cb883e  database           DATABASE.md
+  ✓ PASS        4f5ca1c3-44a7-52b9-9bfb-1507aac604ba  automated-tests    FEATURE-AutomatedTests.md
+  ✓ PASS        b25be108-064d-56bc-a2eb-e672c588e1d0  automated-tests    FEATURE-AutomatedTests.md
+  ~ PREPASSED   f3f2c4e9-3c23-5736-a061-1a74948834ad  book-list          FEATURE-BookList.md
+  ~ PREPASSED   2feb4a65-d2c6-508e-b5c8-669b6a9de365  book-list          FEATURE-BookList.md
+  ✓ PASS        d6f6c230-58b4-5b1c-bf1b-5a8dc78caa07  book-remove        FEATURE-BookRemove.md
+  ✓ PASS        c5efb295-a524-56f2-81f4-3b0d467b0f5b  book-remove        FEATURE-BookRemove.md
+  ✓ PASS        fc7e7642-8cb1-5c98-9b85-404e1a6232a3  book-remove        FEATURE-BookRemove.md
+  ~ PREPASSED   d379012a-f889-5f2e-b40a-4791367439a4  book-reject-empty  FEATURE-BookValidation.md
+  ~ PREPASSED   c4ed8c0a-3653-5ac9-87a4-7af1c78bfbd7  book-reject-empty  FEATURE-BookValidation.md
+  ~ PREPASSED   3d65eb22-16f7-5da2-b144-6bebab9b006e  book-reject-empty  FEATURE-BookValidation.md
+
+  ~ PREPASSED   cab892b7-703e-574f-a314-4a377427e12b
+        intent: The complete automated test suite of the delivered application passes when run through its bin/test.sh runner from the application root.
+        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+
+  ~ PREPASSED   f3f2c4e9-3c23-5736-a061-1a74948834ad
+        intent: Two books added in sequence appear in the list in the order they were added.
+        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+
+  ~ PREPASSED   2feb4a65-d2c6-508e-b5c8-669b6a9de365
+        intent: The store returns books created in sequence with ascending identifiers, matching insertion order.
+        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+
+  ~ PREPASSED   d379012a-f889-5f2e-b40a-4791367439a4
+        intent: A submission with an empty title is rejected with status 400, its message names the title, and nothing is stored.
+        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+
+  ~ PREPASSED   c4ed8c0a-3653-5ac9-87a4-7af1c78bfbd7
+        intent: A submission with an empty author is rejected with status 400, its message names the author, and nothing is stored.
+        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+
+  ~ PREPASSED   3d65eb22-16f7-5da2-b144-6bebab9b006e
+        intent: A submission whose title is only whitespace is rejected with status 400 and nothing is stored.
+        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+
+  Run `drydock score ac ReadingList --full` for untruncated output per failure.
+
+
+  Proof coverage: 13 of 19 criteria are proof — green here, and observed red before the work that turned them green.
+    6 are not. Each names a story whose acceptance did not test it.
+
+    PREPASSED  cab892b7-703e-574f-a314-4a377427e12b  test-runner  FEATURE-TestRunner.md
+               green before its block built
+    PREPASSED  f3f2c4e9-3c23-5736-a061-1a74948834ad  book-list  FEATURE-BookList.md
+               green before its block built
+    PREPASSED  2feb4a65-d2c6-508e-b5c8-669b6a9de365  book-list  FEATURE-BookList.md
+               green before its block built
+    PREPASSED  d379012a-f889-5f2e-b40a-4791367439a4  book-reject-empty  FEATURE-BookValidation.md
+               green before its block built
+    PREPASSED  c4ed8c0a-3653-5ac9-87a4-7af1c78bfbd7  book-reject-empty  FEATURE-BookValidation.md
+               green before its block built
+    PREPASSED  3d65eb22-16f7-5da2-b144-6bebab9b006e  book-reject-empty  FEATURE-BookValidation.md
+               green before its block built
+
+Soundings: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/workspace/targets/ReadingList/SOUNDINGS.md
+Target - committed project workspace git store
+</pre></article>
+</main>
+</body>
+</html>

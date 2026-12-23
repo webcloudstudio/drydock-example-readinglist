@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/tests/test_web_client.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/tests/test_web_client.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/tests/test_web_client.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Behavior of the published web_client() test helper.&quot;&quot;&quot;
+
+from flask.testing import FlaskClient
+
+from app_server.testing import web_client
+
+
+def test_web_client_returns_flask_test_client():
+    client = web_client()
+    assert isinstance(client, FlaskClient)
+
+
+def test_web_client_enables_testing_mode():
+    client = web_client()
+    assert client.application.config[&quot;TESTING&quot;] is True
+
+
+def test_web_client_answers_unregistered_path_with_404():
+    client = web_client()
+    response = client.get(&quot;/no-such-route-probe&quot;)
+    assert response.status_code == 404
+
+
+def test_each_web_client_call_uses_a_fresh_application():
+    first = web_client()
+    second = web_client()
+    assert first.application is not second.application
+</pre></article>
+</main>
+</body>
+</html>

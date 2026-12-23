@@ -1,0 +1,26 @@
+```text
+<requirement name="build-web-application" stories="foundation,database">
+Build a web application that keeps a list of books to read.
+</requirement>
+<requirement name="add-book" stories="book-add,database">
+The reader can add a book with a title and author,
+</requirement>
+<requirement name="view-books-in-order-added" stories="book-list,database">
+view the books in the order added,
+</requirement>
+<requirement name="remove-book" stories="book-remove,database">
+and remove a book.
+</requirement>
+<requirement name="reject-empty-fields" stories="book-reject-empty">
+An empty title or author is rejected with a clear error message.
+</requirement>
+<requirement name="automated-tests-for-each-behavior" stories="automated-tests">
+The application includes automated tests for each behavior.
+</requirement>
+<requirement name="posix-test-runner" stories="foundation,test-runner">
+The completed application provides a POSIX-compatible `bin/test.sh` that runs the complete automated test suite from the application root. `sh bin/test.sh` exits zero only when every test passes.
+</requirement>
+<requirement name="final-build-evidence" stories="test-runner">
+The final build story runs this command after every implementation story and preserves its command, exit code, standard output, and standard error as evidence.
+</requirement>
+```

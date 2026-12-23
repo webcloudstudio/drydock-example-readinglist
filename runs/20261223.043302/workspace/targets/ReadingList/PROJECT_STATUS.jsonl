@@ -1,0 +1,9 @@
+{"label": "INITIALIZED", "result": "pass", "at": "2026-12-23T04:33:02.320+00:00", "detail": "", "command": "drydock init ReadingList", "attempts": 1}
+{"label": "IMPORTED", "result": "pass", "at": "2026-12-23T04:33:02.430+00:00", "detail": "", "command": "drydock import ReadingList", "attempts": 1}
+{"label": "ANALYZED", "result": "pass", "at": "2026-12-23T04:33:16.169+00:00", "detail": "", "command": "drydock analyze ReadingList", "attempts": 1}
+{"label": "PLAN CREATED", "result": "pass", "at": "2026-12-23T04:36:06.657+00:00", "detail": "", "command": "drydock plan ReadingList", "attempts": 1}
+{"label": "BUILDING", "result": "pass", "at": "2026-12-23T04:36:07.628+00:00", "detail": "", "command": "drydock build ReadingList", "attempts": 1}
+{"label": "BUILT", "result": "pass", "at": "2026-12-23T04:40:43.083+00:00", "detail": "", "command": "drydock build ReadingList", "attempts": 1}
+{"label": "SCORE AC", "result": "pass", "at": "2026-12-23T04:40:53.611+00:00", "detail": "", "command": "drydock score ac ReadingList", "attempts": 1}
+{"label": "SCORE RELEASE", "result": "pass", "at": "2026-12-23T04:41:10.550+00:00", "detail": "", "command": "drydock score release ReadingList", "attempts": 1}
+{"state": "SCORE RELEASE", "result": "pass", "at": "2026-12-23T04:41:10.550+00:00", "attempts": 1}

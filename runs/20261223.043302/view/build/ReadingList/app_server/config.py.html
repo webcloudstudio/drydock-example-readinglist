@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/app_server/config.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/app_server/config.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/app_server/config.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Typed runtime settings for the ReadingList application.
+
+The store location resolves as ``DATABASE_URL``, then ``DATABASE_PATH``, then ``data/app.db``.
+Only this module reads those keys. Settings are read when ``create_app()`` runs, never at import.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+__all__ = [&quot;DEFAULT_DATABASE_PATH&quot;, &quot;Settings&quot;, &quot;load_settings&quot;]
+
+DEFAULT_DATABASE_PATH = &quot;data/app.db&quot;
+
+
+@dataclass(frozen=True)
+class Settings:
+    &quot;&quot;&quot;Resolved runtime settings.
+
+    ``database_dsn`` is passed unchanged to ``persistence.open_database``; the DSN selects the engine.
+    &quot;&quot;&quot;
+
+    database_dsn: str
+
+
+def load_settings(environ: Mapping[str, str] | None = None) -&gt; Settings:
+    &quot;&quot;&quot;Resolve settings from ``environ`` (defaults to the process environment).&quot;&quot;&quot;
+    env = os.environ if environ is None else environ
+    url = (env.get(&quot;DATABASE_URL&quot;) or &quot;&quot;).strip()
+    if url:
+        return Settings(database_dsn=url)
+    path = (env.get(&quot;DATABASE_PATH&quot;) or &quot;&quot;).strip()
+    return Settings(database_dsn=path or DEFAULT_DATABASE_PATH)
+</pre></article>
+</main>
+</body>
+</html>

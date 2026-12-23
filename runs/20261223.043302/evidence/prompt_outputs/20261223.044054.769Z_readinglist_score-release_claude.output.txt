@@ -1,0 +1,51 @@
+{
+  "criteria": [
+    {
+      "id": "st-001",
+      "verdict": "MET",
+      "rationale": "bin/test.sh exists, is POSIX sh, and runs `.venv/bin/python -m pytest -q`; the governed full gate ran it and returned 0 with 74 passed.",
+      "evidence": ["bin/test.sh:1-19 is a /bin/sh script that execs pytest -q with exit status propagated", "governed_gate full: return_code 0, stdout '74 passed in 0.70s'", "sources/full_test.sh:17 execs sh bin/test.sh"],
+      "next_step": ""
+    },
+    {
+      "id": "st-002",
+      "verdict": "MET",
+      "rationale": "POST /books stores the submitted title and author via the service and the list page renders them; the tests that assert this passed in the green run.",
+      "evidence": ["app_server/routes.py:27-37 POST /books calls services.add_book then redirects 303", "app_server/services.py:add_book calls db.books.create with stripped values", "app_server/templates/books.html:15 loops over books", "tests/test_reading_list_behaviors.py test_add_book_stores_title_and_author_as_submitted and test_added_book_is_shown_on_list_page", "governed gate: 74 passed"],
+      "next_step": ""
+    },
+    {
+      "id": "st-003",
+      "verdict": "MET",
+      "rationale": "The list is returned in ascending id order, which is insertion order, and tests assert the order on both the store and the rendered page; those tests passed.",
+      "evidence": ["app_server/services.py:list_books docstring and body: 'in the order it was added (ascending id)'", "tests/test_reading_list_behaviors.py test_list_returns_books_in_the_order_they_were_added and test_list_page_shows_earlier_added_book_before_later_one", "tests/test_book_add.py test_list_books_returns_books_in_order_added", "governed gate: 74 passed"],
+      "next_step": ""
+    },
+    {
+      "id": "st-004",
+      "verdict": "MET",
+      "rationale": "DELETE /books/<id> removes the row and returns 204, and a subsequent store read no longer includes it; tests for this passed.",
+      "evidence": ["app_server/routes.py:45-52 DELETE returns 204 on removal and 404 when not found", "app_server/services.py:remove_book deletes by id", "tests/test_reading_list_behaviors.py test_removed_book_is_no_longer_stored and test_remove_leaves_other_books_in_order", "tests/test_book_remove.py test_remove_book_returns_true_and_row_is_gone", "governed gate: 74 passed"],
+      "next_step": ""
+    },
+    {
+      "id": "st-005",
+      "verdict": "MET",
+      "rationale": "An empty or whitespace-only title or author is rejected with 400 and a message naming the missing field, and nothing is stored; tests for both fields passed.",
+      "evidence": ["app_server/services.py:validate_book raises BookValidationError('title') or ('author')", "app_server/routes.py:34-35 returns f'{exc.field} is required', 400", "tests/test_reading_list_behaviors.py test_empty_title_is_rejected_with_400, test_empty_author_is_rejected_with_400, test_rejected_empty_title_stores_nothing", "governed gate: 74 passed"],
+      "next_step": ""
+    },
+    {
+      "id": "st-006",
+      "verdict": "MET",
+      "rationale": "Automated tests exist for adding, listing in order, removing, and rejecting empty title or author, and the full suite of 74 passed.",
+      "evidence": ["tests/test_reading_list_behaviors.py has sections for add, list-in-order, remove, and empty-field rejection", "tests/test_book_add.py and tests/test_book_remove.py cover the same behaviors at service and route level", "governed gate: 74 passed, return_code 0"],
+      "next_step": ""
+    }
+  ],
+  "improvements": [
+    "Add an explicit test that a removed book disappears from the rendered GET /books page, not only from the store; st-004 is currently met by inference from the store read.",
+    "Add an assertion on the rejection message text in the empty-field route tests; the reason 'title is required' is produced by the code but no test pins its wording.",
+    "The .venv must exist for bin/test.sh to run; document it in README or make bin/test.sh fail with the same guidance it already prints, so a fresh clone is not silently unrunnable."
+  ]
+}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/ANALYSIS.md</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/ANALYSIS.md</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../workspace/targets/ReadingList/ANALYSIS.md">Raw file</a></div></header>
+<article class="doc"><h1>Blueprint Analysis: ReadingList</h1>
+<h2>Commander Expectations</h2>
+<ul><li>assert the application provides a web-based interface for keeping a list of books to read</li><li>assert a reader can add a book with a title and an author</li><li>assert a reader can view books in the order they were added</li><li>assert a reader can remove a book</li><li>assert an empty title or empty author is rejected with a clear error message</li><li>assert the application includes automated tests for each behavior</li><li>assert the application provides a POSIX-compatible <code>bin/test.sh</code> that runs the complete automated test suite from the application root</li><li>assert <code>sh bin/test.sh</code> exits zero only when every test passes</li></ul>
+<h2>Crew</h2>
+<div class="scroll"><table><thead><tr><th>Crew</th><th>Charge</th></tr></thead><tbody><tr><td>Commander</td><td>Defines intent and decides what done means.</td></tr><tr><td>Team Lead</td><td>Confirms epic completeness and stakeholder expectations.</td></tr><tr><td>Planning Crew</td><td>Authors atomic specifications and the ordered Manifest.</td></tr><tr><td>Shipyard Crew</td><td>Builds the tickets without synchronous Commander access.</td></tr></tbody></table></div>
+<h2>Story List</h2>
+<h3>Feature: Book List Management</h3>
+<div class="scroll"><table><thead><tr><th>ID</th><th>Story</th><th>High-level AC</th></tr></thead><tbody><tr><td>BOOK-001</td><td>Add a book with title and author</td><td>When a reader submits a title and an author, the book is stored and shown in the list</td></tr><tr><td>BOOK-002</td><td>View books in the order added</td><td>Books are presented in the order they were added</td></tr><tr><td>BOOK-003</td><td>Remove a book from the list</td><td>When a reader removes a book, it is omitted from the list on the next read</td></tr><tr><td>BOOK-004</td><td>Reject empty title or author on add</td><td>If a submission has an empty title or empty author, the application rejects it and reports the reason</td></tr></tbody></table></div>
+<h3>Feature: Test Coverage and Delivery Gate</h3>
+<div class="scroll"><table><thead><tr><th>ID</th><th>Story</th><th>High-level AC</th></tr></thead><tbody><tr><td>TEST-001</td><td>Provide automated tests for each behavior</td><td>Automated tests exist for adding, listing in order, removing, and rejecting empty fields</td></tr><tr><td>TEST-002</td><td>Provide POSIX-compatible <code>bin/test.sh</code> runner</td><td><code>sh bin/test.sh</code> runs the complete automated suite from the application root and exits zero only when every test passes</td></tr></tbody></table></div>
+<h2>Story Guidance</h2>
+<p>Named stories planning must produce. Authoritative record: <code>STORY_GUIDANCE.json</code>.</p>
+<p>None.</p>
+<h2>Surfaced Acceptance Criteria</h2>
+<div class="scroll"><table><thead><tr><th>ID</th><th>Story ID</th><th>Criterion</th></tr></thead><tbody><tr><td>AC-001</td><td>BOOK-001</td><td>A submitted book appears in the list after submission</td></tr><tr><td>AC-002</td><td>BOOK-004</td><td>The rejection message identifies which field (title or author) was empty</td></tr><tr><td>AC-003</td><td>TEST-002</td><td>The runner&#x27;s standard output, standard error, and exit code are preserved as build evidence</td></tr></tbody></table></div>
+<h2>Source Inventory</h2>
+<div class="scroll"><table><thead><tr><th>Path</th><th>Content kind</th><th>Disposition</th><th>Reason</th></tr></thead><tbody><tr><td><code>sources/full_test.sh</code></td><td>code</td><td>analyzed</td><td>readable UTF-8</td></tr><tr><td><code>sources/reading-list.md</code></td><td>markdown</td><td>analyzed</td><td>readable UTF-8</td></tr></tbody></table></div>
+<h2>Relationship Model</h2>
+<div class="scroll"><table><thead><tr><th>Source or group</th><th>Relationship type</th><th>Related source or group</th><th>Evidence</th><th>Delivery implication</th></tr></thead><tbody><tr><td>sources/full_test.sh</td><td>dependency</td><td>bin/test.sh</td><td><code>full_test.sh</code> dispatches to <code>bin/test.sh</code> from the application root (<code>sources/full_test.sh</code>)</td><td>Application must deliver <code>bin/test.sh</code> before the scoring harness can pass</td></tr><tr><td>sources/reading-list.md</td><td>test-kit-to-implementation</td><td>BOOK-001..BOOK-004, TEST-001</td><td><code>sources/reading-list.md</code>: &quot;The application includes automated tests for each behavior&quot;</td><td>Each behavior story ships with tests</td></tr><tr><td>sources/reading-list.md</td><td>instruction-to-test</td><td>TEST-002</td><td><code>sources/reading-list.md</code>: &quot;<code>sh bin/test.sh</code> exits zero only when every test passes&quot;</td><td>Terminal verification gates on the full suite</td></tr></tbody></table></div>
+<h2>Source Roles</h2>
+<div class="scroll"><table><thead><tr><th>Path</th><th>Role</th><th>Plan disposition</th><th>Build disposition</th></tr></thead><tbody><tr><td>sources/reading-list.md</td><td>normative specification and conformance test suite</td><td>compass</td><td>prompt-only</td></tr><tr><td>sources/full_test.sh</td><td>conformance harness</td><td>context</td><td>stage</td></tr></tbody></table></div>
+<h2>Planning Instructions</h2>
+<h3>Delivery Shape</h3>
+<p>System: a web application with a list of books to read. Inputs: reader-submitted title and author, reader-issued removals. Outputs: the rendered ordered book list and rejection messages for invalid submissions. Required flow: add → list → remove, with validation on add. Delivery includes <code>bin/test.sh</code> at the application root.</p>
+<h3>Story Realization Map</h3>
+<ul><li>BOOK-001: <code>sources/reading-list.md</code> (add with title and author). Requires a persistence capability and a web submission route.</li><li>BOOK-002: <code>sources/reading-list.md</code> (order added). Depends on BOOK-001 for ordering data.</li><li>BOOK-003: <code>sources/reading-list.md</code> (remove). Depends on BOOK-001.</li><li>BOOK-004: <code>sources/reading-list.md</code> (empty title or author rejected). Depends on BOOK-001.</li><li>TEST-001: <code>sources/reading-list.md</code> (automated tests per behavior). Depends on BOOK-001 through BOOK-004.</li><li>TEST-002: <code>sources/reading-list.md</code>, <code>sources/full_test.sh</code> (<code>bin/test.sh</code> runner). Terminal verification story; depends on every implementation story and TEST-001.</li></ul>
+<h3>Test and Acceptance Strategy</h3>
+<p>Focused story tests cover each behavior in its own story. TEST-002 is the single terminal verification story. Its acceptance assertion declares <code>Suite: full</code> and runs <code>sh sources/full_test.sh</code> from the application root. Every other story stays bounded and runs only its own slice (<code>Suite: scoped</code>).</p>
+<h3>Sequencing and Dependencies</h3>
+<p>BOOK-001 precedes BOOK-002, BOOK-003, and BOOK-004. TEST-001 follows the behavior stories. TEST-002 follows all implementation and test stories.</p>
+<h3>Source Conflicts and Gaps</h3>
+<p>None. The sources do not define a conflicting definition of any shared concept. Storage technology, persistence durability, and the web stack are not named; these are recorded as proposed defaults in <code>TECHNOLOGY_STACK.md</code> and are not raised as questions.</p>
+<h2>Analysis Notes</h2>
+<p>generated: 2026-12-22 blueprint: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.043302/workspace/targets/ReadingList/blueprint</p>
+<p>Quality: Ready blockers: 0 questions: 0 features: 2 stories: 6 stack: not declared display_name: not proposed short_description: not proposed</p>
+<p>Selected behaviors (narrowest consistent with sources): books are stored in insertion order; removal is by identifier and takes effect on the next list read; rejection names the empty field. Persistence durability beyond the running application is not stated and is not assumed.</p></article>
+</main>
+</body>
+</html>

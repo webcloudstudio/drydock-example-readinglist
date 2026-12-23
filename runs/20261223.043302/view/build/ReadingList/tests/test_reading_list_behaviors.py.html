@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/tests/test_reading_list_behaviors.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/tests/test_reading_list_behaviors.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/tests/test_reading_list_behaviors.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Automated tests for the four reading list behaviors, observed through the delivered routes.
+
+Behaviors covered (BOOK-001 through BOOK-004):
+
+- adding a book with a title and an author (``POST /books``)
+- listing books in the order they were added (``GET /books``)
+- removing a book (``DELETE /books/{id}``)
+- rejecting an empty title or author (``POST /books``)
+
+Each test creates the books it asserts on, tags them with a unique marker, and removes exactly those
+rows afterwards. No test relies on an absolute row count or on store-wide ordering. Every oracle is a
+status code or a row read back from the store through the public interface.
+&quot;&quot;&quot;
+
+import uuid
+
+import pytest
+
+from app_server import testing
+from persistence.testing import committed_session
+
+
+@pytest.fixture
+def web_client():
+    &quot;&quot;&quot;The published test client for a fresh application.&quot;&quot;&quot;
+    return testing.web_client()
+
+
+@pytest.fixture
+def marker():
+    &quot;&quot;&quot;A unique tag for this test&#x27;s rows; every row carrying it is removed after the test.&quot;&quot;&quot;
+    tag = f&quot;probe-{uuid.uuid4().hex}&quot;
+    yield tag
+    with committed_session() as db:
+        for row in db.books.list():
+            if tag in row.title or tag in row.author:
+                db.books.delete(id=row.id)
+
+
+def _stored_with(tag: str):
+    &quot;&quot;&quot;Return every stored row carrying ``tag``, read back in store order.&quot;&quot;&quot;
+    with committed_session() as db:
+        return [row for row in db.books.list() if tag in row.title or tag in row.author]
+
+
+def _stored_ids_with(tag: str) -&gt; list[int]:
+    return [row.id for row in _stored_with(tag)]
+
+
+# --- adding a book ---------------------------------------------------------------------------
+
+
+def test_add_book_post_answers_303_redirect_to_list(web_client, marker):
+    response = web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Title {marker}&quot;, &quot;author&quot;: &quot;Author&quot;})
+    assert response.status_code == 303
+    assert response.location.endswith(&quot;/books&quot;)
+
+
+def test_add_book_stores_title_and_author_as_submitted(web_client, marker):
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Title {marker}&quot;, &quot;author&quot;: f&quot;Author {marker}&quot;})
+    stored = _stored_with(marker)
+    assert [(row.title, row.author) for row in stored] == [
+        (f&quot;Title {marker}&quot;, f&quot;Author {marker}&quot;)
+    ]
+
+
+def test_added_book_is_shown_on_list_page(web_client, marker):
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Title {marker}&quot;, &quot;author&quot;: f&quot;Author {marker}&quot;})
+    listing = web_client.get(&quot;/books&quot;)
+    assert listing.status_code == 200
+    body = listing.get_data(as_text=True)
+    assert f&quot;Title {marker}&quot; in body
+    assert f&quot;Author {marker}&quot; in body
+
+
+# --- listing books in the order added ---------------------------------------------------------
+
+
+def test_list_returns_books_in_the_order_they_were_added(web_client, marker):
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;First {marker}&quot;, &quot;author&quot;: &quot;A&quot;})
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Second {marker}&quot;, &quot;author&quot;: &quot;B&quot;})
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Third {marker}&quot;, &quot;author&quot;: &quot;C&quot;})
+    stored = _stored_with(marker)
+    assert [row.title for row in stored] == [
+        f&quot;First {marker}&quot;,
+        f&quot;Second {marker}&quot;,
+        f&quot;Third {marker}&quot;,
+    ]
+
+
+def test_list_page_shows_earlier_added_book_before_later_one(web_client, marker):
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Earlier {marker}&quot;, &quot;author&quot;: &quot;A&quot;})
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Later {marker}&quot;, &quot;author&quot;: &quot;B&quot;})
+    listing = web_client.get(&quot;/books&quot;)
+    assert listing.status_code == 200
+    body = listing.get_data(as_text=True)
+    assert body.index(f&quot;Earlier {marker}&quot;) &lt; body.index(f&quot;Later {marker}&quot;)
+
+
+def test_list_page_answers_200_with_no_books_added_by_this_test(web_client, marker):
+    listing = web_client.get(&quot;/books&quot;)
+    assert listing.status_code == 200
+    assert _stored_ids_with(marker) == []
+
+
+# --- removing a book --------------------------------------------------------------------------
+
+
+def test_remove_book_answers_204(web_client, marker):
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Title {marker}&quot;, &quot;author&quot;: &quot;Author&quot;})
+    row = _stored_with(marker)[0]
+    response = web_client.delete(f&quot;/books/{row.id}&quot;)
+    assert response.status_code == 204
+
+
+def test_removed_book_is_no_longer_stored(web_client, marker):
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Title {marker}&quot;, &quot;author&quot;: &quot;Author&quot;})
+    row = _stored_with(marker)[0]
+    assert web_client.delete(f&quot;/books/{row.id}&quot;).status_code == 204
+    assert _stored_ids_with(marker) == []
+
+
+def test_remove_leaves_other_books_in_order(web_client, marker):
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Keep One {marker}&quot;, &quot;author&quot;: &quot;A&quot;})
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Drop {marker}&quot;, &quot;author&quot;: &quot;B&quot;})
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Keep Two {marker}&quot;, &quot;author&quot;: &quot;C&quot;})
+    ids = _stored_ids_with(marker)
+    dropped = _stored_with(marker)[1]
+    assert web_client.delete(f&quot;/books/{dropped.id}&quot;).status_code == 204
+    assert _stored_ids_with(marker) == [ids[0], ids[2]]
+
+
+def test_remove_unknown_book_answers_404(web_client, marker):
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Title {marker}&quot;, &quot;author&quot;: &quot;Author&quot;})
+    row = _stored_with(marker)[0]
+    response = web_client.delete(f&quot;/books/{row.id + 1_000_000}&quot;)
+    assert response.status_code == 404
+    assert _stored_ids_with(marker) == [row.id]
+
+
+# --- rejecting empty fields -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(&quot;title&quot;, [&quot;&quot;, &quot;   &quot;])
+def test_empty_title_is_rejected_with_400(web_client, marker, title):
+    response = web_client.post(&quot;/books&quot;, data={&quot;title&quot;: title, &quot;author&quot;: f&quot;Author {marker}&quot;})
+    assert response.status_code == 400
+
+
+@pytest.mark.parametrize(&quot;author&quot;, [&quot;&quot;, &quot;   &quot;])
+def test_empty_author_is_rejected_with_400(web_client, marker, author):
+    response = web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Title {marker}&quot;, &quot;author&quot;: author})
+    assert response.status_code == 400
+
+
+def test_rejected_empty_title_stores_nothing(web_client, marker):
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: &quot;&quot;, &quot;author&quot;: f&quot;Author {marker}&quot;})
+    assert _stored_ids_with(marker) == []
+
+
+def test_rejected_empty_author_stores_nothing(web_client, marker):
+    web_client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Title {marker}&quot;, &quot;author&quot;: &quot;&quot;})
+    assert _stored_ids_with(marker) == []
+</pre></article>
+</main>
+</body>
+</html>

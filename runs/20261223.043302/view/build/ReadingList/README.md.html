@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/README.md</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/README.md</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../build/ReadingList/README.md">Raw file</a></div></header>
+<article class="doc"><p>&lt;!-- drydock: generated README --&gt;</p>
+<h1>ReadingList</h1>
+<h2>Intent</h2>
+<p>A small web application that lets a reader keep a list of books to read. The reader adds a book with a title and author, views books in the order added, and removes books. The product exists so a reader can track reading intentions simply, with every behavior covered by automated tests and a POSIX shell runner that gates delivery.</p>
+<h2>What It Does</h2>
+<p>Provide the application&#x27;s automated test suite for the four reading list behaviors. The suite lives in <code>tests/test_reading_list_behaviors.py</code> at the application root. The builder writes each test against the delivered HTTP routes through the <code>web_client</code> fixture, which is the client published by <code>app_server.testing.web_client()</code>. Each behavior has at least one test:</p>
+<ul><li>adding a book with a title and an author (<code>POST /books</code>)</li><li>listing books in the order they were added (<code>GET /books</code>)</li><li>removing a book (<code>DELETE /books/{id}</code>)</li><li>rejecting an empty title or author (<code>POST /books</code>)</li></ul>
+<p>Tests run through the language foundation&#x27;s <code>pytest -q</code> and do not depend on one another&#x27;s residue. Each test creates the books it asserts on.</p>
+<p>A reader submits a title and an author. The application stores the book, and the book appears in the list on the next read.</p>
+<p>A reader views every stored book in the order it was added.</p>
+<p>A reader removes a book by its identifier. A later list omits that book and keeps the order of the remaining books.</p>
+<p>A submission whose title or author is empty or whitespace-only is rejected. The response names the empty field, and the book is not stored.</p>
+<p>Provide the terminal verification gate for the reading list. The application provides a POSIX-compatible <code>bin/test.sh</code> at the application root that runs the complete automated test suite with <code>pytest -q</code> inside <code>.venv</code>, and returns pytest&#x27;s exit status. This story is the last story in the build order and runs after every implementation story and the automated tests story.</p>
+<p>The scoring entry point <code>sources/full_test.sh</code> dispatches to <code>bin/test.sh</code> from the application root. Its exit code and output are preserved as build evidence, which is the single gate for st-001.</p>
+<h2>Setup and Running</h2>
+<p><strong>Before first run:</strong></p>
+<ul><li>Confirm the repository has the expected remote with <code>git remote -v</code>; add <code>origin</code> if the startup guard requires it.</li><li>Run <code>git status --short</code> and commit or intentionally stash local changes before deployment-oriented runs.</li></ul>
+<p><strong>Install dependencies:</strong></p>
+<pre><code>uv sync</code></pre>
+<h2>Verification</h2>
+<pre><code>bash bin/test.sh</code></pre>
+<h2>Next Steps</h2>
+<ul><li>Complete the first-run checks above.</li><li>Run <code>bash bin/test.sh</code> before making release or deployment changes.</li></ul></article>
+</main>
+</body>
+</html>

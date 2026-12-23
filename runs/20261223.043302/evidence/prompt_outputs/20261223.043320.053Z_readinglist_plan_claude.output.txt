@@ -1,0 +1,183 @@
+=== BEGIN ARTIFACT TOPOLOGY.md ===
+## Declarations
+
+## story foundation
+summary:      Establish the Flask application factory, project layout, and the bin/test.sh runner.
+type:         foundational
+kind:         capability
+phase:        1
+implements:   ARCHITECTURE.md
+context:      COMPASS.md
+stack:        python.md, flask.md
+provides:     create_app
+depends:
+acceptance:   yes
+instructions: |
+  Create the application package with create_app() -> Flask, a pyproject.toml, and a uv-managed .venv
+  with a committed uv.lock. Provide bin/test.sh as a POSIX sh runner that runs the full pytest suite
+  from the application root and exits with pytest's exit status. Do not install dependencies at startup.
+
+## story database
+summary:      Provide the SQLite persistence layer for the reading list.
+type:         foundational
+kind:         capability
+phase:        1
+implements:   DATABASE.md
+context:      ARCHITECTURE.md
+stack:        persistence.md, sqlite.md, python.md
+provides:     books.create, books.list, books.delete
+depends:      foundation
+acceptance:   yes
+instructions: |
+  Declare a books table with id as the primary key, title, author, and an insertion-ordered sequence.
+  Expose create, list (ordered by id ascending), and delete by id through the generated persistence package.
+
+## story book-add
+summary:      A reader adds a book with a title and an author.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BookAdd.md
+covers:       BOOK-001
+accepts:      st-002
+context:      DATABASE.md
+stack:        flask.md, python.md
+provides:     POST /books
+consumes:     books.create
+depends:      foundation, database
+acceptance:   yes
+instructions: |
+  Accept title and author from a form submission on POST /books, store the book, and show it in the list.
+
+## story book-list
+summary:      A reader views books in the order they were added.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BookList.md
+covers:       BOOK-002
+accepts:      st-003
+context:      DATABASE.md
+stack:        flask.md, python.md
+provides:     GET /books
+consumes:     books.list
+depends:      foundation, database, book-add
+acceptance:   yes
+instructions: |
+  Render GET /books with every stored book in insertion order.
+
+## story book-reject-empty
+summary:      An empty title or author is rejected with a reason naming the empty field.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BookValidation.md
+covers:       BOOK-004
+accepts:      st-005
+context:      DATABASE.md
+stack:        flask.md, python.md
+provides:     POST /books validation
+consumes:     books.create
+depends:      book-add
+acceptance:   yes
+instructions: |
+  Reject a submission whose title or author is empty or whitespace-only. Respond with HTTP 400 and a
+  message naming the empty field, and store nothing.
+
+## story book-remove
+summary:      A reader removes a book so it no longer appears in the list.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BookRemove.md
+covers:       BOOK-003
+accepts:      st-004
+context:      DATABASE.md
+stack:        flask.md, python.md
+provides:     DELETE /books/{id}
+consumes:     books.delete
+depends:      foundation, database, book-list
+acceptance:   yes
+instructions: |
+  Remove the book identified by id on DELETE /books/{id}. A later GET /books omits it.
+
+## story automated-tests
+summary:      Provide automated tests covering add, ordered list, remove, and empty-field rejection.
+type:         service
+kind:         test harness
+phase:        1
+implements:   FEATURE-AutomatedTests.md
+covers:       TEST-001
+accepts:      st-006
+context:      COMPASS.md
+stack:        python.md
+consumes:     POST /books, GET /books, DELETE /books/{id}
+depends:      book-add, book-list, book-reject-empty, book-remove
+acceptance:   yes
+instructions: |
+  Write pytest tests for each behavior using the web_client fixture. Each behavior has at least one test.
+
+## story test-runner
+summary:      Terminal verification: the full suite passes through bin/test.sh.
+type:         feature
+kind:         test harness
+phase:        1
+implements:   FEATURE-TestRunner.md
+covers:       TEST-002
+accepts:      st-001
+context:      COMPASS.md
+stack:        python.md
+depends:      foundation, database, book-add, book-list, book-reject-empty, book-remove, automated-tests
+acceptance:   yes
+instructions: |
+  Terminal story. Its acceptance declares Suite: full and runs sh sources/full_test.sh from the application root.
+  It requires exit status zero and that every automated test passes.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT DECISIONS.json ===
+[
+  {
+    "id": "Q-001",
+    "type": "text",
+    "severity": "material",
+    "blueprint": "ARCHITECTURE.md",
+    "story": "foundation",
+    "title": "Authoritative test runner",
+    "description": "The sources require bin/test.sh to exit zero only when every test passes. TECHNOLOGY_STACK.md names pytest as the test runner. Both are kept: bin/test.sh is the POSIX entry point and delegates to pytest -q inside .venv.",
+    "options": [],
+    "system_choice": "bin/test.sh is authoritative for delivery; it runs pytest -q from the application root and returns pytest's exit status."
+  },
+  {
+    "id": "Q-002",
+    "type": "text",
+    "severity": "low",
+    "blueprint": "DATABASE.md",
+    "story": "database",
+    "title": "Persistence store",
+    "description": "The sources name no database. TECHNOLOGY_STACK.md selects SQLite.",
+    "options": [],
+    "system_choice": "Use SQLite through the generated persistence package, configured by DATABASE_URL, then DATABASE_PATH, then data/app.db."
+  },
+  {
+    "id": "Q-003",
+    "type": "text",
+    "severity": "material",
+    "blueprint": "FEATURE-BookValidation.md",
+    "story": "book-reject-empty",
+    "title": "Rejection response contract",
+    "description": "The sources require a clear error message but do not name a status code.",
+    "options": [],
+    "system_choice": "Respond with HTTP 400 and a message naming the empty field (title or author). Nothing is stored."
+  },
+  {
+    "id": "Q-004",
+    "type": "text",
+    "severity": "low",
+    "blueprint": "FEATURE-BookRemove.md",
+    "story": "book-remove",
+    "title": "Removal identifier and ordering",
+    "description": "The sources do not state how a book is identified for removal or how order is kept after removal.",
+    "options": [],
+    "system_choice": "Removal targets the book's id. The list keeps insertion order by id ascending; removing a book does not reorder the others."
+  }
+]
+=== END ARTIFACT ===

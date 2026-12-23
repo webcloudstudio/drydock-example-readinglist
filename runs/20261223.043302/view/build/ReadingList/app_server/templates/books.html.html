@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/app_server/templates/books.html</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/app_server/templates/books.html</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../build/ReadingList/app_server/templates/books.html">Raw file</a></div></header>
+<article class="doc"><pre>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;title&gt;ReadingList&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;ReadingList&lt;/h1&gt;
+  &lt;form method=&quot;post&quot; action=&quot;{{ url_for(&#x27;books.add_book&#x27;) }}&quot;&gt;
+    &lt;label&gt;Title &lt;input type=&quot;text&quot; name=&quot;title&quot;&gt;&lt;/label&gt;
+    &lt;label&gt;Author &lt;input type=&quot;text&quot; name=&quot;author&quot;&gt;&lt;/label&gt;
+    &lt;button type=&quot;submit&quot;&gt;Add book&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;ul&gt;
+    {% for book in books %}
+    &lt;li&gt;{{ book.title }} by {{ book.author }}&lt;/li&gt;
+    {% endfor %}
+  &lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></article>
+</main>
+</body>
+</html>

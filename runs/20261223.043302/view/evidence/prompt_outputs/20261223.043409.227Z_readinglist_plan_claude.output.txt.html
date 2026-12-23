@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261223.043409.227Z_readinglist_plan_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261223.043409.227Z_readinglist_plan_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261223.043409.227Z_readinglist_plan_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>=== BEGIN ARTIFACT ARCHITECTURE.md ===
+# ARCHITECTURE: ReadingList
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261222 V1 |
+| Description | Modules, routes, boundaries, and interfaces for the ReadingList web application. |
+| Depends On  | COMPASS.md, DATABASE.md |
+| Provides    | create_app |
+| Phase       | 1 |
+
+## Purpose
+
+ReadingList is a Flask web application. A reader adds a book with a title and author, views books
+in the order added, and removes a book. The application runs in-process through `create_app()` and
+persists books through the generated persistence package.
+
+## Modules
+
+| Module | Responsibility |
+|--------|----------------|
+| `app_server/__init__.py` | Exports `create_app() -&gt; Flask`. Registers routes, error handlers, and the configured database handle. Does not invent routes or settings. |
+| `app_server/config.py` | Resolves the store location: `DATABASE_URL`, then `DATABASE_PATH`, then `data/app.db`. Owns the configuration boundary. |
+| `app_server/routes.py` | HTTP routes for `GET /books`, `POST /books`, and `DELETE /books/{id}`. Calls services only. |
+| `app_server/services.py` | Book validation and book operations. Calls `db.books.&lt;operation&gt;(...)` only. |
+| `app_server/testing.py` | `web_client()` returns the Flask test client for the application built by `create_app()`. |
+| `persistence/` | Generated from DATABASE.md at the DATABASE step. Application code never imports the SQL driver. |
+| `bin/test.sh` | POSIX sh runner at the application root. Runs `pytest -q` inside `.venv` and returns pytest&#x27;s exit status. |
+| `tests/` | The project&#x27;s automated pytest suite. |
+
+## Routes
+
+| Method | Path | Handler | Success | Failure |
+|--------|------|---------|---------|---------|
+| GET | `/books` | list books | 200, books in insertion order | — |
+| POST | `/books` | add book from form fields `title`, `author` | 303 See Other, redirect to `/books` | 400 when a field is empty or whitespace-only; nothing stored |
+| DELETE | `/books/{id}` | remove book by id | 204 No Content | 404 when no book has that id |
+
+## Routing and Data Flow
+
+`route → service → db.books.&lt;operation&gt;(...)`
+
+- Routes parse request input and map results to responses. Routes hold no persistence code.
+- Services enforce validation and call the generated persistence methods.
+- Persistence is reached only through `persistence.open_database(dsn)` and the declared operations
+  `books.create`, `books.list`, and `books.delete`.
+
+## Module Ownership Table
+
+| Boundary | Owner module | Low-level access permitted |
+|----------|--------------|----------------------------|
+| Persistence | `persistence/` (generated) | Only the generated package reaches the store. The SQL driver is never imported by application code. |
+| Configuration | `app_server/config.py` | Reads `DATABASE_URL`, `DATABASE_PATH`, and the `data/app.db` default. No other module reads these keys. |
+| File store | None | The application declares no file store. |
+| External service | None | The application declares no external service. |
+
+## Interfaces
+
+- `app_server.create_app() -&gt; Flask`: builds the application and registers the routes above.
+  It opens the store with `open_database(dsn)` and does not create schema.
+- `app_server.testing.web_client()`: returns `create_app().test_client()` with `TESTING` enabled.
+- `persistence.open_database(dsn)`, `db.books.create(title=, author=)`, `db.books.list()`,
+  `db.books.delete(id=)`: as declared in DATABASE.md.
+
+## Technical Decisions
+
+- Test runner: `bin/test.sh` is the delivery entry point. It runs `pytest -q` from the application
+  root inside `.venv` and returns pytest&#x27;s exit status.
+- Environment: `pyproject.toml` declares dependencies and a committed `uv.lock` pins them. The
+  application copies `check_environment.py` and calls `require_environment` before third-party
+  imports. Root executables and `bin/` launchers select `.venv/bin/python`. Dependencies are never
+  installed at startup.
+- Persistence: SQLite through the generated persistence package. The store location resolves as
+  `DATABASE_URL`, then `DATABASE_PATH`, then `data/app.db`.
+- Response contract: validation failure answers 400 with a message naming the empty field.
+  Successful submission answers 303 See Other. Removal answers 204; a removal for an id that
+  matches no book answers 404.
+
+## Questions
+
+- None.
+
+## Programmatic Acceptance
+
+=== AC arch-create-app ===
+Intent: The application factory returns a Flask application instance.
+Requires: python-package=flask; scope=test
+
+from app_server import create_app
+from flask import Flask
+
+app = create_app()
+assert isinstance(app, Flask)
+=== END AC arch-create-app ===
+
+=== AC arch-web-client ===
+Intent: The published client callable returns a test client that answers an unregistered path with 404.
+Requires: python-package=flask; scope=test
+
+from app_server.testing import web_client
+
+client = web_client()
+response = client.get(&quot;/no-such-route-probe&quot;)
+assert response.status_code == 404
+=== END AC arch-web-client ===
+
+=== AC arch-runner-syntax ===
+Intent: The application root provides a POSIX sh test runner that parses without error.
+
+import subprocess
+
+result = subprocess.run([&quot;sh&quot;, &quot;-n&quot;, &quot;bin/test.sh&quot;], capture_output=True, text=True)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0
+=== END AC arch-runner-syntax ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Routes never contain persistence code; every store access goes through `db.books.&lt;operation&gt;(...)`.
+- Application code never imports the SQL driver or writes SQL.
+- Dependencies are never installed automatically at application startup.
+- `bin/test.sh` never reports success unless pytest exits zero.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-BookAdd.md ===
+# FEATURE: Book Add
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261222 V1 |
+| Description | A reader adds a book with a title and an author. |
+| Depends On  | ARCHITECTURE.md, DATABASE.md |
+| Provides    | POST /books |
+| Phase       | 1 |
+
+## Purpose
+
+A reader submits a title and an author. The application stores the book, and the book appears in the
+list on the next read.
+
+## Status
+
+Planned.
+
+## Trigger
+
+A form submission to `POST /books` with fields `title` and `author`.
+
+## Sequence
+
+1. The route receives `title` and `author` from the form.
+2. The service passes non-empty values to `db.books.create(title=, author=)`.
+3. The route answers 303 See Other, redirecting to `GET /books`.
+
+Validation of empty fields is owned by FEATURE-BookValidation.md and runs before step 2.
+
+## Routes
+
+- `POST /books` — form fields `title`, `author`; answers 303 See Other on success.
+
+## Reads
+
+- None.
+
+## Writes
+
+- `books` — one row per submitted book, with `title` and `author`.
+
+## Database Interface
+
+- `FEATURE-BOOK-001` — write: store a book - supplies: `title`, `author` - returns: —
+
+## Programmatic Acceptance
+
+=== AC book-add-stores-and-lists ===
+Intent: Submitting a title and an author stores the book, so the next list read shows both values.
+Requires: python-package=flask; scope=test
+
+from app_server.testing import web_client
+
+title = &quot;Add Probe Title&quot;
+author = &quot;Add Probe Author&quot;
+client = web_client()
+submitted = client.post(&quot;/books&quot;, data={&quot;title&quot;: title, &quot;author&quot;: author})
+print(submitted.status_code)
+assert submitted.status_code == 303
+listing = client.get(&quot;/books&quot;)
+assert listing.status_code == 200
+body = listing.get_data(as_text=True)
+assert title in body
+assert author in body
+=== END AC book-add-stores-and-lists ===
+
+=== AC book-add-round-trip ===
+Intent: A submitted book is read back from the store with the same title and author.
+Requires: python-package=flask; scope=test
+
+from app_server.testing import web_client
+from persistence.testing import db_session
+
+title = &quot;Round Trip Add Title&quot;
+author = &quot;Round Trip Add Author&quot;
+client = web_client()
+submitted = client.post(&quot;/books&quot;, data={&quot;title&quot;: title, &quot;author&quot;: author})
+print(submitted.status_code)
+assert submitted.status_code == 303
+with db_session() as db:
+    stored = [r for r in db.books.list() if r.title == title and r.author == author]
+    assert stored
+=== END AC book-add-round-trip ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- A book is stored only when its title and author are non-empty; validation is owned by FEATURE-BookValidation.md.
+- A submitted book is never silently dropped.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-BookList.md ===
+# FEATURE: Book List
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261222 V1 |
+| Description | A reader views books in the order they were added. |
+| Depends On  | ARCHITECTURE.md, DATABASE.md, FEATURE-BookAdd.md |
+| Provides    | GET /books |
+| Phase       | 1 |
+
+## Purpose
+
+A reader views every stored book in the order it was added.
+
+## Status
+
+Planned.
+
+## Trigger
+
+A request to `GET /books`.
+
+## Sequence
+
+1. The route calls the service list operation.
+2. The service calls `db.books.list()`, which returns rows in ascending `id` order.
+3. The route renders every returned book in that order and answers 200.
+
+## Routes
+
+- `GET /books` — answers 200 with every stored book in insertion order.
+
+## Reads
+
+- `books` — `id`, `title`, `author`, ordered by `id` ascending.
+
+## Writes
+
+- None.
+
+## Database Interface
+
+- `FEATURE-BOOK-002` — read: list books in the order added - supplies: — - returns: `id`, `title`, `author`
+
+## Programmatic Acceptance
+
+=== AC book-list-insertion-order ===
+Intent: Two books added in sequence appear in the list in the order they were added.
+Requires: python-package=flask; scope=test
+
+from app_server.testing import web_client
+
+first = &quot;Ordering Probe First Title&quot;
+second = &quot;Ordering Probe Second Title&quot;
+client = web_client()
+for title in (first, second):
+    submitted = client.post(&quot;/books&quot;, data={&quot;title&quot;: title, &quot;author&quot;: &quot;Order Probe Author&quot;})
+    print(submitted.status_code)
+    assert submitted.status_code == 303
+listing = client.get(&quot;/books&quot;)
+print(listing.status_code)
+assert listing.status_code == 200
+body = listing.get_data(as_text=True)
+assert first in body
+assert second in body
+assert body.index(first) &lt; body.index(second)
+=== END AC book-list-insertion-order ===
+
+=== AC book-list-store-order ===
+Intent: The store returns books created in sequence with ascending identifiers, matching insertion order.
+Requires: python-package=flask; scope=test
+
+from persistence.testing import db_session
+
+first_title = &quot;Store Order Probe First&quot;
+second_title = &quot;Store Order Probe Second&quot;
+with db_session() as db:
+    first = db.books.create(title=first_title, author=&quot;Store Order Author&quot;)
+    second = db.books.create(title=second_title, author=&quot;Store Order Author&quot;)
+    owned = [r for r in db.books.list() if r.id in (first.id, second.id)]
+    assert [r.title for r in owned] == [first_title, second_title]
+    assert [r.id for r in owned] == sorted([first.id, second.id])
+=== END AC book-list-store-order ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Books are presented strictly in the order they were added; no reordering by title or author.
+- A book is never omitted from the list except through an explicit removal.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-BookValidation.md ===
+# FEATURE: Book Validation
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261222 V1 |
+| Description | An empty title or author is rejected with a reason naming the empty field. |
+| Depends On  | FEATURE-BookAdd.md |
+| Provides    | POST /books validation |
+| Phase       | 1 |
+
+## Purpose
+
+A submission whose title or author is empty or whitespace-only is rejected. The response names the
+empty field, and the book is not stored.
+
+## Status
+
+Planned.
+
+## Trigger
+
+A form submission to `POST /books` in which `title` or `author` is empty or whitespace-only.
+
+## Sequence
+
+1. The service trims `title` and `author`.
+2. If either is empty, the route answers 400 Bad Request with a message naming the empty field
+   (`title` or `author`). No store call is made.
+3. Otherwise the submission proceeds to FEATURE-BookAdd.md.
+
+When both fields are empty, the message names `title` first.
+
+## Routes
+
+- `POST /books` — answers 400 Bad Request for an empty or whitespace-only field.
+
+## Reads
+
+- None.
+
+## Writes
+
+- None on rejection.
+
+## Database Interface
+
+- `FEATURE-BOOK-001` — write: store a book only after validation passes - supplies: `title`, `author` - returns: —
+
+## Programmatic Acceptance
+
+=== AC reject-empty-title ===
+Intent: A submission with an empty title is rejected with status 400, its message names the title, and nothing is stored.
+Requires: python-package=flask; scope=test
+
+from app_server.testing import web_client
+from persistence.testing import db_session
+
+author = &quot;Validation Probe Empty Title Author&quot;
+client = web_client()
+response = client.post(&quot;/books&quot;, data={&quot;title&quot;: &quot;&quot;, &quot;author&quot;: author})
+print(response.status_code)
+print(response.get_data(as_text=True))
+assert response.status_code == 400
+assert &quot;title&quot; in response.get_data(as_text=True).lower()
+with db_session() as db:
+    stored = [r for r in db.books.list() if r.author == author]
+    assert stored == []
+=== END AC reject-empty-title ===
+
+=== AC reject-empty-author ===
+Intent: A submission with an empty author is rejected with status 400, its message names the author, and nothing is stored.
+Requires: python-package=flask; scope=test
+
+from app_server.testing import web_client
+from persistence.testing import db_session
+
+title = &quot;Validation Probe Empty Author Title&quot;
+client = web_client()
+response = client.post(&quot;/books&quot;, data={&quot;title&quot;: title, &quot;author&quot;: &quot;&quot;})
+print(response.status_code)
+print(response.get_data(as_text=True))
+assert response.status_code == 400
+assert &quot;author&quot; in response.get_data(as_text=True).lower()
+with db_session() as db:
+    stored = [r for r in db.books.list() if r.title == title]
+    assert stored == []
+=== END AC reject-empty-author ===
+
+=== AC reject-whitespace-title ===
+Intent: A submission whose title is only whitespace is rejected with status 400 and nothing is stored.
+Requires: python-package=flask; scope=test
+
+from app_server.testing import web_client
+from persistence.testing import db_session
+
+author = &quot;Validation Probe Whitespace Author&quot;
+client = web_client()
+response = client.post(&quot;/books&quot;, data={&quot;title&quot;: &quot;   &quot;, &quot;author&quot;: author})
+print(response.status_code)
+assert response.status_code == 400
+with db_session() as db:
+    stored = [r for r in db.books.list() if r.author == author]
+    assert stored == []
+=== END AC reject-whitespace-title ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never accept an empty title or empty author; reject the submission and report the reason.
+- A rejected submission stores nothing.
+- The rejection message names the empty field.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-BookRemove.md ===
+# FEATURE: Book Remove
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261222 V1 |
+| Description | A reader removes a book so it no longer appears in the list. |
+| Depends On  | ARCHITECTURE.md, DATABASE.md, FEATURE-BookList.md |
+| Provides    | DELETE /books/{id} |
+| Phase       | 1 |
+
+## Purpose
+
+A reader removes a book by its identifier. A later list omits that book and keeps the order of the
+remaining books.
+
+## Status
+
+Planned.
+
+## Trigger
+
+A request to `DELETE /books/{id}`.
+
+## Sequence
+
+1. The route receives `id` from the path.
+2. The service calls `db.books.delete(id=)`.
+3. If a book was removed, the route answers 204 No Content.
+4. If no book has that id, the route answers 404 Not Found and changes nothing.
+
+Removing a book does not reorder the others. Identifiers are not reused.
+
+## Routes
+
+- `DELETE /books/{id}` — answers 204 on removal, 404 when no book has that id.
+
+## Reads
+
+- None.
+
+## Writes
+
+- `books` — deletes the row whose `id` matches.
+
+## Database Interface
+
+- `FEATURE-BOOK-003` — write: remove a book by id - supplies: `id` - returns: `id`
+
+## Programmatic Acceptance
+
+=== AC remove-by-id ===
+Intent: Deleting a book by its id answers 204, and a later list no longer shows that book.
+Requires: python-package=flask; scope=test
+
+from app_server.testing import web_client
+from persistence.testing import db_session
+
+title = &quot;Removal Probe Title&quot;
+author = &quot;Removal Probe Author&quot;
+with db_session() as db:
+    book = db.books.create(title=title, author=author)
+    client = web_client()
+    response = client.delete(f&quot;/books/{book.id}&quot;)
+    print(response.status_code)
+    assert response.status_code == 204
+    listing = client.get(&quot;/books&quot;)
+    print(listing.status_code)
+    assert listing.status_code == 200
+    assert title not in listing.get_data(as_text=True)
+    remaining = db.books.list()
+    assert all(r.id != book.id for r in remaining)
+=== END AC remove-by-id ===
+
+=== AC remove-repeat-is-not-found ===
+Intent: Deleting the same book a second time answers 404 and leaves the list unchanged.
+Requires: python-package=flask; scope=test
+
+from app_server.testing import web_client
+from persistence.testing import db_session
+
+title = &quot;Removal Repeat Probe Title&quot;
+with db_session() as db:
+    book = db.books.create(title=title, author=&quot;Removal Repeat Author&quot;)
+    client = web_client()
+    first = client.delete(f&quot;/books/{book.id}&quot;)
+    print(first.status_code)
+    assert first.status_code == 204
+    second = client.delete(f&quot;/books/{book.id}&quot;)
+    print(second.status_code)
+    assert second.status_code == 404
+    listing = client.get(&quot;/books&quot;)
+    assert listing.status_code == 200
+    assert title not in listing.get_data(as_text=True)
+=== END AC remove-repeat-is-not-found ===
+
+=== AC remove-keeps-order ===
+Intent: Removing a middle book leaves the other books in the order they were added.
+Requires: python-package=flask; scope=test
+
+from app_server.testing import web_client
+from persistence.testing import db_session
+
+first_title = &quot;Keep Order First Probe&quot;
+middle_title = &quot;Keep Order Middle Probe&quot;
+last_title = &quot;Keep Order Last Probe&quot;
+client = web_client()
+with db_session() as db:
+    first = db.books.create(title=first_title, author=&quot;Keep Order Author&quot;)
+    middle = db.books.create(title=middle_title, author=&quot;Keep Order Author&quot;)
+    last = db.books.create(title=last_title, author=&quot;Keep Order Author&quot;)
+    response = client.delete(f&quot;/books/{middle.id}&quot;)
+    print(response.status_code)
+    assert response.status_code == 204
+    owned = [r for r in db.books.list() if r.id in (first.id, middle.id, last.id)]
+    assert [r.id for r in owned] == [first.id, last.id]
+    listing = client.get(&quot;/books&quot;)
+    assert listing.status_code == 200
+    body = listing.get_data(as_text=True)
+    assert middle_title not in body
+    assert body.index(first_title) &lt; body.index(last_title)
+=== END AC remove-keeps-order ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- A book is omitted from the list only through an explicit removal.
+- Removal targets the book&#x27;s id; a removal never deletes an unrelated book.
+- Removing a book never reorders the remaining books.
+=== END ARTIFACT ===</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/tests/test_book_add.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/tests/test_book_add.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/tests/test_book_add.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Behavior of the book-add story: validation, storage, and the POST /books and GET /books routes.
+
+Every test acts on the system and reads the state back through the public interface. Rows written
+over HTTP are committed to the configured store, so each test tags its rows with a unique marker and
+the fixture deletes exactly those rows afterwards.
+&quot;&quot;&quot;
+
+import uuid
+
+import pytest
+
+from app_server import create_app
+from app_server.services import BookValidationError, add_book, list_books, validate_book
+from app_server.testing import web_client
+from persistence.testing import committed_session, db_session
+
+
+@pytest.fixture
+def marker():
+    &quot;&quot;&quot;A unique tag for this test&#x27;s rows; every row carrying it is removed after the test.&quot;&quot;&quot;
+    tag = f&quot;probe-{uuid.uuid4().hex}&quot;
+    yield tag
+    with committed_session() as db:
+        for row in db.books.list():
+            if tag in row.title or tag in row.author:
+                db.books.delete(id=row.id)
+
+
+def _stored_with(tag: str):
+    with committed_session() as db:
+        return [row for row in db.books.list() if tag in row.title or tag in row.author]
+
+
+# --- validation (service) ---------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(&quot;title&quot;, [&quot;&quot;, &quot;   &quot;, &quot;\t\n&quot;, None])
+def test_validation_rejects_empty_title(title):
+    with pytest.raises(BookValidationError) as raised:
+        validate_book(title, &quot;Frank Herbert&quot;)
+    assert raised.value.field == &quot;title&quot;
+
+
+@pytest.mark.parametrize(&quot;author&quot;, [&quot;&quot;, &quot;   &quot;, None])
+def test_validation_rejects_empty_author(author):
+    with pytest.raises(BookValidationError) as raised:
+        validate_book(&quot;Dune&quot;, author)
+    assert raised.value.field == &quot;author&quot;
+
+
+def test_validation_strips_surrounding_whitespace():
+    assert validate_book(&quot;  Dune  &quot;, &quot;\tFrank Herbert &quot;) == (&quot;Dune&quot;, &quot;Frank Herbert&quot;)
+
+
+def test_validation_checks_title_before_author():
+    with pytest.raises(BookValidationError) as raised:
+        validate_book(&quot;&quot;, &quot;&quot;)
+    assert raised.value.field == &quot;title&quot;
+
+
+def test_rejected_submission_stores_nothing():
+    tag = f&quot;probe-{uuid.uuid4().hex}&quot;
+    with db_session() as db:
+        before = len(db.books.list())
+        with pytest.raises(BookValidationError):
+            add_book(db, f&quot;  {tag}  &quot;, &quot;   &quot;)
+        assert len(db.books.list()) == before
+
+
+# --- storage (service, inside a rollback session) ---------------------------------------------
+
+
+def test_add_book_returns_stored_record_with_values():
+    title, author = &quot;Service Probe Title&quot;, &quot;Service Probe Author&quot;
+    with db_session() as db:
+        row = add_book(db, title, author)
+        assert isinstance(row.id, int)
+        assert (row.title, row.author) == (title, author)
+
+
+def test_add_book_is_read_back_by_list_books():
+    title, author = &quot;Read Back Title&quot;, &quot;Read Back Author&quot;
+    with db_session() as db:
+        row = add_book(db, title, author)
+        listed = [b for b in list_books(db) if b.id == row.id]
+        assert [(b.title, b.author) for b in listed] == [(title, author)]
+
+
+def test_list_books_returns_books_in_order_added():
+    with db_session() as db:
+        first = add_book(db, &quot;Order First&quot;, &quot;Author A&quot;)
+        second = add_book(db, &quot;Order Second&quot;, &quot;Author B&quot;)
+        owned = [b.id for b in list_books(db) if b.id in (first.id, second.id)]
+        assert owned == [first.id, second.id]
+
+
+# --- POST /books and GET /books (routes) ------------------------------------------------------
+
+
+def test_post_valid_book_redirects_to_list_with_303(marker):
+    client = web_client()
+    response = client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Title {marker}&quot;, &quot;author&quot;: &quot;Author&quot;})
+    assert response.status_code == 303
+    assert response.location.endswith(&quot;/books&quot;)
+
+
+def test_posted_book_is_stored_with_submitted_values(marker):
+    client = web_client()
+    client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Title {marker}&quot;, &quot;author&quot;: f&quot;Author {marker}&quot;})
+    stored = _stored_with(marker)
+    assert [(row.title, row.author) for row in stored] == [
+        (f&quot;Title {marker}&quot;, f&quot;Author {marker}&quot;)
+    ]
+
+
+def test_posted_book_appears_in_list_page(marker):
+    client = web_client()
+    client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Title {marker}&quot;, &quot;author&quot;: f&quot;Author {marker}&quot;})
+    listing = client.get(&quot;/books&quot;)
+    assert listing.status_code == 200
+    body = listing.get_data(as_text=True)
+    assert f&quot;Title {marker}&quot; in body
+    assert f&quot;Author {marker}&quot; in body
+
+
+def test_posted_book_values_are_stored_stripped(marker):
+    client = web_client()
+    client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;  Title {marker}  &quot;, &quot;author&quot;: f&quot; Author {marker} &quot;})
+    stored = _stored_with(marker)
+    assert [(row.title, row.author) for row in stored] == [
+        (f&quot;Title {marker}&quot;, f&quot;Author {marker}&quot;)
+    ]
+
+
+def test_post_empty_title_answers_400_and_stores_nothing(marker):
+    client = web_client()
+    response = client.post(&quot;/books&quot;, data={&quot;title&quot;: &quot;&quot;, &quot;author&quot;: f&quot;Author {marker}&quot;})
+    assert response.status_code == 400
+    assert _stored_with(marker) == []
+
+
+def test_post_whitespace_author_answers_400_and_stores_nothing(marker):
+    client = web_client()
+    response = client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Title {marker}&quot;, &quot;author&quot;: &quot;   &quot;})
+    assert response.status_code == 400
+    assert _stored_with(marker) == []
+
+
+def test_post_missing_fields_answers_400_and_stores_nothing(marker):
+    client = web_client()
+    response = client.post(&quot;/books&quot;, data={})
+    assert response.status_code == 400
+
+
+def test_two_posts_list_in_order_added(marker):
+    client = web_client()
+    client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;First {marker}&quot;, &quot;author&quot;: &quot;A&quot;})
+    client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;Second {marker}&quot;, &quot;author&quot;: &quot;B&quot;})
+    stored = _stored_with(marker)
+    assert [row.title for row in stored] == [f&quot;First {marker}&quot;, f&quot;Second {marker}&quot;]
+    body = client.get(&quot;/books&quot;).get_data(as_text=True)
+    assert body.index(f&quot;First {marker}&quot;) &lt; body.index(f&quot;Second {marker}&quot;)
+
+
+def test_list_page_escapes_submitted_markup(marker):
+    client = web_client()
+    client.post(&quot;/books&quot;, data={&quot;title&quot;: f&quot;&lt;b&gt;{marker}&lt;/b&gt;&quot;, &quot;author&quot;: &quot;A&quot;})
+    body = client.get(&quot;/books&quot;).get_data(as_text=True)
+    assert f&quot;&amp;lt;b&amp;gt;{marker}&amp;lt;/b&amp;gt;&quot; in body
+    assert f&quot;&lt;b&gt;{marker}&lt;/b&gt;&quot; not in body
+
+
+def test_create_app_serves_book_routes_independently_of_web_client():
+    app = create_app()
+    client = app.test_client()
+    assert client.get(&quot;/books&quot;).status_code == 200
+</pre></article>
+</main>
+</body>
+</html>

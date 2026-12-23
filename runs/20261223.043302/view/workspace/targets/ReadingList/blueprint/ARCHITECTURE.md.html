@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/ARCHITECTURE.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/ARCHITECTURE.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/ARCHITECTURE.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 5d9b6081-5649-4ab6-9710-7518dccdd8d6 drydock_core_id: 5d9b6081-5649-4ab6-9710-7518dccdd8d6</p>
+<hr>
+<h1>ARCHITECTURE: ReadingList</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>Modules, routes, boundaries, and interfaces for the ReadingList web application.</td></tr><tr><td>Depends On</td><td>COMPASS.md, DATABASE.md</td></tr><tr><td>Provides</td><td>create_app</td></tr><tr><td>Phase</td><td>1</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>ReadingList is a Flask web application. A reader adds a book with a title and author, views books in the order added, and removes a book. The application runs in-process through <code>create_app()</code> and persists books through the generated persistence package.</p>
+<h2>Modules</h2>
+<div class="scroll"><table><thead><tr><th>Module</th><th>Responsibility</th></tr></thead><tbody><tr><td><code>app_server/__init__.py</code></td><td>Exports <code>create_app() -&gt; Flask</code>. Registers routes, error handlers, and the configured database handle. Does not invent routes or settings.</td></tr><tr><td><code>app_server/config.py</code></td><td>Resolves the store location: <code>DATABASE_URL</code>, then <code>DATABASE_PATH</code>, then <code>data/app.db</code>. Owns the configuration boundary.</td></tr><tr><td><code>app_server/routes.py</code></td><td>HTTP routes for <code>GET /books</code>, <code>POST /books</code>, and <code>DELETE /books/{id}</code>. Calls services only.</td></tr><tr><td><code>app_server/services.py</code></td><td>Book validation and book operations. Calls <code>db.books.&lt;operation&gt;(...)</code> only.</td></tr><tr><td><code>app_server/testing.py</code></td><td><code>web_client()</code> returns the Flask test client for the application built by <code>create_app()</code>.</td></tr><tr><td><code>persistence/</code></td><td>Generated from DATABASE.md at the DATABASE step. Application code never imports the SQL driver.</td></tr><tr><td><code>bin/test.sh</code></td><td>POSIX sh runner at the application root. Runs <code>pytest -q</code> inside <code>.venv</code> and returns pytest&#x27;s exit status.</td></tr><tr><td><code>tests/</code></td><td>The project&#x27;s automated pytest suite.</td></tr></tbody></table></div>
+<h2>Routes</h2>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Path</th><th>Handler</th><th>Success</th><th>Failure</th></tr></thead><tbody><tr><td>GET</td><td><code>/books</code></td><td>list books</td><td>200, books in insertion order</td><td>—</td></tr><tr><td>POST</td><td><code>/books</code></td><td>add book from form fields <code>title</code>, <code>author</code></td><td>303 See Other, redirect to <code>/books</code></td><td>400 when a field is empty or whitespace-only; nothing stored</td></tr><tr><td>DELETE</td><td><code>/books/{id}</code></td><td>remove book by id</td><td>204 No Content</td><td>404 when no book has that id</td></tr></tbody></table></div>
+<h2>Routing and Data Flow</h2>
+<p><code>route → service → db.books.&lt;operation&gt;(...)</code></p>
+<ul><li>Routes parse request input and map results to responses. Routes hold no persistence code.</li><li>Services enforce validation and call the generated persistence methods.</li><li>Persistence is reached only through <code>persistence.open_database(dsn)</code> and the declared operations</li></ul>
+<p><code>books.create</code>, <code>books.list</code>, and <code>books.delete</code>.</p>
+<h2>Module Ownership Table</h2>
+<div class="scroll"><table><thead><tr><th>Boundary</th><th>Owner module</th><th>Low-level access permitted</th></tr></thead><tbody><tr><td>Persistence</td><td><code>persistence/</code> (generated)</td><td>Only the generated package reaches the store. The SQL driver is never imported by application code.</td></tr><tr><td>Configuration</td><td><code>app_server/config.py</code></td><td>Reads <code>DATABASE_URL</code>, <code>DATABASE_PATH</code>, and the <code>data/app.db</code> default. No other module reads these keys.</td></tr><tr><td>File store</td><td>None</td><td>The application declares no file store.</td></tr><tr><td>External service</td><td>None</td><td>The application declares no external service.</td></tr></tbody></table></div>
+<h2>Interfaces</h2>
+<ul><li><code>app_server.create_app() -&gt; Flask</code>: builds the application and registers the routes above.</li></ul>
+<p>It opens the store with <code>open_database(dsn)</code> and does not create schema.</p>
+<ul><li><code>app_server.testing.web_client()</code>: returns <code>create_app().test_client()</code> with <code>TESTING</code> enabled.</li><li><code>persistence.open_database(dsn)</code>, <code>db.books.create(title=, author=)</code>, <code>db.books.list()</code>,</li></ul>
+<p><code>db.books.delete(id=)</code>: as declared in DATABASE.md.</p>
+<h2>Technical Decisions</h2>
+<ul><li>Test runner: <code>bin/test.sh</code> is the delivery entry point. It runs <code>pytest -q</code> from the application</li></ul>
+<p>root inside <code>.venv</code> and returns pytest&#x27;s exit status.</p>
+<ul><li>Environment: <code>pyproject.toml</code> declares dependencies and a committed <code>uv.lock</code> pins them. The</li></ul>
+<p>application copies <code>check_environment.py</code> and calls <code>require_environment</code> before third-party imports. Root executables and <code>bin/</code> launchers select <code>.venv/bin/python</code>. Dependencies are never installed at startup.</p>
+<ul><li>Persistence: SQLite through the generated persistence package. The store location resolves as</li></ul>
+<p><code>DATABASE_URL</code>, then <code>DATABASE_PATH</code>, then <code>data/app.db</code>.</p>
+<ul><li>Response contract: validation failure answers 400 with a message naming the empty field.</li></ul>
+<p>Successful submission answers 303 See Other. Removal answers 204; a removal for an id that matches no book answers 404.</p>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC arch-create-app ===<br>Intent: The application factory returns a Flask application instance.<br>Requires: python-package=flask; scope=test</p>
+<p>from app_server import create_app from flask import Flask</p>
+<p>app = create_app() assert isinstance(app, Flask) === END AC arch-create-app ===</p>
+<p>=== AC arch-web-client ===<br>Intent: The published client callable returns a test client that answers an unregistered path with 404.<br>Requires: python-package=flask; scope=test</p>
+<p>from app_server.testing import web_client</p>
+<p>client = web_client() response = client.get(&quot;/no-such-route-probe&quot;) assert response.status_code == 404 === END AC arch-web-client ===</p>
+<p>=== AC arch-runner-syntax ===<br>Intent: The application root provides a POSIX sh test runner that parses without error.</p>
+<p>import subprocess</p>
+<p>result = subprocess.run([&quot;sh&quot;, &quot;-n&quot;, &quot;bin/test.sh&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC arch-runner-syntax ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Routes never contain persistence code; every store access goes through <code>db.books.&lt;operation&gt;(...)</code>.</li><li>Application code never imports the SQL driver or writes SQL.</li><li>Dependencies are never installed automatically at application startup.</li><li><code>bin/test.sh</code> never reports success unless pytest exits zero.</li></ul></article>
+</main>
+</body>
+</html>

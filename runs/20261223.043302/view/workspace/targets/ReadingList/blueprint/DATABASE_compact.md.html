@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/DATABASE_compact.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/DATABASE_compact.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/DATABASE_compact.md">Raw file</a></div></header>
+<article class="doc"><p>&lt;!-- Compacted from DATABASE.md sha256=fdf071d8e95df1711453969fd5a01e657697486c8a7d773e4b1d2656545d9d05 on 2026-12-22 by drydock build agent --&gt;</p>
+<p>Table <code>books</code>: id INTEGER PK (insertion-ordered), title TEXT NOT NULL, author TEXT NOT NULL. Operations (<code>db.books.&lt;op&gt;</code>): <code>create(title=str, author=str) -&gt; BookRecord(id,title,author)</code>; <code>list() -&gt; list[BookRecord]</code> ordered by id asc; <code>delete(id=int) -&gt; BooksDeleteOutput(id)</code>. Generated package <code>persistence/</code>: <code>open_database(dsn) -&gt; Database</code>, <code>initialize_database(dsn)</code> (explicit init only), <code>persistence.testing.db_session()</code> (rollback) and <code>committed_session()</code>. SQLite default; PostgreSQL via DSN.</p></article>
+</main>
+</body>
+</html>

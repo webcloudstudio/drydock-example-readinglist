@@ -1,0 +1,8 @@
+<requirement name="provide-posix-test-runner" stories="foundation,automated-tests,test-runner">
+st-001 requires the application to provide a POSIX-compatible bin/test.sh that exits zero when every automated test passes.
+</requirement>
+<unattached story="database"/>
+<unattached story="book-add"/>
+<unattached story="book-list"/>
+<unattached story="book-reject-empty"/>
+<unattached story="book-remove"/>
