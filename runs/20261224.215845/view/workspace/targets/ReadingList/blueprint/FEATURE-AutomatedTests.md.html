@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-AutomatedTests.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-AutomatedTests.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-AutomatedTests.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 49d6c402-cf3f-44f8-9c59-44dd12e4f923 drydock_core_id: 49d6c402-cf3f-44f8-9c59-44dd12e4f923</p>
+<hr>
+<h1>Feature: Automated Tests</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261224 V1</td></tr><tr><td>Description</td><td>Pytest suite covering adding, listing, removing, and rejecting books.</td></tr><tr><td>Depends On</td><td>FEATURE-BookEntry.md, FEATURE-BookValidation.md, FEATURE-BookList.md, FEATURE-BookRemove.md</td></tr><tr><td>Provides</td><td>pytest suite</td></tr><tr><td>Phase</td><td>1</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Provide the automated pytest suite for the Reading List application. Each behavior story owns its own acceptance criteria; this feature assembles the project&#x27;s pytest suite so that every behavior has test coverage that runs through <code>pytest -q</code>.</p>
+<h2>Scope</h2>
+<ul><li>One pytest module per behavior: adding a book, rejecting an empty title or author, listing books in insertion order, and removing a book.</li><li>Tests run against the application built by the behavior stories, through the <code>web_client</code> fixture published by the Flask foundation and the <code>db_session</code> fixture published by the persistence foundation.</li><li>Tests arrange their own data and do not depend on ordering or residue from other tests.</li></ul>
+<h2>Consumed Interfaces</h2>
+<ul><li><code>POST /books</code> — submit a title and author.</li><li><code>GET /books</code> — read the reading list in insertion order.</li><li><code>DELETE /books/{id}</code> — remove a book by id.</li></ul>
+<h2>Behavior</h2>
+<ul><li>The suite collects and runs with <code>pytest -q</code> from the application root.</li><li>A failing test fails the suite; the suite reports failure through its exit status.</li><li>Each test creates the books it needs and asserts only on rows it owns.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC automated-tests-suite-collects ===<br>Intent: The pytest suite is present at the application root and collects the behavior tests without executing any product code beyond import.</p>
+<p>import os import subprocess import sys</p>
+<p>result = subprocess.run( [sys.executable, &quot;-m&quot;, &quot;pytest&quot;, &quot;--collect-only&quot;, &quot;-q&quot;], capture_output=True, text=True, env={**os.environ}, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC automated-tests-suite-collects ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>The suite must never be run as a filtered subset as the release gate; the terminal gate runs the complete suite.</li><li>Tests must not depend on ordering or on rows created by other tests.</li><li>A test must never assert an absolute aggregate such as a total count or a latest value of the shared store.</li></ul></article>
+</main>
+</body>
+</html>

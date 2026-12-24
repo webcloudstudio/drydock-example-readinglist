@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/block-1.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/block-1.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/block-1.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 1 · Foundational (block-1)</h1>
+<ul><li>block type: block</li><li>date: 2026-12-24</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 7979</li><li>execution id: 20261224.220124.164Z-ede5e7df</li></ul>
+<h2>Stories built</h2>
+<ul><li>Establish the project tree, Python environment, dependency manifest, Flask app factory, and bin/test.sh runner stub. (foundation) [story]</li></ul>
+<h2>Acceptance tooling authorization</h2>
+<ul><li>ARCHITECTURE.md#84e5ece4-c0c7-54af-b236-a154c81cc304: python-package=flask; scope=runtime; authorization=Commander technology stack</li></ul>
+<h2>Stacked context</h2>
+<ul><li>implements: python.md (SP 1735)</li><li>compass: COMPASS.md (SP 800)</li><li>implements: ARCHITECTURE.md (SP 1851)</li><li>stack: common.md (SP 2776)</li><li>stack: flask.md (SP 691)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>.gitignore</li><li>app_server/<strong>init</strong>.py</li><li>app_server/check_environment.py</li><li>app_server/testing.py</li><li>bin/test.sh</li><li>pyproject.toml</li><li>tests/test_foundation.py</li><li>uv.lock</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: 84e5ece4-c0c7-54af-b236-a154c81cc304 (ARCHITECTURE.md)</li></ul>
+<p>intent: The application factory returns a Flask application instance. error: foundation not built: <code>app_server</code> is the package the web-server foundation (django.md, fastapi.md, flask.md) builds, and the build directory has no <code>app_server/</code>. The criterion exercises the built application, so it was not run.</p>
+<ul><li>RED: 71c185bf-969e-5df2-9c93-c86b8740a05a (ARCHITECTURE.md)</li></ul>
+<p>intent: The shared testing helper returns a client that exposes request methods for the application. error: foundation not built: <code>app_server</code> is the package the web-server foundation (django.md, fastapi.md, flask.md) builds, and the build directory has no <code>app_server/</code>. The criterion exercises the built application, so it was not run.</p>
+<ul><li>RED: 119f0216-6395-5cf5-b730-6bf39d0cd82c (ARCHITECTURE.md)</li></ul>
+<p>intent: The test runner is a valid POSIX sh script at the application root. return code: 1 stdout: sh: 0: cannot open bin/test.sh: No such file stderr: --- drydock: values at failure --- result = CompletedProcess(args=[&#x27;sh&#x27;, &#x27;-n&#x27;, &#x27;bin/test.sh&#x27;], returncode=2, stdout=&#x27;&#x27;, stderr=&#x27;sh: 0: cannot open bin/test.sh: No such file\n&#x27;) --- drydock: end values --- Traceback (most recent call last): File &quot;119f0216-6395-5cf5-b730-6bf39d0cd82c.py&quot;, line 6, in &lt;module&gt; assert result.returncode == 0 ^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 84e5ece4-c0c7-54af-b236-a154c81cc304 (ARCHITECTURE.md)</li></ul>
+<p>intent: The application factory returns a Flask application instance. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 71c185bf-969e-5df2-9c93-c86b8740a05a (ARCHITECTURE.md)</li></ul>
+<p>intent: The shared testing helper returns a client that exposes request methods for the application. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 119f0216-6395-5cf5-b730-6bf39d0cd82c (ARCHITECTURE.md)</li></ul>
+<p>intent: The test runner is a valid POSIX sh script at the application root. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<h2>Build summary</h2>
+<p>I&#x27;ll start by inspecting the build directory and the staged assets.The block is a foundation step. <code>pyproject.toml</code> exists with no dependencies yet, and the persistence package (<code>DATABASE.md</code>, generated <code>persistence/</code>) is not on disk, so I&#x27;ll keep this block to the three named files plus the environment check and runner. Next I&#x27;ll set up the environment with <code>uv</code>, which resolves <code>flask</code> and <code>pytest</code> from the registry.Dependencies are locked. Next I&#x27;ll copy the startup check into the application, then write the app factory, the testing helper, the runner, and the tests.I left a no-op <code>TYPE_CHECKING</code> block in that file. Rewriting it cleanly:Now the runner, following the <code>sh</code> and <code>.venv</code> rules from the spec:Next, the project&#x27;s own tests. Each one checks a return value, a status code, or an exit status, not captured text.The last test has a pointless single-value parametrize. I&#x27;ll simplify it, add a <code>.gitignore</code> for <code>.venv/</code> and caches, then run the acceptance checks and the suite.The runner works in the application, but pytest picked up the parent Drydock <code>pyproject.toml</code> (which sets <code>--maxprocesses=8</code>) because the application has no pytest config of its own. The fix is to declare the project&#x27;s pytest settings in its own <code>pyproject.toml</code>, so pytest stops searching upward.All 14 tests pass. Now the staged scoring harness, plus the working tree state:Block 1 (foundation) is built. The three named pieces work, and the staged <code>sources/full_test.sh</code> passes (14 tests, exit 0).</p>
+<p>Acceptance checks, run by hand:</p>
+<ul><li><code>arch-create-app-returns-flask</code>: ok</li><li><code>arch-web-client-test-client</code>: ok</li><li><code>arch-test-runner-posix-syntax</code>: ok</li></ul>
+<p>Running the environment check with <code>/usr/bin/python3</code> fails with the expected diagnostic.</p>
+<p>&lt;blueprint-decisions&gt; [{&quot;spec&quot;:&quot;ARCHITECTURE.md&quot;,&quot;severity&quot;:&quot;Material&quot;,&quot;subject&quot;:&quot;create_app does not open the persistence store yet&quot;,&quot;decision&quot;:&quot;ARCHITECTURE.md says create_app should open the store with open_database(dsn) and store it in app.extensions. The generated persistence package (from DATABASE.md) is not on disk and this block&#x27;s build instructions do not list it, so I left create_app as a plain Flask factory. Wiring the store belongs with the persistence story. Is that acceptable, or should it change on replan?&quot;}] &lt;/blueprint-decisions&gt;</p>
+<p>RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>pyproject.toml</li><li>uv.lock</li><li>.gitignore</li><li>app_server/<strong>init</strong>.py</li><li>app_server/check_environment.py</li><li>app_server/testing.py</li><li>bin/test.sh</li><li>tests/test_foundation.py</li></ul>
+<p>SUMMARY:</p>
+<ul><li><strong>Environment:</strong> <code>.venv</code> created with <code>uv venv</code> (CPython 3.12.13). Dependencies added through <code>uv</code>: <code>flask&gt;=3.1.3</code> in <code>[project] dependencies</code> and <code>pytest&gt;=9.2.0</code> in the <code>dev</code> group. <code>uv.lock</code> is committed-ready, and <code>uv lock --check</code> passes.</li><li><strong>Startup check:</strong> <code>check_environment.py</code> copied unchanged from Rigging into <code>app_server/</code>. <code>app_server/__init__.py</code> runs <code>require_environment(required_modules=(&quot;flask&quot;,))</code> before importing Flask and exits 1 with the diagnostic on failure.</li><li><strong>App factory:</strong> <code>create_app() -&gt; Flask</code> returns a new bare Flask app with no routes, as this block specifies.</li><li><strong>Test helper:</strong> <code>app_server/testing.py</code> defines <code>web_client()</code>, which returns a test client with <code>TESTING</code> enabled.</li><li><strong>Runner:</strong> <code>bin/test.sh</code> is a POSIX <code>sh</code> script. It changes to the application root, uses <code>.venv/bin/python -m pytest -q</code>, and exits with pytest&#x27;s status. It fails with an actionable message if <code>.venv</code> is missing.</li><li><strong>Tests:</strong> <code>tests/test_foundation.py</code> has 14 tests covering the factory, the test client&#x27;s methods and status codes, the environment check, and the runner (syntax and a missing-environment failure). They check return values, status codes, and exit statuses, not output text.</li><li><strong>pytest config:</strong> I added <code>[tool.pytest.ini_options] testpaths = [&quot;tests&quot;]</code> to the application&#x27;s <code>pyproject.toml</code>. Without it, pytest picked up the parent Drydock <code>pyproject.toml</code>, whose <code>--maxprocesses=8</code> option broke the run.</li><li><strong>.gitignore:</strong> added for <code>.venv/</code>, <code>__pycache__/</code>, <code>.pytest_cache/</code>, <code>data/</code>, and <code>.env</code>, following the common stack rules.</li></ul>
+<p>Checks run:</p>
+<ul><li><code>sh bin/test.sh</code>: 14 passed, exit 0</li><li><code>sh sources/full_test.sh</code>: 14 passed, exit 0</li><li>Unrelated <code>/usr/bin/python3</code>: environment check fails as intended</li></ul>
+<p>Not done here, by design:</p>
+<ul><li><code>sources/</code> is unchanged.</li><li><code>.venv/</code> exists in the build directory but is gitignored, so it is not listed as a changed file.</li><li>The store is not opened in <code>create_app()</code>. See the blueprint decision above.</li></ul></article>
+</main>
+</body>
+</html>

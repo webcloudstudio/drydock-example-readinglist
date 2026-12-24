@@ -1,0 +1,31 @@
+Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+Next: drydock build ReadingList
+
+Blueprint: ReadingList
+Target: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList
+Rows: <state> <type>  <Name>  [<id>]   — pass [<id>] to --step
+
+Block: Build Block 1 · Foundational  [block-1]   — 0/1 stories complete
+  [pending] story  Establish the project tree, Python environment, dependency manifest, Flask app factory, and bin/test.sh runner stub.  [foundation]  <- next
+
+Block: Build Block 2 · Foundational  [block-2]   — 0/1 stories complete
+  [pending] story  Provision the SQLite book store declared in DATABASE.md.  [database]
+
+Block: Build Block 3 · Feature  [block-3]   — 0/1 stories complete
+  [pending] story  Let a reader add a book with a title and author and see it in the list.  [book-entry]
+
+Block: Build Block 4 · Service  [block-4]   — 0/2 stories complete
+  [pending] story  Reject a submission whose title or author is empty, reporting the reason.  [book-reject-empty]
+  [pending] story  Show the reading list in the order books were added.  [book-list]
+
+Block: Build Block 5 · Service  [block-5]   — 0/1 stories complete
+  [pending] story  Let a reader remove a book so it is omitted from the next read.  [book-remove]
+
+Block: Build Block 6 · Feature  [block-6]   — 0/1 stories complete
+  [pending] story  Provide automated tests covering adding, listing, removing, and rejecting books.  [automated-tests]
+
+Block: Build Block 7 · Feature  [block-7]   — 0/1 stories complete
+  [pending] story  Run the complete automated suite as the release gate through bin/test.sh.  [terminal-gate]
+
+Steps: 8 total — 0 done, 0 built (await verify), 0 in review, 8 pending, 0 blocked by questions, 0 failed (0% complete)
+Buildable now: block-1

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/app_server/services.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/app_server/services.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/app_server/services.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Book rules and operations. Calls ``db.books.*`` only; no Flask dependency.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from typing import Any
+
+from persistence import Database
+from persistence.schema import BookRow, BooksDeleteOutput
+
+__all__ = [&quot;BookValidationError&quot;, &quot;create_book&quot;, &quot;delete_book&quot;, &quot;list_books&quot;, &quot;validate_book&quot;]
+
+
+class BookValidationError(ValueError):
+    &quot;&quot;&quot;A submission was rejected. ``reason`` is the prose the reader sees; the submission is not stored.&quot;&quot;&quot;
+
+    def __init__(self, reason: str) -&gt; None:
+        super().__init__(reason)
+        self.reason = reason
+
+
+def validate_book(title: Any, author: Any) -&gt; None:
+    &quot;&quot;&quot;Reject a submission whose title or author is missing, not a string, or empty after trimming.
+
+    Values are checked only; they are never modified here.
+    &quot;&quot;&quot;
+    for field, value in ((&quot;title&quot;, title), (&quot;author&quot;, author)):
+        if value is None:
+            raise BookValidationError(f&quot;{field} is required&quot;)
+        if not isinstance(value, str):
+            raise BookValidationError(f&quot;{field} must be a string&quot;)
+        if not value.strip():
+            raise BookValidationError(f&quot;{field} must not be empty&quot;)
+
+
+def create_book(db: Database, *, title: Any, author: Any) -&gt; BookRow:
+    &quot;&quot;&quot;Validate the submission, then store it exactly as submitted and return the stored row.
+
+    A rejected submission raises ``BookValidationError`` before ``db.books.create`` is called.
+    &quot;&quot;&quot;
+    validate_book(title, author)
+    return db.books.create(title=title, author=author)
+
+
+def list_books(db: Database) -&gt; list[BookRow]:
+    &quot;&quot;&quot;Return every stored book in the order the store lists them (ascending ``id``, insertion order).&quot;&quot;&quot;
+    return list(db.books.list())
+
+
+def delete_book(db: Database, *, id: int) -&gt; BooksDeleteOutput | None:
+    &quot;&quot;&quot;Remove the book with ``id``. Return its id as removed, or ``None`` when no book has that id.
+
+    A missing id (including a repeat delete of an already removed book) is reported as ``None``,
+    never as success.
+    &quot;&quot;&quot;
+    return db.books.delete(id=id)
+</pre></article>
+</main>
+</body>
+</html>

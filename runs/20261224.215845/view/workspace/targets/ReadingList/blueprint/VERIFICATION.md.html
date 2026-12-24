@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/VERIFICATION.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/VERIFICATION.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/VERIFICATION.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 98970897-ff37-45f0-a2ea-d10ca5b14fd3 drydock_core_id: 98970897-ff37-45f0-a2ea-d10ca5b14fd3</p>
+<hr>
+<h1>Feature: Terminal Gate</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261224 V1</td></tr><tr><td>Description</td><td>Run the complete automated suite as the release gate through bin/test.sh.</td></tr><tr><td>Depends On</td><td>FEATURE-AutomatedTests.md</td></tr><tr><td>Provides</td><td>bin/test.sh</td></tr><tr><td>Phase</td><td>1</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Provide <code>bin/test.sh</code>, a POSIX-compatible runner at the application root that executes the complete automated pytest suite and exits zero only when every test passes. This is the terminal release gate: it runs after every implementation story and its command, exit code, standard output, and standard error are preserved as evidence.</p>
+<h2>Scope</h2>
+<ul><li><code>bin/test.sh</code> is a POSIX <code>sh</code> script, invoked as <code>sh bin/test.sh</code> from the application root.</li><li>The script runs the complete suite with <code>pytest -q</code> using the project <code>.venv</code> interpreter, without filtering, skipping, or selecting a subset of tests.</li><li>The script&#x27;s exit status is the verdict: zero only when every test passes.</li></ul>
+<h2>Consumed Interfaces</h2>
+<ul><li>pytest suite — the complete automated suite assembled by FEATURE-AutomatedTests.md.</li></ul>
+<h2>Behavior</h2>
+<ul><li><code>sh bin/test.sh</code> runs from the application root and selects <code>.venv/bin/python</code> before invoking pytest.</li><li>When any test fails or errors, the script exits non-zero.</li><li>When every test passes, the script exits zero.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC terminal-gate-full-suite ===<br>Intent: The complete automated suite run through bin/test.sh exits zero only when every test passes.<br>Suite: full</p>
+<p>import os import subprocess</p>
+<p>result = subprocess.run( [&quot;sh&quot;, &quot;bin/test.sh&quot;], capture_output=True, text=True, env={**os.environ}, ) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC terminal-gate-full-suite ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never run a subset of the automated suite as the release gate.</li><li>The release gate runs <code>sh bin/test.sh</code> unfiltered and its exit status is the verdict.</li><li>Standard output and standard error of the gate run are preserved as evidence.</li></ul></article>
+</main>
+</body>
+</html>

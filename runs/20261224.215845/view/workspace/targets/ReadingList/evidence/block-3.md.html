@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/block-3.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/block-3.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/block-3.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 3 · Feature (block-3)</h1>
+<ul><li>block type: block</li><li>date: 2026-12-24</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 7993</li><li>execution id: 20261224.220245.792Z-ac311adb</li></ul>
+<h2>Stories built</h2>
+<ul><li>Let a reader add a book with a title and author and see it in the list. (book-entry) [story]</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1490)</li><li>compass: COMPASS.md (SP 800)</li><li>implements: FEATURE-BookEntry.md (SP 1074)</li><li>context: ARCHITECTURE.md (SP 1851)</li><li>context: DATABASE.md (SP 1965)</li><li>stack: flask_compact.md (SP 773)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>.drydock-tests/.gitignore</li><li>app_server/<strong>init</strong>.py</li><li>app_server/config.py</li><li>app_server/routes.py</li><li>app_server/services.py</li><li>tests/test_book_entry.py</li><li>tests/test_foundation.py</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: 52a5f4a2-6394-5e10-815b-1bd55f3c28a2 (FEATURE-BookEntry.md)</li></ul>
+<p>intent: Submitting a title and author to POST /books responds 201 with the stored book carrying the submitted title and author and an integer id. return code: 1 stderr: Traceback (most recent call last): File &quot;52a5f4a2-6394-5e10-815b-1bd55f3c28a2.py&quot;, line 7, in &lt;module&gt; assert response.status_code == 201 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: 5d1d5587-65c3-5731-83f1-d7deb6e77e28 (FEATURE-BookEntry.md)</li></ul>
+<p>intent: A book accepted by POST /books is read back from the store with the submitted title and author under the id the response returned. return code: 1 stderr: Traceback (most recent call last): File &quot;5d1d5587-65c3-5731-83f1-d7deb6e77e28.py&quot;, line 8, in &lt;module&gt; assert response.status_code == 201 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 52a5f4a2-6394-5e10-815b-1bd55f3c28a2 (FEATURE-BookEntry.md)</li></ul>
+<p>intent: Submitting a title and author to POST /books responds 201 with the stored book carrying the submitted title and author and an integer id. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 5d1d5587-65c3-5731-83f1-d7deb6e77e28 (FEATURE-BookEntry.md)</li></ul>
+<p>intent: A book accepted by POST /books is read back from the store with the submitted title and author under the id the response returned. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<h2>Build summary</h2>
+<p>Build state is clear: <code>POST /books</code> is the only route in scope, the store is <code>persistence.open_database</code>, and <code>app_server/config.py</code> is named in ARCHITECTURE.md but does not exist yet. I&#x27;ll add it along with the route, service, and blueprint wiring.Now the book-entry test suite. It reads every result back through the store or the parsed response, not through message text.Now the project suite, run through the declared runner, plus the staged dispatcher:Both suites pass (30 tests). Next I&#x27;ll run the two declared book-entry acceptance assertions verbatim, outside the test files, so the spec&#x27;s expectations are checked directly.RESULT: SUCCESS</p>
+<p><code>POST /books</code> now accepts <code>{&quot;title&quot;, &quot;author&quot;}</code>, stores the book through <code>db.books.create</code>, and returns it as <code>201</code> with <code>{&quot;id&quot;, &quot;title&quot;, &quot;author&quot;}</code>. Both declared acceptance assertions for book-entry pass when run verbatim, and <code>sh bin/test.sh</code> and <code>sh sources/full_test.sh</code> both exit 0 with 30 tests passing.</p>
+<p>FILES CHANGED:</p>
+<ul><li>app_server/<strong>init</strong>.py</li><li>app_server/config.py</li><li>app_server/routes.py</li><li>app_server/services.py</li><li>tests/test_foundation.py</li><li>tests/test_book_entry.py</li></ul>
+<p>SUMMARY:</p>
+<ul><li><strong><code>app_server/config.py</code></strong> (new): resolves the store DSN from <code>DATABASE_URL</code>, then <code>DATABASE_PATH</code>, then <code>data/app.db</code>, as ARCHITECTURE.md specifies. The file was named there but did not exist.</li><li><strong><code>app_server/services.py</code></strong> (new): <code>create_book(db, *, title, author)</code> calls <code>db.books.create</code> and returns the stored row. It has no Flask dependency.</li><li><strong><code>app_server/routes.py</code></strong> (new): a <code>books</code> Blueprint with <code>POST /books</code>. The handler only parses the JSON body and shapes the response.</li><li><strong><code>app_server/__init__.py</code></strong>: <code>create_app()</code> opens the store once with <code>open_database(database_dsn())</code>, stores the handle in <code>app.extensions[&quot;books_db&quot;]</code>, and registers the Blueprint. The startup environment check still runs first.</li><li><strong><code>tests/test_foundation.py</code></strong>: the old <code>test_create_app_registers_no_routes_yet</code> asserted the pre-feature state, so it now asserts that <code>/books</code> and the static route are the only rules.</li><li><strong><code>tests/test_book_entry.py</code></strong> (new, 16 tests): status, body shape, field values, unicode and internal spacing, distinct ids, store read-back through <code>committed_session</code>, insertion order, the service, and config DSN precedence. Created rows are deleted by id in a fixture afterwards.</li></ul>
+<p>Verification I ran:</p>
+<ul><li><code>sh bin/test.sh</code>: 30 passed, exit 0.</li><li><code>sh sources/full_test.sh</code>: 30 passed, exit 0.</li><li>The two declared AC scripts (<code>book-entry-post-returns-201</code>, <code>book-entry-stored-round-trip</code>) run standalone: both exit 0. Their POSTs left two rows in the provisioned test store, as the criteria themselves do.</li></ul>
+<p>Choices and gaps:</p>
+<ul><li><strong>No validation here.</strong> Empty or missing title/author are not rejected, because FEATURE-BookEntry.md assigns that to FEATURE-BookValidation (<code>book-reject-empty</code>). A missing field reaches the NOT NULL column and raises a <code>PersistenceError</code>. That is a sanitized 500 outside test mode, but the COMPASS guardrail against accepting empty values is not met until the validation block lands.</li><li>The <code>staged sources/</code> directory was not modified.</li><li>No Git commands were run.</li></ul>
+<p>&lt;blueprint-decisions&gt; [{&quot;spec&quot;:&quot;FEATURE-BookEntry.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Malformed or incomplete submissions&quot;,&quot;decision&quot;:&quot;Non-object JSON bodies are treated as empty and missing title/author are passed through as None. I did not add 400 responses because FEATURE-BookValidation owns rejection. The NOT NULL constraint then makes the store raise, which surfaces as a 500 outside TESTING. Is that acceptable until the validation block lands, or should a minimal 400 be added now?&quot;}] &lt;/blueprint-decisions&gt;</p>
+<p>FILES CHANGED:</p>
+<ul><li>app_server/<strong>init</strong>.py</li><li>app_server/config.py</li><li>app_server/routes.py</li><li>app_server/services.py</li><li>tests/test_foundation.py</li><li>tests/test_book_entry.py</li></ul></article>
+</main>
+</body>
+</html>

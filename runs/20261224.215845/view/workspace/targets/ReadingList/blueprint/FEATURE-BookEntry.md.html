@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-BookEntry.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-BookEntry.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-BookEntry.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 68344fc5-5909-4104-8a93-021ca65dde3a drydock_core_id: 68344fc5-5909-4104-8a93-021ca65dde3a</p>
+<hr>
+<h1>FEATURE: Book Entry</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261224 V1</td></tr><tr><td>Description</td><td>A reader adds a book with a title and an author and sees it stored.</td></tr><tr><td>Provides</td><td>POST /books</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>A reader submits a title and an author so the book is stored on the reading list. The route calls the book service, which stores the book through <code>db.books.create</code>.</p>
+<h2>Status</h2>
+<p>Specified.</p>
+<h2>Trigger</h2>
+<p>The reader submits a new book to <code>POST /books</code>.</p>
+<h2>Route</h2>
+<p><code>POST /books</code> accepts a JSON body <code>{&quot;title&quot;: &lt;string&gt;, &quot;author&quot;: &lt;string&gt;}</code>.</p>
+<ul><li>Success: status <code>201</code>, JSON body <code>{&quot;id&quot;: &lt;integer&gt;, &quot;title&quot;: &lt;string&gt;, &quot;author&quot;: &lt;string&gt;}</code>. The title and author are the submitted values, unchanged.</li><li>This feature accepts non-empty title and author values. Rejection of empty or whitespace-only values is owned by FEATURE-BookValidation.md.</li></ul>
+<h2>Behavior</h2>
+<ol><li>Read <code>title</code> and <code>author</code> from the JSON body.</li><li>Call <code>db.books.create(title=..., author=...)</code>.</li><li>Return the stored row as the <code>201</code> response body.</li></ol>
+<h2>Database Interface</h2>
+<ul><li><code>FEATURE-BOOKS-001</code> — write: create a book - supplies: <code>title</code>, <code>author</code> - returns: <code>id</code>, <code>title</code>, <code>author</code></li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC book-entry-post-returns-201 ===<br>Intent: Submitting a title and author to POST /books responds 201 with the stored book carrying the submitted title and author and an integer id.</p>
+<p>from app_server.testing import web_client</p>
+<p>title = &quot;Entry Probe Title&quot; author = &quot;Entry Probe Author&quot; client = web_client() response = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert response.status_code == 201 body = response.get_json() assert body[&quot;title&quot;] == title assert body[&quot;author&quot;] == author assert isinstance(body[&quot;id&quot;], int) === END AC book-entry-post-returns-201 ===</p>
+<p>=== AC book-entry-stored-round-trip ===<br>Intent: A book accepted by POST /books is read back from the store with the submitted title and author under the id the response returned.</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>title = &quot;Stored Probe Title&quot; author = &quot;Stored Probe Author&quot; client = web_client() response = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert response.status_code == 201 created = response.get_json() with db_session() as db: rows = db.books.list() matches = [r for r in rows if r.id == created[&quot;id&quot;]] assert len(matches) == 1 assert matches[0].title == title assert matches[0].author == author === END AC book-entry-stored-round-trip ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>The stored title and author are exactly the submitted values.</li><li>A submission that is not stored is never reported as created.</li></ul></article>
+</main>
+</body>
+</html>

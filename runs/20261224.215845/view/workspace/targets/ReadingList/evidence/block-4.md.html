@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/block-4.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/block-4.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/block-4.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 4 · Service (block-4)</h1>
+<ul><li>block type: block</li><li>date: 2026-12-24</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 9800</li><li>execution id: 20261224.220358.573Z-72755cdc</li></ul>
+<h2>Stories built</h2>
+<ul><li>Reject a submission whose title or author is empty, reporting the reason. (book-reject-empty) [story]</li><li>Show the reading list in the order books were added. (book-list) [story]</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1490)</li><li>compass: COMPASS.md (SP 800)</li><li>implements: FEATURE-BookValidation.md (SP 1609)</li><li>context: ARCHITECTURE.md (SP 1851)</li><li>context: DATABASE.md (SP 1965)</li><li>stack: flask_compact.md (SP 773)</li><li>implements: FEATURE-BookList.md (SP 1226)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>app_server/routes.py</li><li>app_server/services.py</li><li>data/app.db-shm</li><li>data/app.db-wal</li><li>tests/test_book_entry.py</li><li>tests/test_book_list.py</li><li>tests/test_book_validation.py</li><li>tests/test_foundation.py</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: 84798d5c-f781-586c-a2fc-411da210ffb9 (FEATURE-BookValidation.md)</li></ul>
+<p>intent: A submission with an empty title is rejected with status 400, a non-empty error field, and no stored book. return code: 1 stderr: Traceback (most recent call last): File &quot;84798d5c-f781-586c-a2fc-411da210ffb9.py&quot;, line 10, in &lt;module&gt; assert response.status_code == 400 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: 22200ef6-e240-5995-b8fd-d9cd7a6227f3 (FEATURE-BookValidation.md)</li></ul>
+<p>intent: A submission with an empty author is rejected with status 400, a non-empty error field, and no stored book. return code: 1 stderr: Traceback (most recent call last): File &quot;22200ef6-e240-5995-b8fd-d9cd7a6227f3.py&quot;, line 10, in &lt;module&gt; assert response.status_code == 400 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: d77b2e42-41f3-5ba6-aaee-35a2d624f5c1 (FEATURE-BookValidation.md)</li></ul>
+<p>intent: A submission whose author is only whitespace is rejected with status 400 and is not stored. return code: 1 stderr: Traceback (most recent call last): File &quot;d77b2e42-41f3-5ba6-aaee-35a2d624f5c1.py&quot;, line 10, in &lt;module&gt; assert response.status_code == 400 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>GREEN (prepassed): 84f9820d-10b8-52fc-91ae-b60c6f0a05b8 (FEATURE-BookValidation.md)</li></ul>
+<p>intent: A submission with a non-empty title and author is still accepted with status 201, so validation never rejects a valid submission. return code: 0</p>
+<ul><li>RED: 2b6acef8-9d9d-5099-b835-bcea50247efc (FEATURE-BookList.md)</li></ul>
+<p>intent: GET /books responds 200 with a JSON array. return code: 1 stderr: Traceback (most recent call last): File &quot;2b6acef8-9d9d-5099-b835-bcea50247efc.py&quot;, line 5, in &lt;module&gt; assert response.status_code == 200 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: 2ec70fab-3876-5312-bbad-87461a03df31 (FEATURE-BookList.md)</li></ul>
+<p>intent: Two books added in sequence appear in GET /books in the order they were added, and the full list is in ascending id order. return code: 1 stderr: Traceback (most recent call last): File &quot;2ec70fab-3876-5312-bbad-87461a03df31.py&quot;, line 15, in &lt;module&gt; assert response.status_code == 200 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: 0f5baa37-9986-53a9-a2d1-fd877fe0f766 (FEATURE-BookList.md)</li></ul>
+<p>intent: A book in GET /books carries the title and author it was stored with. return code: 1 stderr: Traceback (most recent call last): File &quot;0f5baa37-9986-53a9-a2d1-fd877fe0f766.py&quot;, line 10, in &lt;module&gt; assert response.status_code == 200 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 84798d5c-f781-586c-a2fc-411da210ffb9 (FEATURE-BookValidation.md)</li></ul>
+<p>intent: A submission with an empty title is rejected with status 400, a non-empty error field, and no stored book. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 22200ef6-e240-5995-b8fd-d9cd7a6227f3 (FEATURE-BookValidation.md)</li></ul>
+<p>intent: A submission with an empty author is rejected with status 400, a non-empty error field, and no stored book. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: d77b2e42-41f3-5ba6-aaee-35a2d624f5c1 (FEATURE-BookValidation.md)</li></ul>
+<p>intent: A submission whose author is only whitespace is rejected with status 400 and is not stored. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 84f9820d-10b8-52fc-91ae-b60c6f0a05b8 (FEATURE-BookValidation.md)</li></ul>
+<p>intent: A submission with a non-empty title and author is still accepted with status 201, so validation never rejects a valid submission. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 2b6acef8-9d9d-5099-b835-bcea50247efc (FEATURE-BookList.md)</li></ul>
+<p>intent: GET /books responds 200 with a JSON array. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 2ec70fab-3876-5312-bbad-87461a03df31 (FEATURE-BookList.md)</li></ul>
+<p>intent: Two books added in sequence appear in GET /books in the order they were added, and the full list is in ascending id order. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 0f5baa37-9986-53a9-a2d1-fd877fe0f766 (FEATURE-BookList.md)</li></ul>
+<p>intent: A book in GET /books carries the title and author it was stored with. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<h2>Build summary</h2>
+<p>The block adds two things on top of the existing <code>POST /books</code>: rejection of empty title or author (400 with an <code>error</code> field, nothing stored), and a <code>GET /books</code> that returns rows in insertion order. The store&#x27;s <code>books.list</code> already orders by ascending <code>id</code>, and the current suite passes (30 tests). I&#x27;ll put the validation in the service layer, since the service is Flask-free, and keep the routes thin.Now the tests. Each one acts on the system and reads state back, using the same cleanup pattern as <code>test_book_entry.py</code>.I&#x27;m removing one test I just wrote. It deletes every row in the store, which goes against the rule about not deleting unrelated records, and it adds nothing the ordering tests don&#x27;t already cover.Two existing tests fail, and both come from how Flask reports routes, not from the new behavior. Flask creates one rule per method when <code>/books</code> has both GET and POST, so the test&#x27;s <code>dict</code> keyed by path keeps only the last rule and the sorted-list comparison sees <code>/books</code> twice. I&#x27;ll make both tests compare unique paths and merge methods per path. Their intent (POST is registered on <code>/books</code>; no extra paths) stays the same.All 60 tests pass and the staged <code>full_test.sh</code> exits 0. Next I&#x27;ll run the declared acceptance assertions for these two features directly, so I&#x27;m not relying only on my own tests.All declared checks pass. I wrote a scratch script and store under <code>/tmp</code>, which is outside the authorized build directory, so I&#x27;ll remove it now.Block 4 is built and <code>sh bin/test.sh</code> passes: 60 tests, exit 0. The staged <code>sources/full_test.sh</code> also exits 0. I ran the declared acceptance assertions for both stories directly, and they pass.</p>
+<ul><li><strong>Rejection:</strong> <code>POST /books</code> returns 400 with a non-empty <code>error</code> string when the title or author is missing, empty, or whitespace-only. The check runs in the service before <code>db.books.create</code>, so a rejected submission is never stored.</li><li><strong>Listing:</strong> <code>GET /books</code> returns 200 with a JSON array of <code>{id, title, author}</code>. Order is the store&#x27;s ascending <code>id</code>, which is insertion order.</li></ul>
+<p>Two existing tests needed a change. Flask now registers two rules for <code>/books</code> (GET and POST), so the old path-keyed <code>dict</code> and sorted-list checks broke. I changed them to compare unique paths and merge methods per path. Their intent is unchanged, and I did not touch any declared acceptance assertion.</p>
+<p>Choices I made:</p>
+<ul><li>Values are trimmed only for the emptiness check. They are stored exactly as submitted, which matches the DATABASE guardrail.</li><li>A non-string title or author (for example <code>42</code>) is also rejected with 400, since the spec doesn&#x27;t cover it.</li><li>I did not produce the optional reusable compacts for ARCHITECTURE.md or DATABASE.md.</li></ul>
+<p>RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>app_server/services.py</li><li>app_server/routes.py</li><li>tests/test_book_entry.py</li><li>tests/test_foundation.py</li><li>tests/test_book_validation.py</li><li>tests/test_book_list.py</li></ul>
+<p>SUMMARY: Added <code>BookValidationError</code> and <code>validate_book</code> to the service layer. <code>create_book</code> validates before storing. <code>POST /books</code> maps a rejection to 400 <code>{&quot;error&quot;: reason}</code>. Added <code>list_books</code> and a <code>GET /books</code> route returning the rows in store order. Added 33 tests for the validation and list behavior (route and service levels), and adjusted two existing route-registration tests for the GET/POST rule split. Checks run: <code>sh bin/test.sh</code> → 60 passed, exit 0; <code>sh sources/full_test.sh</code> → exit 0; <code>sh -n bin/test.sh</code> → OK; declared ACs for book-validation (4) and book-list (2) run manually against a throwaway store → all pass.</p>
+<p>&lt;blueprint-decisions&gt; [{&quot;spec&quot;:&quot;FEATURE-BookValidation.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Non-string title or author&quot;,&quot;decision&quot;:&quot;The spec covers empty, whitespace-only, and missing values. I also reject non-string values (for example 42) with 400 and reason &#x27;must be a string&#x27;, because they are not valid submissions. Is that acceptable, or should non-strings be coerced or handled differently on replan?&quot;}] &lt;/blueprint-decisions&gt;</p></article>
+</main>
+</body>
+</html>

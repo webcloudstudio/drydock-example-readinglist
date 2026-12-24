@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/bin/test.sh</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/bin/test.sh</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/bin/test.sh">Raw file</a></div></header>
+<article class="doc"><pre>#!/bin/sh
+# ReadingList test runner.
+# Runs the complete automated suite from the application root and exits with
+# pytest&#x27;s status. Standard output and standard error pass through unchanged.
+set -eu
+
+SCRIPT_DIR=$(cd &quot;$(dirname &quot;$0&quot;)&quot; &amp;&amp; pwd)
+APP_ROOT=$(cd &quot;$SCRIPT_DIR/..&quot; &amp;&amp; pwd)
+cd &quot;$APP_ROOT&quot;
+
+PYTHON=.venv/bin/python
+if [ ! -x &quot;$PYTHON&quot; ]; then
+    echo &quot;error: $APP_ROOT/$PYTHON not found.&quot; &gt;&amp;2
+    echo &quot;Create the environment with &#x27;uv venv&#x27; and install dependencies with &#x27;uv sync&#x27;.&quot; &gt;&amp;2
+    exit 1
+fi
+
+exec &quot;$PYTHON&quot; -m pytest -q
+</pre></article>
+</main>
+</body>
+</html>

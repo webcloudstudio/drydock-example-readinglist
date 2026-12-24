@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/block-5.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/block-5.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/block-5.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 5 · Service (block-5)</h1>
+<ul><li>block type: block</li><li>date: 2026-12-24</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 8163</li><li>execution id: 20261224.220509.017Z-4920662a</li></ul>
+<h2>Stories built</h2>
+<ul><li>Let a reader remove a book so it is omitted from the next read. (book-remove) [story]</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1490)</li><li>compass: COMPASS.md (SP 800)</li><li>implements: FEATURE-BookRemove.md (SP 1254)</li><li>context: ARCHITECTURE.md (SP 1851)</li><li>context: DATABASE.md (SP 1965)</li><li>stack: flask_compact.md (SP 773)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>app_server/routes.py</li><li>app_server/services.py</li><li>data/app.db-shm</li><li>data/app.db-wal</li><li>tests/test_book_remove.py</li><li>tests/test_foundation.py</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: bd5bdee2-8061-5bad-a520-78fe95b050bc (FEATURE-BookRemove.md)</li></ul>
+<p>intent: Deleting an existing book responds 204 with an empty body. return code: 1 stderr: Traceback (most recent call last): File &quot;bd5bdee2-8061-5bad-a520-78fe95b050bc.py&quot;, line 10, in &lt;module&gt; assert response.status_code == 204 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: f1d6b581-8cc9-50d3-bd17-e4e8afa13678 (FEATURE-BookRemove.md)</li></ul>
+<p>intent: After a book is deleted, the next GET /books no longer contains its id. return code: 1 stderr: Traceback (most recent call last): File &quot;f1d6b581-8cc9-50d3-bd17-e4e8afa13678.py&quot;, line 10, in &lt;module&gt; assert deleted.status_code == 204 ^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: 440b4b97-927d-5fab-8556-c16dad17d201 (FEATURE-BookRemove.md)</li></ul>
+<p>intent: Deleting a book that was already removed responds 404 with an error field, so a missing id is never reported as success. return code: 1 stderr: Traceback (most recent call last): File &quot;440b4b97-927d-5fab-8556-c16dad17d201.py&quot;, line 10, in &lt;module&gt; assert first.status_code == 204 ^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: bd5bdee2-8061-5bad-a520-78fe95b050bc (FEATURE-BookRemove.md)</li></ul>
+<p>intent: Deleting an existing book responds 204 with an empty body. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: f1d6b581-8cc9-50d3-bd17-e4e8afa13678 (FEATURE-BookRemove.md)</li></ul>
+<p>intent: After a book is deleted, the next GET /books no longer contains its id. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 440b4b97-927d-5fab-8556-c16dad17d201 (FEATURE-BookRemove.md)</li></ul>
+<p>intent: Deleting a book that was already removed responds 404 with an error field, so a missing id is never reported as success. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/.drydock-candidates/6de60812-1f19-4c18-9b34-634b55ccbeab/cc0d4227-a56d-48b1-84e2-273d23bac842/application/.venv/bin/python provisioning: not required return code: 0</p>
+<h2>Build summary</h2>
+<p>Baseline is green (60 passed). Now I&#x27;ll add the service function, the route, and the tests.Now the test file, following the style of the existing book tests.Running the full suite, then the three declared acceptance assertions directly against the app.Two failures. The first is my own mistake: <code>db.books.delete</code> returns <code>BooksDeleteOutput</code>, not <code>BookRow</code>. The second is an existing foundation test that pins the route set to <code>/books</code> only, which this step legitimately extends. Checking the schema export before fixing both.The suite is green at 77 passed. I&#x27;ll confirm the staged gate script also exits zero, since that is the release verdict.RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>app_server/routes.py</li><li>app_server/services.py</li><li>tests/test_book_remove.py</li><li>tests/test_foundation.py</li></ul>
+<p>SUMMARY:</p>
+<ul><li><strong>Service</strong> (<code>app_server/services.py</code>): added <code>delete_book(db, *, id)</code>, which calls <code>db.books.delete(id=id)</code> and returns its result. It returns <code>None</code> when no book matches, so a missing id is never reported as success.</li><li><strong>Route</strong> (<code>app_server/routes.py</code>): added <code>DELETE /books/&lt;book_id&gt;</code>.<ul><li>A row returned gives <code>204</code> with an empty body.</li><li>No row, a repeat delete, or a non-digit / zero / negative id gives <code>404</code> with JSON <code>{&quot;error&quot;: &quot;no book with that id&quot;}</code>.</li><li>The path segment is taken as text and checked with a digits-only regex, so bad ids get the same JSON 404 instead of Flask&#x27;s HTML 404.</li></ul></li><li><strong>Tests</strong> (<code>tests/test_book_remove.py</code>, new): 22 tests covering the 204 status and empty body, absence from the next list read and from the store, order preservation after a removal, repeat deletes returning 404 with a non-empty error string, unknown and malformed ids, and the service&#x27;s return values. They use the shared <code>committed_session</code> cleanup fixture, as the existing book tests do.</li><li><strong>Existing test changed</strong> (<code>tests/test_foundation.py</code>): <code>test_create_app_registers_only_the_book_entry_route</code> asserted the route set was just <code>/books</code>. That is no longer true once <code>/books/&lt;book_id&gt;</code> exists, so I renamed it to <code>test_create_app_registers_only_the_book_routes</code> and updated the expected paths. This is a stale expectation, not a declared acceptance assertion, but I want you to see the change.</li></ul>
+<p>Checks run:</p>
+<ul><li><code>sh bin/test.sh</code>: 77 passed, exit 0 (baseline was 60 passed before this step).</li><li><code>sh sources/full_test.sh</code>: 77 passed, exit 0. The staged file is unchanged.</li><li>The three declared acceptance assertions (<code>book-remove-delete-returns-204</code>, <code>book-remove-absent-from-next-read</code>, <code>book-remove-repeat-delete-404</code>) were run as a standalone script against <code>web_client()</code>, and all passed. Drydock runs the criteria itself, so that verdict is its own.</li><li><code>sh -n bin/test.sh</code>: POSIX syntax OK.</li></ul>
+<p>Blockers: none. No Git history was touched, and nothing under <code>sources/</code>, <code>persistence/</code>, or the protected Drydock artifacts was modified.</p></article>
+</main>
+</body>
+</html>

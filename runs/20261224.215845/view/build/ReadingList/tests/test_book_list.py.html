@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/tests/test_book_list.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/tests/test_book_list.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/tests/test_book_list.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Book list: GET /books returns stored books as a JSON array in the order they were added.&quot;&quot;&quot;
+
+import pytest
+
+from app_server.services import list_books
+from app_server.testing import web_client
+from persistence.testing import committed_session, db_session
+
+
+@pytest.fixture
+def created_ids():
+    &quot;&quot;&quot;Collect ids created through the route and delete exactly those rows afterwards.&quot;&quot;&quot;
+    ids: list[int] = []
+    yield ids
+    with committed_session() as db:
+        for book_id in ids:
+            db.books.delete(id=book_id)
+
+
+def _post(client, title, author):
+    return client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author})
+
+
+def _get_list(client):
+    response = client.get(&quot;/books&quot;)
+    return response, response.get_json()
+
+
+# --- route: status and shape --------------------------------------------------
+
+
+def test_get_books_returns_200():
+    response, _ = _get_list(web_client())
+    assert response.status_code == 200
+
+
+def test_get_books_body_is_a_json_array():
+    _, body = _get_list(web_client())
+    assert isinstance(body, list)
+
+
+def test_get_books_items_have_exactly_id_title_and_author(created_ids):
+    client = web_client()
+    created = _post(client, &quot;Shape List Title&quot;, &quot;Shape List Author&quot;).get_json()
+    created_ids.append(created[&quot;id&quot;])
+    _, body = _get_list(client)
+    item = next(item for item in body if item[&quot;id&quot;] == created[&quot;id&quot;])
+    assert set(item) == {&quot;id&quot;, &quot;title&quot;, &quot;author&quot;}
+    assert isinstance(item[&quot;id&quot;], int)
+    assert not isinstance(item[&quot;id&quot;], bool)
+
+
+# --- route: contents and order ------------------------------------------------
+
+
+def test_added_book_appears_with_its_title_and_author(created_ids):
+    client = web_client()
+    created = _post(client, &quot;List Fields Title&quot;, &quot;List Fields Author&quot;).get_json()
+    created_ids.append(created[&quot;id&quot;])
+    _, body = _get_list(client)
+    listed = [item for item in body if item[&quot;id&quot;] == created[&quot;id&quot;]]
+    assert len(listed) == 1
+    assert listed[0][&quot;title&quot;] == &quot;List Fields Title&quot;
+    assert listed[0][&quot;author&quot;] == &quot;List Fields Author&quot;
+
+
+def test_books_listed_in_the_order_they_were_added(created_ids):
+    client = web_client()
+    first = _post(client, &quot;Ordered First&quot;, &quot;Ordered Author One&quot;).get_json()
+    second = _post(client, &quot;Ordered Second&quot;, &quot;Ordered Author Two&quot;).get_json()
+    third = _post(client, &quot;Ordered Third&quot;, &quot;Ordered Author Three&quot;).get_json()
+    created_ids.extend([first[&quot;id&quot;], second[&quot;id&quot;], third[&quot;id&quot;]])
+    _, body = _get_list(client)
+    ids = [item[&quot;id&quot;] for item in body]
+    assert ids.index(first[&quot;id&quot;]) &lt; ids.index(second[&quot;id&quot;]) &lt; ids.index(third[&quot;id&quot;])
+
+
+def test_full_list_is_in_ascending_id_order(created_ids):
+    client = web_client()
+    for index in range(3):
+        created_ids.append(_post(client, f&quot;Asc Title {index}&quot;, f&quot;Asc Author {index}&quot;).get_json()[&quot;id&quot;])
+    _, body = _get_list(client)
+    ids = [item[&quot;id&quot;] for item in body]
+    assert ids == sorted(ids)
+
+
+def test_listing_twice_returns_the_same_order(created_ids):
+    client = web_client()
+    created_ids.append(_post(client, &quot;Repeat One&quot;, &quot;Repeat Author&quot;).get_json()[&quot;id&quot;])
+    created_ids.append(_post(client, &quot;Repeat Two&quot;, &quot;Repeat Author&quot;).get_json()[&quot;id&quot;])
+    _, first_read = _get_list(client)
+    _, second_read = _get_list(client)
+    assert first_read == second_read
+
+
+def test_rejected_submission_does_not_appear_in_list(created_ids):
+    client = web_client()
+    rejected = _post(client, &quot;&quot;, &quot;Rejected Author&quot;)
+    assert rejected.status_code == 400
+    _, body = _get_list(client)
+    assert all(item[&quot;title&quot;] != &quot;&quot; for item in body)
+    assert all(item[&quot;author&quot;] != &quot;Rejected Author&quot; for item in body)
+
+
+# --- service: list_books ------------------------------------------------------
+
+
+def test_list_books_service_returns_rows_in_insertion_order():
+    with db_session() as db:
+        first = db.books.create(title=&quot;Service List First&quot;, author=&quot;Service Author&quot;)
+        second = db.books.create(title=&quot;Service List Second&quot;, author=&quot;Service Author&quot;)
+        ids = [row.id for row in list_books(db)]
+        assert ids.index(first.id) &lt; ids.index(second.id)
+
+
+def test_list_books_service_excludes_a_removed_book():
+    with db_session() as db:
+        row = db.books.create(title=&quot;Removed Title&quot;, author=&quot;Removed Author&quot;)
+        db.books.delete(id=row.id)
+        assert row.id not in [r.id for r in list_books(db)]
+</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261224.215905.522Z_readinglist_plan_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261224.215905.522Z_readinglist_plan_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261224.215905.522Z_readinglist_plan_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>=== BEGIN ARTIFACT TOPOLOGY.md ===
+## Declarations
+
+## story foundation
+summary:      Establish the project tree, Python environment, dependency manifest, Flask app factory, and bin/test.sh runner stub.
+type:         foundational
+kind:         capability
+phase:        1
+implements:   ARCHITECTURE.md
+covers:
+context:      COMPASS.md
+stack:        common.md, python.md, flask.md
+provides:     create_app
+consumes:
+depends:
+acceptance:   yes
+instructions: |
+  Create the project root with `.venv` (via `uv venv`), `pyproject.toml`, and committed `uv.lock`.
+  Add `app_server/__init__.py` exposing `create_app() -&gt; Flask` and `app_server/testing.py` exposing `web_client()`.
+  Add `bin/test.sh` as a POSIX `sh` script that runs `pytest -q` from the application root and exits with its status.
+
+## story database
+summary:      Provision the SQLite book store declared in DATABASE.md.
+type:         foundational
+kind:         capability
+phase:        1
+implements:   DATABASE.md
+covers:
+context:      ARCHITECTURE.md
+stack:        persistence.md, sqlite.md
+provides:     books.create, books.list, books.delete
+consumes:
+depends:      foundation
+acceptance:   yes
+instructions: |
+  Declare the books table and its access patterns in DATABASE.md; the persistence package is generated from it.
+  The store is SQLite at DATABASE_PATH, defaulting to data/app.db.
+
+## story book-entry
+summary:      Let a reader add a book with a title and author and see it in the list.
+type:         feature
+kind:         capability
+phase:        1
+implements:   FEATURE-BookEntry.md
+covers:       BOOK-ENTRY-001
+accepts:      st-002
+context:      ARCHITECTURE.md
+stack:        python.md, flask.md
+provides:     POST /books
+consumes:     books.create
+depends:      foundation, database
+acceptance:   yes
+instructions: |
+  Accept title and author in POST /books, store the book through books.create, and return the stored book.
+
+## story book-reject-empty
+summary:      Reject a submission whose title or author is empty, reporting the reason.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BookValidation.md
+covers:       BOOK-ENTRY-002
+accepts:      st-005
+context:      ARCHITECTURE.md
+stack:        python.md, flask.md
+provides:     validation of POST /books
+consumes:     POST /books
+depends:      book-entry
+acceptance:   yes
+instructions: |
+  Reject an empty or whitespace-only title or author with HTTP 400 and a JSON body containing an `error` field.
+  Do not store a rejected submission.
+
+## story book-list
+summary:      Show the reading list in the order books were added.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BookList.md
+covers:       BOOK-LIST-001
+accepts:      st-003
+context:      ARCHITECTURE.md, DATABASE_compact.md
+stack:        python.md, flask.md
+provides:     GET /books
+consumes:     books.list
+depends:      book-entry
+acceptance:   yes
+instructions: |
+  Return books in insertion order through books.list, ordered by ascending id.
+
+## story book-remove
+summary:      Let a reader remove a book so it is omitted from the next read.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-BookRemove.md
+covers:       BOOK-LIST-002
+accepts:      st-004
+context:      ARCHITECTURE.md, DATABASE_compact.md
+stack:        python.md, flask.md
+provides:     DELETE /books/{id}
+consumes:     books.delete, GET /books
+depends:      book-list
+acceptance:   yes
+instructions: |
+  Remove the book through books.delete, then return it absent from GET /books.
+
+## story automated-tests
+summary:      Provide automated tests covering adding, listing, removing, and rejecting books.
+type:         feature
+kind:         test harness
+phase:        1
+implements:   FEATURE-AutomatedTests.md
+covers:       TESTS-001
+accepts:      st-006
+context:      COMPASS.md
+stack:        python.md, pytest
+provides:     pytest suite
+consumes:     POST /books, GET /books, DELETE /books/{id}
+depends:      book-reject-empty, book-list, book-remove
+acceptance:   yes
+instructions: |
+  Assemble the pytest suite covering each behavior. Each behavior story owns its own criteria.
+
+## story terminal-gate
+summary:      Run the complete automated suite as the release gate through bin/test.sh.
+type:         feature
+kind:         test harness
+phase:        1
+implements:   VERIFICATION.md
+covers:       TESTS-002
+accepts:      st-001
+context:      COMPASS.md
+stack:        python.md
+provides:     bin/test.sh
+consumes:     pytest suite
+depends:      automated-tests
+acceptance:   yes
+instructions: |
+  Run the full suite via `sh bin/test.sh` with Suite: full. Exit status is the verdict.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT DECISIONS.json ===
+[
+  {
+    &quot;id&quot;: &quot;Q-001&quot;,
+    &quot;type&quot;: &quot;choice&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;blueprint&quot;: &quot;DATABASE.md&quot;,
+    &quot;story&quot;: &quot;database&quot;,
+    &quot;title&quot;: &quot;Persistence engine&quot;,
+    &quot;description&quot;: &quot;The source names no database. TECHNOLOGY_STACK.md selects SQLite.&quot;,
+    &quot;options&quot;: [{&quot;value&quot;: &quot;sqlite&quot;, &quot;label&quot;: &quot;SQLite&quot;}, {&quot;value&quot;: &quot;postgres&quot;, &quot;label&quot;: &quot;PostgreSQL&quot;}],
+    &quot;system_choice&quot;: &quot;sqlite&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-002&quot;,
+    &quot;type&quot;: &quot;choice&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;foundation&quot;,
+    &quot;title&quot;: &quot;Web framework&quot;,
+    &quot;description&quot;: &quot;The source is silent on a framework. TECHNOLOGY_STACK.md lists Flask.&quot;,
+    &quot;options&quot;: [{&quot;value&quot;: &quot;flask&quot;, &quot;label&quot;: &quot;Flask&quot;}, {&quot;value&quot;: &quot;fastapi&quot;, &quot;label&quot;: &quot;FastAPI&quot;}],
+    &quot;system_choice&quot;: &quot;flask&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-003&quot;,
+    &quot;type&quot;: &quot;choice&quot;,
+    &quot;severity&quot;: &quot;material&quot;,
+    &quot;blueprint&quot;: &quot;COMPASS.md&quot;,
+    &quot;story&quot;: &quot;terminal-gate&quot;,
+    &quot;title&quot;: &quot;bin/test.sh interface&quot;,
+    &quot;description&quot;: &quot;st-001 and sources/full_test.sh require bin/test.sh, run from the application root, that exits zero only when every test passes.&quot;,
+    &quot;options&quot;: [{&quot;value&quot;: &quot;posix-sh-pytest&quot;, &quot;label&quot;: &quot;POSIX sh wrapper around pytest -q&quot;}],
+    &quot;system_choice&quot;: &quot;posix-sh-pytest&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-004&quot;,
+    &quot;type&quot;: &quot;choice&quot;,
+    &quot;severity&quot;: &quot;material&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-BookValidation.md&quot;,
+    &quot;story&quot;: &quot;book-reject-empty&quot;,
+    &quot;title&quot;: &quot;Rejection response contract&quot;,
+    &quot;description&quot;: &quot;The source requires rejection with a clear error message but states no status code.&quot;,
+    &quot;options&quot;: [{&quot;value&quot;: &quot;http-400-json&quot;, &quot;label&quot;: &quot;HTTP 400 with JSON error field&quot;}],
+    &quot;system_choice&quot;: &quot;http-400-json&quot;
+  }
+]
+=== END ARTIFACT ===</pre></article>
+</main>
+</body>
+</html>

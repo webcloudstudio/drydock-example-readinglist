@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-BookRemove.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-BookRemove.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-BookRemove.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 144cd419-0240-4513-9dbc-5ad101e42ae0 drydock_core_id: 144cd419-0240-4513-9dbc-5ad101e42ae0</p>
+<hr>
+<h1>FEATURE: Book Remove</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261224 V1</td></tr><tr><td>Description</td><td>A reader removes a book so it is omitted from the next read of the reading list.</td></tr><tr><td>Provides</td><td>DELETE /books/{id}</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Remove a book from the reading list. A removed book is absent from every subsequent <code>GET /books</code>.</p>
+<h2>Status</h2>
+<p>Specified.</p>
+<h2>Trigger</h2>
+<p>The reader removes a book with <code>DELETE /books/{id}</code>.</p>
+<h2>Route</h2>
+<p><code>DELETE /books/{id}</code></p>
+<ul><li>Success: status <code>204</code>, empty body.</li><li>No book with that id, including a repeat delete of an already removed book: status <code>404</code>, JSON body <code>{&quot;error&quot;: &lt;non-empty string&gt;}</code>.</li></ul>
+<h2>Behavior</h2>
+<ol><li>Call <code>db.books.delete(id=&lt;id&gt;)</code>.</li><li>If the call returns a row, return <code>204</code> with an empty body.</li><li>If the call returns nothing, return <code>404</code> with an <code>error</code> field. A missing id is never reported as success.</li></ol>
+<h2>Database Interface</h2>
+<ul><li><code>FEATURE-BOOKS-003</code> — write: remove a book by id - supplies: <code>id</code> - returns: <code>id</code></li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC book-remove-delete-returns-204 ===<br>Intent: Deleting an existing book responds 204 with an empty body.</p>
+<p>from app_server.testing import web_client</p>
+<p>title = &quot;Remove Probe Title&quot; author = &quot;Remove Probe Author&quot; client = web_client() created = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert created.status_code == 201 book_id = created.get_json()[&quot;id&quot;] response = client.delete(&quot;/books/&quot; + str(book_id)) assert response.status_code == 204 assert response.data == b&quot;&quot; === END AC book-remove-delete-returns-204 ===</p>
+<p>=== AC book-remove-absent-from-next-read ===<br>Intent: After a book is deleted, the next GET /books no longer contains its id.</p>
+<p>from app_server.testing import web_client</p>
+<p>title = &quot;Absent Probe Title&quot; author = &quot;Absent Probe Author&quot; client = web_client() created = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert created.status_code == 201 book_id = created.get_json()[&quot;id&quot;] deleted = client.delete(&quot;/books/&quot; + str(book_id)) assert deleted.status_code == 204 response = client.get(&quot;/books&quot;) assert response.status_code == 200 body = response.get_json() ids = [item[&quot;id&quot;] for item in body] assert book_id not in ids === END AC book-remove-absent-from-next-read ===</p>
+<p>=== AC book-remove-repeat-delete-404 ===<br>Intent: Deleting a book that was already removed responds 404 with an error field, so a missing id is never reported as success.</p>
+<p>from app_server.testing import web_client</p>
+<p>title = &quot;Repeat Probe Title&quot; author = &quot;Repeat Probe Author&quot; client = web_client() created = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert created.status_code == 201 book_id = created.get_json()[&quot;id&quot;] first = client.delete(&quot;/books/&quot; + str(book_id)) assert first.status_code == 204 second = client.delete(&quot;/books/&quot; + str(book_id)) assert second.status_code == 404 body = second.get_json() assert &quot;error&quot; in body assert isinstance(body[&quot;error&quot;], str) assert body[&quot;error&quot;] != &quot;&quot; === END AC book-remove-repeat-delete-404 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never show a removed book on a subsequent read.</li><li>A delete of an id that matches no book is never reported as success.</li></ul></article>
+</main>
+</body>
+</html>

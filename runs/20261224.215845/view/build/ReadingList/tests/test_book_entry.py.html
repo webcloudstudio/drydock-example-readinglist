@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/tests/test_book_entry.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/tests/test_book_entry.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/tests/test_book_entry.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Book entry: POST /books stores a book through db.books.create and returns it with 201.&quot;&quot;&quot;
+
+import pytest
+from flask import Flask
+
+from app_server import create_app
+from app_server.config import database_dsn
+from app_server.services import create_book
+from app_server.testing import web_client
+from persistence import Database
+from persistence.schema import BookRow
+from persistence.testing import committed_session, db_session
+
+
+@pytest.fixture
+def created_ids():
+    &quot;&quot;&quot;Collect ids created through the route and delete exactly those rows afterwards.&quot;&quot;&quot;
+    ids: list[int] = []
+    yield ids
+    with committed_session() as db:
+        for book_id in ids:
+            db.books.delete(id=book_id)
+
+
+def _post(client, title, author):
+    return client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author})
+
+
+def _stored_rows():
+    with committed_session() as db:
+        return db.books.list()
+
+
+# --- route: status and body ---------------------------------------------------
+
+
+def test_post_books_returns_201(created_ids):
+    response = _post(web_client(), &quot;Status Title&quot;, &quot;Status Author&quot;)
+    created_ids.append(response.get_json()[&quot;id&quot;])
+    assert response.status_code == 201
+
+
+def test_post_books_body_carries_submitted_title_and_author(created_ids):
+    response = _post(web_client(), &quot;Entry Probe Title&quot;, &quot;Entry Probe Author&quot;)
+    body = response.get_json()
+    created_ids.append(body[&quot;id&quot;])
+    assert body[&quot;title&quot;] == &quot;Entry Probe Title&quot;
+    assert body[&quot;author&quot;] == &quot;Entry Probe Author&quot;
+
+
+def test_post_books_body_id_is_an_integer(created_ids):
+    body = _post(web_client(), &quot;Id Title&quot;, &quot;Id Author&quot;).get_json()
+    created_ids.append(body[&quot;id&quot;])
+    assert isinstance(body[&quot;id&quot;], int)
+    assert not isinstance(body[&quot;id&quot;], bool)
+
+
+def test_post_books_body_has_exactly_id_title_and_author(created_ids):
+    body = _post(web_client(), &quot;Shape Title&quot;, &quot;Shape Author&quot;).get_json()
+    created_ids.append(body[&quot;id&quot;])
+    assert set(body) == {&quot;id&quot;, &quot;title&quot;, &quot;author&quot;}
+
+
+def test_post_books_preserves_unicode_and_internal_spacing(created_ids):
+    title = &quot;Résumé  of   Ωmega&quot;
+    author = &quot;Ålice Ünder  the Sea&quot;
+    body = _post(web_client(), title, author).get_json()
+    created_ids.append(body[&quot;id&quot;])
+    assert body[&quot;title&quot;] == title
+    assert body[&quot;author&quot;] == author
+
+
+def test_two_posts_receive_distinct_ids(created_ids):
+    client = web_client()
+    first = _post(client, &quot;Distinct One&quot;, &quot;Author One&quot;).get_json()
+    second = _post(client, &quot;Distinct Two&quot;, &quot;Author Two&quot;).get_json()
+    created_ids.extend([first[&quot;id&quot;], second[&quot;id&quot;]])
+    assert first[&quot;id&quot;] != second[&quot;id&quot;]
+
+
+# --- route: store round trip --------------------------------------------------
+
+
+def test_posted_book_is_read_back_from_store_with_submitted_values(created_ids):
+    body = _post(web_client(), &quot;Stored Probe Title&quot;, &quot;Stored Probe Author&quot;).get_json()
+    created_ids.append(body[&quot;id&quot;])
+    matches = [row for row in _stored_rows() if row.id == body[&quot;id&quot;]]
+    assert len(matches) == 1
+    assert matches[0].title == &quot;Stored Probe Title&quot;
+    assert matches[0].author == &quot;Stored Probe Author&quot;
+
+
+def test_two_posts_appear_in_store_in_insertion_order(created_ids):
+    client = web_client()
+    first = _post(client, &quot;Order Entry First&quot;, &quot;Order Author One&quot;).get_json()
+    second = _post(client, &quot;Order Entry Second&quot;, &quot;Order Author Two&quot;).get_json()
+    created_ids.extend([first[&quot;id&quot;], second[&quot;id&quot;]])
+    ids = [row.id for row in _stored_rows()]
+    assert ids.index(first[&quot;id&quot;]) &lt; ids.index(second[&quot;id&quot;])
+
+
+# --- service ------------------------------------------------------------------
+
+
+def test_create_book_service_returns_stored_row_with_submitted_values():
+    with db_session() as db:
+        row = create_book(db, title=&quot;Service Title&quot;, author=&quot;Service Author&quot;)
+        assert isinstance(row, BookRow)
+        assert isinstance(row.id, int)
+        assert row.title == &quot;Service Title&quot;
+        assert row.author == &quot;Service Author&quot;
+
+
+def test_create_book_service_row_is_listed_by_store():
+    with db_session() as db:
+        row = create_book(db, title=&quot;Service Listed&quot;, author=&quot;Service Listed Author&quot;)
+        ids = [r.id for r in db.books.list()]
+        assert row.id in ids
+
+
+# --- application wiring -------------------------------------------------------
+
+
+def test_create_app_opens_store_once_and_exposes_handle():
+    app = create_app()
+    assert isinstance(app.extensions[&quot;books_db&quot;], Database)
+
+
+def test_create_app_registers_post_on_books_route():
+    methods_by_path: dict[str, set[str]] = {}
+    for rule in create_app().url_map.iter_rules():
+        methods_by_path.setdefault(rule.rule, set()).update(rule.methods)
+    assert &quot;POST&quot; in methods_by_path[&quot;/books&quot;]
+
+
+def test_database_dsn_prefers_database_url_over_path():
+    assert database_dsn({&quot;DATABASE_URL&quot;: &quot;sqlite:///x.db&quot;, &quot;DATABASE_PATH&quot;: &quot;y.db&quot;}) == &quot;sqlite:///x.db&quot;
+
+
+def test_database_dsn_falls_back_to_database_path():
+    assert database_dsn({&quot;DATABASE_PATH&quot;: &quot;y.db&quot;}) == &quot;y.db&quot;
+
+
+def test_database_dsn_defaults_to_data_app_db():
+    assert database_dsn({}) == &quot;data/app.db&quot;
+
+
+def test_application_is_flask_instance():
+    assert isinstance(create_app(), Flask)
+</pre></article>
+</main>
+</body>
+</html>

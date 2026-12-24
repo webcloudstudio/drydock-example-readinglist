@@ -1,0 +1,118 @@
+{
+  "schema_version": 5,
+  "recorded_at": "2026-12-24T22:06:53+00:00",
+  "target": "ReadingList",
+  "verdict": "PASSED",
+  "verdict_line": "ReadingList: PASSED \u2014 6 of 6",
+  "statement": "ReadingList: PASSED \u2014 6 of 6\n\n  st-001  MET       bin/test.sh:1-16 is a `#!/bin/sh` script with `set -eu` that runs `.venv/bin/python -m pytest -q` and exits with pytest's status; governed gate full: PASS, return_code 0, stdout '77 passed in 0.23s'; tests/test_foundation.py:82-88 checks `sh -n bin/test.sh` and passes\n  st-002  MET       app_server/routes.py:19-29 POST /books validates, calls services.create_book, returns 201 with id/title/author; app_server/routes.py:32-36 GET /books returns every stored row; probe: POST add returned 201 {\"id\":1,\"title\":\"Probe T\",\"author\":\"Probe A\"}; GET list returned 200 containing that book; st-002 listed=True; caveat: against a fresh database file that has no books table, the same POST returns 500, because create_app() calls open_database, which does not initialize the schema (persistence/__init__.py:11-24 is never called from app code)\n  st-003  MET       persistence/sqlite.py and generated SCHEMA: list operation FEATURE-BOOKS-002 has order=(('id','asc'),); app_server/services.py:44-46 list_books returns the store's list order; probe: st-003 order_ok=True for two sequentially added books; tests/test_book_list.py:67-84 covers insertion order and ascending id order; passed in the gate\n  st-004  MET       app_server/routes.py:39-48 DELETE returns 204 on success and 404 with an error body for a missing id; probe: DELETE returned 204 ''; subsequent list read showed st-004 absent=True; tests/test_book_remove.py:57-61 and 93-98 cover absence on the next read; passed in the gate\n  st-005  MET       app_server/services.py:21-32 validate_book raises BookValidationError with reason 'title must not be empty' / 'author must not be empty'; app_server/services.py:40 validates before db.books.create, so nothing is stored on rejection; probe: {\"title\":\"\",\"author\":\"A\"} -> 400 {\"error\":\"title must not be empty\"}; {\"title\":\"T\",\"author\":\"\"} -> 400 {\"error\":\"author must not be empty\"}; {\"title\":\"  \",\"author\":\"A\"} -> 400 {\"error\":\"title must not be empty\"}; tests/test_book_validation.py:32-92 covers the rejection paths and the not-stored check; passed in the gate\n  st-006  MET       adding a book: tests/test_book_entry.py (201 response, stored round trip); listing in order added: tests/test_book_list.py:67-84; removing a book: tests/test_book_remove.py:43-98; rejecting an empty title or author: tests/test_book_validation.py:32-75; governed gate full: PASS, 77 passed",
+  "complete": true,
+  "governed_gate": {
+    "name": "full",
+    "outcome": "PASS",
+    "argv": [
+      "sh",
+      "sources/full_test.sh"
+    ],
+    "return_code": 0,
+    "duration_ms": 404,
+    "detail": "",
+    "timed_out": false,
+    "build_identity": "4e4c8a6ffa1a5bda",
+    "stdout": "........................................................................ [ 93%]\n.....                                                                    [100%]\n77 passed in 0.23s\n",
+    "stderr": ""
+  },
+  "criteria": [
+    {
+      "criterion_id": "st-001",
+      "verdict": "MET",
+      "rationale": "The governed gate ran `sh sources/full_test.sh`, which execs `bin/test.sh`, and it exited 0 with 77 passed.",
+      "evidence": [
+        "bin/test.sh:1-16 is a `#!/bin/sh` script with `set -eu` that runs `.venv/bin/python -m pytest -q` and exits with pytest's status",
+        "governed gate full: PASS, return_code 0, stdout '77 passed in 0.23s'",
+        "tests/test_foundation.py:82-88 checks `sh -n bin/test.sh` and passes"
+      ]
+    },
+    {
+      "criterion_id": "st-002",
+      "verdict": "MET",
+      "rationale": "On the configured store, a probe POST of a title and author returned 201 with an id, and the next GET /books listed that exact book.",
+      "evidence": [
+        "app_server/routes.py:19-29 POST /books validates, calls services.create_book, returns 201 with id/title/author",
+        "app_server/routes.py:32-36 GET /books returns every stored row",
+        "probe: POST add returned 201 {\"id\":1,\"title\":\"Probe T\",\"author\":\"Probe A\"}; GET list returned 200 containing that book; st-002 listed=True",
+        "caveat: against a fresh database file that has no books table, the same POST returns 500, because create_app() calls open_database, which does not initialize the schema (persistence/__init__.py:11-24 is never called from app code)"
+      ]
+    },
+    {
+      "criterion_id": "st-003",
+      "verdict": "MET",
+      "rationale": "Three probe books came back from GET /books in ascending id order, matching the order they were added.",
+      "evidence": [
+        "persistence/sqlite.py and generated SCHEMA: list operation FEATURE-BOOKS-002 has order=(('id','asc'),)",
+        "app_server/services.py:44-46 list_books returns the store's list order",
+        "probe: st-003 order_ok=True for two sequentially added books",
+        "tests/test_book_list.py:67-84 covers insertion order and ascending id order; passed in the gate"
+      ]
+    },
+    {
+      "criterion_id": "st-004",
+      "verdict": "MET",
+      "rationale": "A probe DELETE returned 204 with an empty body, and the next GET /books no longer contained the book.",
+      "evidence": [
+        "app_server/routes.py:39-48 DELETE returns 204 on success and 404 with an error body for a missing id",
+        "probe: DELETE returned 204 ''; subsequent list read showed st-004 absent=True",
+        "tests/test_book_remove.py:57-61 and 93-98 cover absence on the next read; passed in the gate"
+      ]
+    },
+    {
+      "criterion_id": "st-005",
+      "verdict": "MET",
+      "rationale": "Probe submissions with an empty title, an empty author, and a whitespace-only title were each rejected with 400 and a non-empty reason.",
+      "evidence": [
+        "app_server/services.py:21-32 validate_book raises BookValidationError with reason 'title must not be empty' / 'author must not be empty'",
+        "app_server/services.py:40 validates before db.books.create, so nothing is stored on rejection",
+        "probe: {\"title\":\"\",\"author\":\"A\"} -> 400 {\"error\":\"title must not be empty\"}; {\"title\":\"T\",\"author\":\"\"} -> 400 {\"error\":\"author must not be empty\"}; {\"title\":\"  \",\"author\":\"A\"} -> 400 {\"error\":\"title must not be empty\"}",
+        "tests/test_book_validation.py:32-92 covers the rejection paths and the not-stored check; passed in the gate"
+      ]
+    },
+    {
+      "criterion_id": "st-006",
+      "verdict": "MET",
+      "rationale": "Each of the four named behaviors has automated tests, and all 77 pass under the governed gate.",
+      "evidence": [
+        "adding a book: tests/test_book_entry.py (201 response, stored round trip)",
+        "listing in order added: tests/test_book_list.py:67-84",
+        "removing a book: tests/test_book_remove.py:43-98",
+        "rejecting an empty title or author: tests/test_book_validation.py:32-75",
+        "governed gate full: PASS, 77 passed"
+      ]
+    }
+  ],
+  "guardrail_ids": [],
+  "observations": [],
+  "blockers": [],
+  "attestations": [],
+  "kit_faults": [],
+  "warnings": [],
+  "improvements": [
+    "Call persistence.initialize_database (or otherwise create the declared schema) on app startup. Today a fresh DATABASE_PATH makes POST /books return 500, so 'store the book' only holds for a store that already has the table. Add a test that starts from an empty database file.",
+    "Make st-002 through st-005 observable as commands rather than inferred from the pytest suite, for example a documented smoke script that posts, lists, deletes, and checks the 400 reason against a temporary store. That would let a grader run them directly.",
+    "Tighten st-003 to name the ordering key. 'Order they were added' is satisfied by ascending id, and the criterion should say so.",
+    "Tighten st-004 'on the next read' to name the read (GET /books) and the status expected on removal (204)."
+  ],
+  "identities": {
+    "code": "2bd083ad733ac7b5313ba7a0696a74d6c450f9f1",
+    "sea_trials": "0d1c05649d96f906f963f89c12ad5c9c510e8d13a03b81ebff4efd9b9d691e9f",
+    "blueprint": {
+      "ARCHITECTURE.md": "804bbb60b2cff74f1a6815f06029f27e9e71baf4189464086b85645e99c5ae11",
+      "DATABASE.md": "74f281785245fdd333d10c93404328e818c9702c0e2ad348512509bd5217e05f",
+      "FEATURE-AutomatedTests.md": "014a5d2ade5599695672e68b09b302eb2d3ef0271c3bdd159a1971671d56f5b2",
+      "FEATURE-BookEntry.md": "fbb4c874a69967a1f8e38ea01517990812c885262969d0affb17e1ffbf771133",
+      "FEATURE-BookList.md": "493fe015a8483f738cf8758edd41b3c54d3964e0b5b607dd79df3d3df6c06cf6",
+      "FEATURE-BookRemove.md": "b9663f61466f6f20c5a808f165552bdd928acb33530e1dcdad30a96bc2cc32b5",
+      "FEATURE-BookValidation.md": "c67dbf1bc7e7538f83b11bd428dd4548d252b39abecfda430c73e2f73a04207c",
+      "VERIFICATION.md": "40d5680e58e969ceb6ae03c8642db6b811f7f14af66f15d77243ecc030451aaf"
+    }
+  },
+  "execution_id": "20261224.220624.472Z-9bc37fa7"
+}

@@ -1,0 +1,34 @@
+Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+Drydock status
+
+  Target          /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList
+  Name            ReadingList
+  Phase           Loop
+  State           8 closed/implemented
+  Build evidence  Build 6de60812-1f19-4c18-9b34-634b55ccbeab: passing=2bd083ad733ac7b5313ba7a0696a74d6c450f9f1 applied=8 superseded=0 workspace=/home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/ReadingList
+  Build evidence  Criteria: terminal=0; executions=16
+  Build evidence  Measurement: 36 criterion runs; unknown=0; coverage is a lower bound
+  Build evidence  Coverage dimensions: child_processes=partial, file_writes=partial, native=unavailable, python=observed, services=unknown, threads=observed
+  Build evidence  Core 11a0a6a8-5e51-441a-981f-1e1ace68bb7c: active measured radius=436; build=6de60812-1f19-4c18-9b34-634b55ccbeab
+  Build evidence  Core 144cd419-0240-4513-9dbc-5ad101e42ae0: active measured radius=527; build=6de60812-1f19-4c18-9b34-634b55ccbeab
+  Build evidence  Core 3d30d319-fc60-44fe-be31-9ef9dd1083f4: active measured radius=522; build=6de60812-1f19-4c18-9b34-634b55ccbeab
+  Build evidence  Core 49d6c402-cf3f-44f8-9c59-44dd12e4f923: active measured radius=405; build=6de60812-1f19-4c18-9b34-634b55ccbeab
+  Build evidence  Core 68344fc5-5909-4104-8a93-021ca65dde3a: active measured radius=502; build=6de60812-1f19-4c18-9b34-634b55ccbeab
+  Build evidence  Core 92bed993-53ce-4206-a167-e8348b515620: active measured radius=34; build=6de60812-1f19-4c18-9b34-634b55ccbeab
+  Build evidence  Core 98970897-ff37-45f0-a2ea-d10ca5b14fd3: active measured radius=1103; build=6de60812-1f19-4c18-9b34-634b55ccbeab
+  Build evidence  Core 9f4fa1e6-3c97-43a7-9a66-c9fbcfff63da: active measured radius=494; build=6de60812-1f19-4c18-9b34-634b55ccbeab
+  Metadata        built · complete
+  Sources         2 imported · 8 authored blueprint files
+  Analysis        Ready · 6 stories · 0 questions · 0 blockers
+  Blueprint       ✗  1 errors · 0 warnings
+    ✗  METADATA fields: short_description not set in METADATA.md
+       → Set `short_description:` in ReadingList/METADATA.md to one line describing the project, or run `drydock analyze ReadingList` to have one proposed from the sources.
+  Plan            8 closed/implemented
+  Frontier        (none)
+  Workflow        5 steps
+                  Initialize         complete at 2026-12-24T21:58:45.505+00:00
+                  Import             complete at 2026-12-24T21:58:45.628+00:00
+                  Analyze            complete at 2026-12-24T21:59:00.055+00:00
+                  Plan               complete at 2026-12-24T22:01:22.434+00:00
+                  Build              complete at 2026-12-24T22:06:13.685+00:00
+  Next step       drydock refit ReadingList BOTH <Scope> <Change>

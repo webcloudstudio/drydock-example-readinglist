@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/commands/19-score-release.stdout.log</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/commands/19-score-release.stdout.log</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/commands/19-score-release.stdout.log">Raw file</a></div></header>
+<article class="doc"><pre>Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+2026-12-24 17:06:24 EST  Calling CLAUDE/haiku (score release)...
+  Completed CLAUDE/claude-haiku-5-5 (score release)  rc=0
+
+ReadingList: PASSED — 6 of 6
+
+  st-001  MET       bin/test.sh:1-16 is a `#!/bin/sh` script with `set -eu` that runs `.venv/bin/python -m pytest -q` and exits with pytest&#x27;s status; governed gate full: PASS, return_code 0, stdout &#x27;77 passed in 0.23s&#x27;; tests/test_foundation.py:82-88 checks `sh -n bin/test.sh` and passes
+  st-002  MET       app_server/routes.py:19-29 POST /books validates, calls services.create_book, returns 201 with id/title/author; app_server/routes.py:32-36 GET /books returns every stored row; probe: POST add returned 201 {&quot;id&quot;:1,&quot;title&quot;:&quot;Probe T&quot;,&quot;author&quot;:&quot;Probe A&quot;}; GET list returned 200 containing that book; st-002 listed=True; caveat: against a fresh database file that has no books table, the same POST returns 500, because create_app() calls open_database, which does not initialize the schema (persistence/__init__.py:11-24 is never called from app code)
+  st-003  MET       persistence/sqlite.py and generated SCHEMA: list operation FEATURE-BOOKS-002 has order=((&#x27;id&#x27;,&#x27;asc&#x27;),); app_server/services.py:44-46 list_books returns the store&#x27;s list order; probe: st-003 order_ok=True for two sequentially added books; tests/test_book_list.py:67-84 covers insertion order and ascending id order; passed in the gate
+  st-004  MET       app_server/routes.py:39-48 DELETE returns 204 on success and 404 with an error body for a missing id; probe: DELETE returned 204 &#x27;&#x27;; subsequent list read showed st-004 absent=True; tests/test_book_remove.py:57-61 and 93-98 cover absence on the next read; passed in the gate
+  st-005  MET       app_server/services.py:21-32 validate_book raises BookValidationError with reason &#x27;title must not be empty&#x27; / &#x27;author must not be empty&#x27;; app_server/services.py:40 validates before db.books.create, so nothing is stored on rejection; probe: {&quot;title&quot;:&quot;&quot;,&quot;author&quot;:&quot;A&quot;} -&gt; 400 {&quot;error&quot;:&quot;title must not be empty&quot;}; {&quot;title&quot;:&quot;T&quot;,&quot;author&quot;:&quot;&quot;} -&gt; 400 {&quot;error&quot;:&quot;author must not be empty&quot;}; {&quot;title&quot;:&quot;  &quot;,&quot;author&quot;:&quot;A&quot;} -&gt; 400 {&quot;error&quot;:&quot;title must not be empty&quot;}; tests/test_book_validation.py:32-92 covers the rejection paths and the not-stored check; passed in the gate
+  st-006  MET       adding a book: tests/test_book_entry.py (201 response, stored round trip); listing in order added: tests/test_book_list.py:67-84; removing a book: tests/test_book_remove.py:43-98; rejecting an empty title or author: tests/test_book_validation.py:32-75; governed gate full: PASS, 77 passed
+
+Scorecard: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList/SCORECARD.md
+Evidence: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList/evidence/score-release.json
+Target - committed project workspace git store
+</pre></article>
+</main>
+</body>
+</html>

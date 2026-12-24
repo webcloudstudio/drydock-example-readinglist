@@ -1,0 +1,16 @@
+Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+Drydock status — workspace
+
+Target: ReadingList
+   Phase:     Loop
+   State:     8 closed/implemented
+   Detail:    2 imported · 8 authored · metadata built
+   Analysis:  Ready · 6 stories · 0 questions · 0 blockers
+   Plan:      8 closed/implemented
+   Next Step: drydock refit ReadingList BOTH <Scope> <Change>
+   12-24:     ✅  drydock build status ReadingList
+   12-24:     ✅  drydock build ReadingList --override --repair-attempts 6
+   12-24:     ✅  drydock build status ReadingList
+   12-24:     ✅  drydock plan verify ReadingList
+   12-24:     ✅  drydock plan ReadingList --override
+

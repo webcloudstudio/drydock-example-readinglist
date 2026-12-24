@@ -1,0 +1,85 @@
+Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+2026-12-24 16:59:00 EST  Calling CLAUDE/haiku (plan · topology)...
+  Claude session: start id=564edd5d-275e-4bf1-9d95-220acf835287
+  Completed CLAUDE/claude-haiku-5-5 (plan · topology)  rc=0
+2026-12-24 16:59:05 EST  Calling CLAUDE/haiku (plan · topology retry)...
+  Claude session: resume id=564edd5d-275e-4bf1-9d95-220acf835287
+  Completed CLAUDE/claude-haiku-5-5 (plan · topology retry)  rc=0
+========================================================================
+PLAN PROGRESS  ·  STAGE 1 · TOPOLOGY
+========================================================================
+Topology Created:  True
+Blueprints Created: 0 / 8
+Manifest Created:  False
+Blueprints Remaining: 8
+Batch Result:       Topology accepted
+========================================================================
+[plan] blueprint prompt: 51,442 estimated tokens (target 50,000)
+2026-12-24 16:59:14 EST  Calling CLAUDE/haiku (plan · blueprint batch 1)...
+  Claude session: start id=7785b31f-1372-42a1-89f6-0e6be5d5beac
+  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 1)  rc=0
+========================================================================
+PLAN PROGRESS  ·  STAGE 2 · BLUEPRINT BATCH 1
+========================================================================
+Topology Created:  True
+Blueprints Created: 1 / 8
+Manifest Created:  False
+Blueprints Remaining: 7
+Batch Result:       Accepted 1 Blueprint(s)
+========================================================================
+[plan] blueprint prompt: 51,487 estimated tokens (target 50,000)
+2026-12-24 16:59:41 EST  Calling CLAUDE/haiku (plan · blueprint batch 2)...
+  Claude session: start id=5e95d293-83eb-43a9-90a7-fbec7feeb3b4
+  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 2)  rc=0
+========================================================================
+PLAN PROGRESS  ·  STAGE 2 · BLUEPRINT BATCH 2
+========================================================================
+Topology Created:  True
+Blueprints Created: 6 / 8
+Manifest Created:  False
+Blueprints Remaining: 2
+Batch Result:       Accepted 5 Blueprint(s)
+========================================================================
+[plan] blueprint prompt: 51,143 estimated tokens (target 50,000)
+2026-12-24 17:01:04 EST  Calling CLAUDE/haiku (plan · blueprint batch 3)...
+  Claude session: start id=d970193e-b2f2-4609-8fd2-dff6c336cace
+  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 3)  rc=0
+========================================================================
+PLAN PROGRESS  ·  STAGE 2 · BLUEPRINT BATCH 3
+========================================================================
+Topology Created:  True
+Blueprints Created: 8 / 8
+Manifest Created:  False
+Blueprints Remaining: 0
+Batch Result:       Accepted 2 Blueprint(s)
+========================================================================
+========================================================================
+PLAN PROGRESS  ·  STAGE 3 · MANIFEST
+========================================================================
+Topology Created:  True
+Blueprints Created: 8 / 8
+Manifest Created:  True
+Blueprints Remaining: 0
+Batch Result:       Manifest validated and serialized
+========================================================================
+2026-12-24 17:01:13 EST  Calling CLAUDE/haiku (lineage_attribute)...
+  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+2026-12-24 17:01:19 EST  Calling CLAUDE/haiku (lineage_attribute)...
+  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+
+Mode: OVERWRITE (Blueprint specs regenerated from analysis)
+Provider: claude / haiku
+Graph: 0 features, 8 stories, 0 spikes, 0 acceptance gates
+Warnings: 5
+Outcome: updated
+Execution: 20261224.215905.522Z-e2f7922d
+Elapsed: 2 minutes 22 seconds
+Review: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList/QuarterDeck
+
+Planning warnings:
+  - automated-tests: is the first user of stack file 'pytest' but is a feature story; the story that stands a stack up is foundational, or an edge to the founding story is missing
+  - ARCHITECTURE.md [arch-test-runner-posix-syntax] uses undeclared executable=sh; no per-criterion Requires declaration; project selection in Rigging or TECHNOLOGY_STACK.md is separate
+  - VERIFICATION.md [terminal-gate-full-suite] uses undeclared executable=sh; no per-criterion Requires declaration; project selection in Rigging or TECHNOLOGY_STACK.md is separate
+  - DATABASE.md: Drydock verified SQLite construction and connectivity for 1 declared table(s)
+  - Q-003: dropped decision attached to 'COMPASS.md' — not an emitted Blueprint file
+Target - committed project workspace git store

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261224.220245.792Z_readinglist_build_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261224.220245.792Z_readinglist_build_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261224.220245.792Z_readinglist_build_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>Build state is clear: `POST /books` is the only route in scope, the store is `persistence.open_database`, and `app_server/config.py` is named in ARCHITECTURE.md but does not exist yet. I&#x27;ll add it along with the route, service, and blueprint wiring.Now the book-entry test suite. It reads every result back through the store or the parsed response, not through message text.Now the project suite, run through the declared runner, plus the staged dispatcher:Both suites pass (30 tests). Next I&#x27;ll run the two declared book-entry acceptance assertions verbatim, outside the test files, so the spec&#x27;s expectations are checked directly.RESULT: SUCCESS
+
+`POST /books` now accepts `{&quot;title&quot;, &quot;author&quot;}`, stores the book through `db.books.create`, and returns it as `201` with `{&quot;id&quot;, &quot;title&quot;, &quot;author&quot;}`. Both declared acceptance assertions for book-entry pass when run verbatim, and `sh bin/test.sh` and `sh sources/full_test.sh` both exit 0 with 30 tests passing.
+
+FILES CHANGED:
+- app_server/__init__.py
+- app_server/config.py
+- app_server/routes.py
+- app_server/services.py
+- tests/test_foundation.py
+- tests/test_book_entry.py
+
+SUMMARY:
+- **`app_server/config.py`** (new): resolves the store DSN from `DATABASE_URL`, then `DATABASE_PATH`, then `data/app.db`, as ARCHITECTURE.md specifies. The file was named there but did not exist.
+- **`app_server/services.py`** (new): `create_book(db, *, title, author)` calls `db.books.create` and returns the stored row. It has no Flask dependency.
+- **`app_server/routes.py`** (new): a `books` Blueprint with `POST /books`. The handler only parses the JSON body and shapes the response.
+- **`app_server/__init__.py`**: `create_app()` opens the store once with `open_database(database_dsn())`, stores the handle in `app.extensions[&quot;books_db&quot;]`, and registers the Blueprint. The startup environment check still runs first.
+- **`tests/test_foundation.py`**: the old `test_create_app_registers_no_routes_yet` asserted the pre-feature state, so it now asserts that `/books` and the static route are the only rules.
+- **`tests/test_book_entry.py`** (new, 16 tests): status, body shape, field values, unicode and internal spacing, distinct ids, store read-back through `committed_session`, insertion order, the service, and config DSN precedence. Created rows are deleted by id in a fixture afterwards.
+
+Verification I ran:
+- `sh bin/test.sh`: 30 passed, exit 0.
+- `sh sources/full_test.sh`: 30 passed, exit 0.
+- The two declared AC scripts (`book-entry-post-returns-201`, `book-entry-stored-round-trip`) run standalone: both exit 0. Their POSTs left two rows in the provisioned test store, as the criteria themselves do.
+
+Choices and gaps:
+- **No validation here.** Empty or missing title/author are not rejected, because FEATURE-BookEntry.md assigns that to FEATURE-BookValidation (`book-reject-empty`). A missing field reaches the NOT NULL column and raises a `PersistenceError`. That is a sanitized 500 outside test mode, but the COMPASS guardrail against accepting empty values is not met until the validation block lands.
+- The `staged sources/` directory was not modified.
+- No Git commands were run.
+
+&lt;blueprint-decisions&gt;
+[{&quot;spec&quot;:&quot;FEATURE-BookEntry.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Malformed or incomplete submissions&quot;,&quot;decision&quot;:&quot;Non-object JSON bodies are treated as empty and missing title/author are passed through as None. I did not add 400 responses because FEATURE-BookValidation owns rejection. The NOT NULL constraint then makes the store raise, which surfaces as a 500 outside TESTING. Is that acceptable until the validation block lands, or should a minimal 400 be added now?&quot;}]
+&lt;/blueprint-decisions&gt;
+
+FILES CHANGED:
+- app_server/__init__.py
+- app_server/config.py
+- app_server/routes.py
+- app_server/services.py
+- tests/test_foundation.py
+- tests/test_book_entry.py</pre></article>
+</main>
+</body>
+</html>

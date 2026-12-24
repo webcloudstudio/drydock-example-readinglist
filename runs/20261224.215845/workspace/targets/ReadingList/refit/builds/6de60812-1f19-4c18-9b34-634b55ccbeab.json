@@ -1,0 +1,161 @@
+{
+  "applied": {
+    "11a0a6a8-5e51-441a-981f-1e1ace68bb7c": 1,
+    "144cd419-0240-4513-9dbc-5ad101e42ae0": 1,
+    "3d30d319-fc60-44fe-be31-9ef9dd1083f4": 1,
+    "49d6c402-cf3f-44f8-9c59-44dd12e4f923": 1,
+    "68344fc5-5909-4104-8a93-021ca65dde3a": 1,
+    "92bed993-53ce-4206-a167-e8348b515620": 1,
+    "98970897-ff37-45f0-a2ea-d10ca5b14fd3": 1,
+    "9f4fa1e6-3c97-43a7-9a66-c9fbcfff63da": 1
+  },
+  "build_id": "6de60812-1f19-4c18-9b34-634b55ccbeab",
+  "consumed_contracts": {
+    "11a0a6a8-5e51-441a-981f-1e1ace68bb7c": [],
+    "144cd419-0240-4513-9dbc-5ad101e42ae0": [
+      {
+        "interface": "FEATURE-BOOKS-003",
+        "provider": "11a0a6a8-5e51-441a-981f-1e1ace68bb7c",
+        "revision": 1,
+        "signature": {
+          "database_operation": "91cca7afe9e3e24480ca8a2a2c0f7cc9eda5c32dffa236b6a4adf4709db6b987"
+        }
+      }
+    ],
+    "3d30d319-fc60-44fe-be31-9ef9dd1083f4": [],
+    "49d6c402-cf3f-44f8-9c59-44dd12e4f923": [],
+    "68344fc5-5909-4104-8a93-021ca65dde3a": [
+      {
+        "interface": "FEATURE-BOOKS-001",
+        "provider": "11a0a6a8-5e51-441a-981f-1e1ace68bb7c",
+        "revision": 1,
+        "signature": {
+          "database_operation": "48360ac96fefcdbf95f71af1397f42ef337e0b0599e11fd3fe121fbacec43875"
+        }
+      }
+    ],
+    "92bed993-53ce-4206-a167-e8348b515620": [],
+    "98970897-ff37-45f0-a2ea-d10ca5b14fd3": [],
+    "9f4fa1e6-3c97-43a7-9a66-c9fbcfff63da": [
+      {
+        "interface": "FEATURE-BOOKS-002",
+        "provider": "11a0a6a8-5e51-441a-981f-1e1ace68bb7c",
+        "revision": 1,
+        "signature": {
+          "database_operation": "212e6adfa437e2299df2d15aad17f8649d17d7f8c0b77489aa2b772da416473a"
+        }
+      }
+    ]
+  },
+  "directories": [
+    "app_server",
+    "bin",
+    "data",
+    "persistence",
+    "sources",
+    "tests"
+  ],
+  "files": {
+    ".drydock-persistence.json": "c6f7cb5c997d03d55469c02853ee5cf95ce7adce76822be221a97e324a180967",
+    ".gitignore": "fe4fa2cd48a66c20e24657e52d4628862309ea8f83cadcc7d3f7500945ebd4bb",
+    "README.md": "8ec4718ad87dbc3751e90fa5fb3b7ece11a98a10b0abe3c78a4a6b7460dc83a3",
+    "app_server/__init__.py": "509eaa4d35878c4fea2fcfdd25986ab56f02c658855a176eeb31f2b0c9c8ecc3",
+    "app_server/check_environment.py": "f161b4eb585cfff879d60dd79010ea4a159efe6e08a1901f5d9833aefe750876",
+    "app_server/config.py": "1383b82c23baaa99d0e67dfe586c32762c44f2f9c6772c98b34bc704059e1de7",
+    "app_server/routes.py": "3721dbc042633c8a3fff8be7373d6f90856d459e68c2d6322e0577a4db14853d",
+    "app_server/services.py": "cbfa11c490088933077b34b788ad11562a36426d7d19e38234abe3f05ed6e4e8",
+    "app_server/testing.py": "436d584bffba09ae705039a4ddd26f577ee92bdb7264bde51923d8868887dbb3",
+    "bin/test.sh": "07a8ba5c993325c1ff035f73a19bcf5ed349377471eaefa6206527f14d83e46c",
+    "data/app.db": "ea387cd05ca7f6c7bd591aa8e54862e98f8f6cedbfef50fa4c27f0503246a370",
+    "persistence/__init__.py": "60d0c981ab86304d29fb49fd7dc3ab412681177c2441f544086bfbdb687ab3c7",
+    "persistence/builder.py": "1b316af37287b0f1e6b1f1ce433695a977d8c7abf7b05c3bfe87477f70d2f6ff",
+    "persistence/db.py": "1cef272a0da334546bc7af3bfbfffa24dbe984db3ab8da07b6420128e163587c",
+    "persistence/postgres.py": "5bfcb9690109f1c38680386cc71cf205adf9cfd045db421342ee597d4ee30bbc",
+    "persistence/schema.py": "6ff36baa0265ac40de6e430e374c3f74f0ef94204b42df397bbf84733381f736",
+    "persistence/sqlite.py": "921d195d679bfe5591299cd568ffd110f3e385f9d8ab539895c2f5dcd840e30f",
+    "persistence/testing.py": "a1d7c33765b111a3129e641b9e8aa0ea5bd54db88f557f6f35d9f4fcd79e9ab6",
+    "pyproject.toml": "e444e5b0252c9c30892004b91f9bda83171735cea5d33141c00d675e7da89300",
+    "schema-verification.json": "723c43fd111c655250fca976dc821ceccf8b805452b859b1529e4722f5c3c021",
+    "schema.sql": "067ecf06d8598b298d37a6c8d86d924f1d5b563e400b156df49f246b403e8a57",
+    "sources/full_test.sh": "d4b7169755d1b5e6bf7a2a8a452d916a27904219951cacaf9cf1edb7f50f7aa2",
+    "tests/test_book_entry.py": "1ba3c4f7a8ac30546c9e1058f22c8d650d7a595f0d3a25128653b5b548453614",
+    "tests/test_book_list.py": "6232f485a295551ead4f5d63c1060658edb049e54a6cce836258b265c37062f3",
+    "tests/test_book_remove.py": "cc5c76be7aab4478ec0cdf1b4f708c8ec5ac5fdfc32832aba892226bc340641d",
+    "tests/test_book_validation.py": "cf2953f035e8a54371b76794af63a40a9e32bca03f0d0f8c64b7fca627eb618c",
+    "tests/test_foundation.py": "fee896b360d6d4e2f1a28571828341606b75989b7c58a5c2117c6eb74ef68dc8",
+    "uv.lock": "2b369edd61382aefcfe159ecf20f7af616f46c5d5a124c683049b3f5a2422211"
+  },
+  "last_passing_commit": "2bd083ad733ac7b5313ba7a0696a74d6c450f9f1",
+  "last_step": {
+    "application_commit": "2bd083ad733ac7b5313ba7a0696a74d6c450f9f1",
+    "consumed_contracts": {
+      "11a0a6a8-5e51-441a-981f-1e1ace68bb7c": [],
+      "144cd419-0240-4513-9dbc-5ad101e42ae0": [
+        {
+          "interface": "FEATURE-BOOKS-003",
+          "provider": "11a0a6a8-5e51-441a-981f-1e1ace68bb7c",
+          "revision": 1,
+          "signature": {
+            "database_operation": "91cca7afe9e3e24480ca8a2a2c0f7cc9eda5c32dffa236b6a4adf4709db6b987"
+          }
+        }
+      ],
+      "3d30d319-fc60-44fe-be31-9ef9dd1083f4": [],
+      "49d6c402-cf3f-44f8-9c59-44dd12e4f923": [],
+      "68344fc5-5909-4104-8a93-021ca65dde3a": [
+        {
+          "interface": "FEATURE-BOOKS-001",
+          "provider": "11a0a6a8-5e51-441a-981f-1e1ace68bb7c",
+          "revision": 1,
+          "signature": {
+            "database_operation": "48360ac96fefcdbf95f71af1397f42ef337e0b0599e11fd3fe121fbacec43875"
+          }
+        }
+      ],
+      "92bed993-53ce-4206-a167-e8348b515620": [],
+      "98970897-ff37-45f0-a2ea-d10ca5b14fd3": [],
+      "9f4fa1e6-3c97-43a7-9a66-c9fbcfff63da": [
+        {
+          "interface": "FEATURE-BOOKS-002",
+          "provider": "11a0a6a8-5e51-441a-981f-1e1ace68bb7c",
+          "revision": 1,
+          "signature": {
+            "database_operation": "212e6adfa437e2299df2d15aad17f8649d17d7f8c0b77489aa2b772da416473a"
+          }
+        }
+      ]
+    },
+    "governing": [
+      {
+        "blueprint_id": "98970897-ff37-45f0-a2ea-d10ca5b14fd3",
+        "core_id": "98970897-ff37-45f0-a2ea-d10ca5b14fd3",
+        "criterion_id": "ae7a081a-c7fa-537b-88c4-a85d6a97e979",
+        "local_id": "terminal-gate-full-suite",
+        "revision_sha256": "14550f3adfe2adfe83eead1b2e6f46c41fd736ef62109f92630f225548a3d3f3",
+        "source_commit": "bda4e5688eca774334e779bf8903576c850065a5",
+        "source_path": "blueprint/VERIFICATION.md",
+        "specification_revision": 1
+      }
+    ],
+    "operation_id": "cc0d4227-a56d-48b1-84e2-273d23bac842",
+    "supersessions": [],
+    "versions": {
+      "11a0a6a8-5e51-441a-981f-1e1ace68bb7c": 1,
+      "144cd419-0240-4513-9dbc-5ad101e42ae0": 1,
+      "3d30d319-fc60-44fe-be31-9ef9dd1083f4": 1,
+      "49d6c402-cf3f-44f8-9c59-44dd12e4f923": 1,
+      "68344fc5-5909-4104-8a93-021ca65dde3a": 1,
+      "92bed993-53ce-4206-a167-e8348b515620": 1,
+      "98970897-ff37-45f0-a2ea-d10ca5b14fd3": 1,
+      "9f4fa1e6-3c97-43a7-9a66-c9fbcfff63da": 1
+    }
+  },
+  "publication_operation": "cc0d4227-a56d-48b1-84e2-273d23bac842",
+  "resources": {
+    ".venv": "stat1:5c35c64f359323a89ff3ed1143addc749b9aeada163f7754af3388f30e4148f1",
+    "venv": null
+  },
+  "retired_criteria": [],
+  "schema_version": 1,
+  "workspace": "/home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/build/ReadingList"
+}

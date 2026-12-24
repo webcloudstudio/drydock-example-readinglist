@@ -1,0 +1,318 @@
+
+[34m── DRYDOCK INIT READINGLIST ──────────────────────────────────────────────────────── 16:58:45 ──[0m
+[2m   drydock init ReadingList
+[0m[2m │ [0mTarget: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList
+[2m │ [0m  CREATED  METADATA.md
+[2m │ [0m  CREATED  QuarterDeck/console.yaml
+[2m │ [0mSkills: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/.claude/skills
+[2m │ [0m  INSTALLED  ddk-refit
+[2m │ [0mSkills: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/.agents/skills
+[2m │ [0m  INSTALLED  ddk-refit
+[32m── DRYDOCK INIT READINGLIST ─────────────────────────────────────────────────────── OK   0.1s ──[0m
+
+[34m── DRYDOCK IMPORT READINGLIST /HOME/BARLO/PROJECTS/DRYDOCK/UAT/READINGLIST/RUNS/20261224.215845/SOURCES ─ 16:58:45 ──[0m
+[2m   drydock import ReadingList /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/sources --format markdown
+[0m[2m │ [0mSource: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/sources
+[2m │ [0mTarget: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList/blueprint/sources/
+[2m │ [0mfull_test.sh
+[2m │ [0mreading-list.md
+[32m── DRYDOCK IMPORT READINGLIST /HOME/BARLO/PROJECTS/DRYDOCK/UAT/READINGLIST/RUNS/20261224.215845/SOURCES ─ OK   0.1s ──[0m
+
+[34m── DRYDOCK ANALYZE READINGLIST ───────────────────────────────────────────────────── 16:58:45 ──[0m
+[2m   drydock analyze ReadingList
+[0m[2m │ [0mAnalyzing Blueprint: ReadingList
+[2m │ [0mRunning analysis...
+[2m │ [0m2026-12-24 16:58:45 EST  Calling CLAUDE/haiku (analyze)...
+[2m │ [0m  Completed CLAUDE/claude-haiku-5-5 (analyze)  rc=0
+[2m │ [0m
+[2m │ [0m  ANALYSIS.md   →  ANALYSIS.md
+[2m │ [0m  SEA_TRIALS.md →  SEA_TRIALS.md
+[2m │ [0m  COMPASS.md    →  COMPASS.md  (created)
+[2m │ [0m  commanders_chair  →  QuarterDeck/commanders_chair.html  (lifecycle: analyzed)
+[2m │ [0m
+[2m │ [0mQuality: ✓  Ready  (3 features · 6 stories · 0 questionnaires · 0 blockers)
+[2m │ [0m
+[2m │ [0mNext step: drydock plan ReadingList
+[32m── DRYDOCK ANALYZE READINGLIST ─────────────────────────────────────────────────── OK   14.4s ──[0m
+
+[34m── DRYDOCK PLAN READINGLIST ──────────────────────────────────────────────────────── 16:59:00 ──[0m
+[2m   drydock plan ReadingList --override
+[0m[2m │ [0m2026-12-24 16:59:00 EST  Calling CLAUDE/haiku (plan · topology)...
+[2m │ [0m  Completed CLAUDE/claude-haiku-5-5 (plan · topology)  rc=0
+[2m │ [0m2026-12-24 16:59:05 EST  Calling CLAUDE/haiku (plan · topology retry)...
+[2m │ [0m  Claude session: resume id=564edd5d-275e-4bf1-9d95-220acf835287
+[2m │ [0m  Completed CLAUDE/claude-haiku-5-5 (plan · topology retry)  rc=0
+[2m │ [0m[34mPlan: STAGE 1 · TOPOLOGY | Blueprints 0 / 8 | Topology accepted
+[2m │ [0m[0m[plan] blueprint prompt: 51,442 estimated tokens (target 50,000)
+[2m │ [0m2026-12-24 16:59:14 EST  Calling CLAUDE/haiku (plan · blueprint batch 1)...
+[2m │ [0m  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 1)  rc=0
+[2m │ [0m[34mPlan: STAGE 2 · BLUEPRINT BATCH 1 | Blueprints 1 / 8 | Accepted 1 Blueprint(s)
+[2m │ [0m[0m[plan] blueprint prompt: 51,487 estimated tokens (target 50,000)
+[2m │ [0m2026-12-24 16:59:41 EST  Calling CLAUDE/haiku (plan · blueprint batch 2)...
+[2m │ [0m  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 2)  rc=0
+[2m │ [0m[34mPlan: STAGE 2 · BLUEPRINT BATCH 2 | Blueprints 6 / 8 | Accepted 5 Blueprint(s)
+[2m │ [0m[0m[plan] blueprint prompt: 51,143 estimated tokens (target 50,000)
+[2m │ [0m2026-12-24 17:01:04 EST  Calling CLAUDE/haiku (plan · blueprint batch 3)...
+[2m │ [0m  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 3)  rc=0
+[2m │ [0m[34mPlan: STAGE 2 · BLUEPRINT BATCH 3 | Blueprints 8 / 8 | Accepted 2 Blueprint(s)
+[2m │ [0m[0m[34mPlan: STAGE 3 · MANIFEST | Blueprints 8 / 8 | Manifest validated and serialized
+[2m │ [0m[0m2026-12-24 17:01:13 EST  Calling CLAUDE/haiku (lineage_attribute)...
+[2m │ [0m  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+[2m │ [0m2026-12-24 17:01:19 EST  Calling CLAUDE/haiku (lineage_attribute)...
+[2m │ [0m  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+[2m │ [0m
+[2m │ [0mMode: OVERWRITE (Blueprint specs regenerated from analysis)
+[2m │ [0mProvider: claude / haiku
+[2m │ [0mGraph: 0 features, 8 stories, 0 spikes, 0 acceptance gates
+[2m │ [0mWarnings: 5
+[2m │ [0mOutcome: updated
+[2m │ [0mExecution: 20261224.215905.522Z-e2f7922d
+[2m │ [0mElapsed: 2 minutes 22 seconds
+[2m │ [0mReview: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList/QuarterDeck
+[2m │ [0m
+[2m │ [0mPlanning warnings:
+[2m │ [0m  - automated-tests: is the first user of stack file 'pytest' but is a feature story; the story that stands a stack up is foundational, or an edge to the founding story is missing
+[2m │ [0m  - ARCHITECTURE.md [arch-test-runner-posix-syntax] uses undeclared executable=sh; no per-criterion Requires declaration; project selection in Rigging or TECHNOLOGY_STACK.md is separate
+[2m │ [0m  - VERIFICATION.md [terminal-gate-full-suite] uses undeclared executable=sh; no per-criterion Requires declaration; project selection in Rigging or TECHNOLOGY_STACK.md is separate
+[2m │ [0m  - DATABASE.md: Drydock verified SQLite construction and connectivity for 1 declared table(s)
+[2m │ [0m  - Q-003: dropped decision attached to 'COMPASS.md' — not an emitted Blueprint file
+[32m── DRYDOCK PLAN READINGLIST ─────────────────────────────────────────────────── OK   2m 22.4s ──[0m
+
+[34m── DRYDOCK PLAN VERIFY READINGLIST ───────────────────────────────────────────────── 17:01:22 ──[0m
+[2m   drydock plan verify ReadingList
+[0m[2m │ [0mplan verify: ReadingList
+[2m │ [0m  20 acceptance criteria in 8 files: every one can run
+[32m── DRYDOCK PLAN VERIFY READINGLIST ──────────────────────────────────────────────── OK   0.3s ──[0m
+
+[34m── DRYDOCK BUILD STATUS READINGLIST ──────────────────────────────────────────────── 17:01:22 ──[0m
+[2m   drydock build status ReadingList
+[0m[2m │ [0m  [2m· pending[0m story  Establish the project tree, Python environment, dependency manifest, Flask app factory, and bin/test.sh runner stub.  [foundation]  <- next
+[2m │ [0m  [2m· pending[0m story  Provision the SQLite book store declared in DATABASE.md.  [database]
+[2m │ [0m  [2m· pending[0m story  Let a reader add a book with a title and author and see it in the list.  [book-entry]
+[2m │ [0m  [2m· pending[0m story  Reject a submission whose title or author is empty, reporting the reason.  [book-reject-empty]
+[2m │ [0m  [2m· pending[0m story  Show the reading list in the order books were added.  [book-list]
+[2m │ [0m  [2m· pending[0m story  Let a reader remove a book so it is omitted from the next read.  [book-remove]
+[2m │ [0m  [2m· pending[0m story  Provide automated tests covering adding, listing, removing, and rejecting books.  [automated-tests]
+[2m │ [0m  [2m· pending[0m story  Run the complete automated suite as the release gate through bin/test.sh.  [terminal-gate]
+[2m │ [0mSteps: 8 total — 0 done, 0 built (await verify), 0 in review, 8 pending, 0 blocked by questions, 0 failed (0% complete)
+[2m │ [0mBuildable now: block-1
+[32m── DRYDOCK BUILD STATUS READINGLIST ─────────────────────────────────────────────── OK   0.1s ──[0m
+
+[34m── DRYDOCK STATUS READINGLIST ────────────────────────────────────────────────────── 17:01:23 ──[0m
+[2m   drydock status ReadingList --ready
+[0m[2m │ [0mREADY TO BUILD: ReadingList  (frontier: block-1)
+[32m── DRYDOCK STATUS READINGLIST ───────────────────────────────────────── READY TO BUILD   0.1s ──[0m
+
+[34m── DRYDOCK BUILD READINGLIST ─────────────────────────────────────────────────────── 17:01:23 ──[0m
+[2m   drydock build ReadingList --override --repair-attempts 6
+[0m[2m │ [0mBuild: ReadingList
+[2m │ [0mscope: entire project
+[2m │ [0mfrontier: foundation
+[2m │ [0m
+[2m │ [0mBLOCK block-1  name="Block 1 · Foundational"  calls_max=7
+[2m │ [0m  story=foundation  "Establish the project tree, Python environment, dependency manifest, Flask app factory, and bin/test.sh runner stub."
+[2m │ [0m
+[2m │ [0m  [call 1/7]  kind=initial  llm=claude/haiku
+[2m │ [0m    result=ok  rc=0  execution=20261224.220124.164Z-ede5e7df
+[2m │ [0m    status  3/3 checks passed
+[2m │ [0m      story=foundation  3/3 checks passed
+[2m │ [0m        check=84e5ece4-c0c7-54af-b236-a154c81cc304  PASS
+[2m │ [0m        check=71c185bf-969e-5df2-9c93-c86b8740a05a  PASS
+[2m │ [0m        check=119f0216-6395-5cf5-b730-6bf39d0cd82c  PASS
+[2m │ [0m
+[2m │ [0m  DONE  story=foundation  state=closed/implemented  execution=20261224.220124.164Z-ede5e7df  elapsed=1m19s
+[2m │ [0m
+[2m │ [0m  DONE  story=database  state=closed/implemented  elapsed=1.0s
+[2m │ [0m
+[2m │ [0mBLOCK block-3  name="Block 3 · Feature"  calls_max=7
+[2m │ [0m  story=book-entry  "Let a reader add a book with a title and author and see it in the list."
+[2m │ [0m
+[2m │ [0m  [call 1/7]  kind=initial  llm=claude/haiku
+[2m │ [0m    result=ok  rc=0  execution=20261224.220245.792Z-ac311adb
+[2m │ [0m    status  2/2 checks passed
+[2m │ [0m      story=book-entry  2/2 checks passed
+[2m │ [0m        check=52a5f4a2-6394-5e10-815b-1bd55f3c28a2  PASS
+[2m │ [0m        check=5d1d5587-65c3-5731-83f1-d7deb6e77e28  PASS
+[2m │ [0m
+[2m │ [0m  DONE  story=book-entry  state=closed/implemented  execution=20261224.220245.792Z-ac311adb  elapsed=1m09s
+[2m │ [0m
+[2m │ [0mBLOCK block-4  name="Block 4 · Service"  calls_max=7
+[2m │ [0m  story=book-reject-empty  "Reject a submission whose title or author is empty, reporting the reason."
+[2m │ [0m  story=book-list  "Show the reading list in the order books were added."
+[2m │ [0m
+[2m │ [0m  [call 1/7]  kind=initial  llm=claude/haiku
+[2m │ [0m    result=ok  rc=0  execution=20261224.220358.573Z-72755cdc
+[2m │ [0m    status  7/7 checks passed
+[2m │ [0m      story=book-reject-empty  4/4 checks passed
+[2m │ [0m        check=84798d5c-f781-586c-a2fc-411da210ffb9  PASS
+[2m │ [0m        check=22200ef6-e240-5995-b8fd-d9cd7a6227f3  PASS
+[2m │ [0m        check=d77b2e42-41f3-5ba6-aaee-35a2d624f5c1  PASS
+[2m │ [0m        check=84f9820d-10b8-52fc-91ae-b60c6f0a05b8  PASS
+[2m │ [0m      story=book-list  3/3 checks passed
+[2m │ [0m        check=2b6acef8-9d9d-5099-b835-bcea50247efc  PASS
+[2m │ [0m        check=2ec70fab-3876-5312-bbad-87461a03df31  PASS
+[2m │ [0m        check=0f5baa37-9986-53a9-a2d1-fd877fe0f766  PASS
+[2m │ [0m
+[2m │ [0m  DONE  story=book-reject-empty  state=closed/implemented  execution=20261224.220358.573Z-72755cdc  elapsed=1m13s
+[2m │ [0m
+[2m │ [0mBLOCK block-5  name="Block 5 · Service"  calls_max=7
+[2m │ [0m  story=book-remove  "Let a reader remove a book so it is omitted from the next read."
+[2m │ [0m
+[2m │ [0m  [call 1/7]  kind=initial  llm=claude/haiku
+[2m │ [0m    result=ok  rc=0  execution=20261224.220509.017Z-4920662a
+[2m │ [0m    status  3/3 checks passed
+[2m │ [0m      story=book-remove  3/3 checks passed
+[2m │ [0m        check=bd5bdee2-8061-5bad-a520-78fe95b050bc  PASS
+[2m │ [0m        check=f1d6b581-8cc9-50d3-bd17-e4e8afa13678  PASS
+[2m │ [0m        check=440b4b97-927d-5fab-8556-c16dad17d201  PASS
+[2m │ [0m
+[2m │ [0m  DONE  story=book-remove  state=closed/implemented  execution=20261224.220509.017Z-4920662a  elapsed=57.1s
+[2m │ [0m
+[2m │ [0m  DONE  story=automated-tests  state=closed/implemented  elapsed=3.9s
+[2m │ [0m
+[2m │ [0m  DONE  story=terminal-gate  state=closed/implemented  elapsed=3.7s
+[2m │ [0mcleanup: removed 1 temporary build working copy
+[2m │ [0m
+[2m │ [0mresult: 8 built, 0 failed, 0 unchanged
+[2m │ [0melapsed: 4 minutes 50 seconds
+[2m │ [0mtime: agent 4m15s (4 calls) · checks 29s (22 runs, 61 checks) · other 6s
+[32m── DRYDOCK BUILD READINGLIST ────────────────────────────────────────────────── OK   4m 50.6s ──[0m
+
+[34m── DRYDOCK STATUS READINGLIST [2] ────────────────────────────────────────────────── 17:06:13 ──[0m
+[2m   drydock status ReadingList --ready
+[0m[2m │ [0mNOT READY: ReadingList  (no buildable frontier)
+[32m── DRYDOCK STATUS READINGLIST [2] ────────────────────────────────────────── NOT READY   0.1s ──[0m
+
+[34m── DRYDOCK STATUS READINGLIST [3] ────────────────────────────────────────────────── 17:06:13 ──[0m
+[2m   drydock status ReadingList --check
+[0m[2m │ [0mINCOMPLETE: ReadingList  (8 closed/implemented)
+[32m── DRYDOCK STATUS READINGLIST [3] ───────────────────────────────────────── INCOMPLETE   0.1s ──[0m
+
+[34m── DRYDOCK BUILD STATUS READINGLIST [2] ──────────────────────────────────────────── 17:06:14 ──[0m
+[2m   drydock build status ReadingList
+[0m[2m │ [0mBlock: Build Block 1 · Foundational  [block-1]   — [32m✓ built[0m story Establish the project tree, Python environment, dependency manifest, Flask app factory, and bin/test.sh runner stub.  [foundation] — complete
+[2m │ [0mBlock: Build Block 2 · Foundational  [block-2]   — [32m✓ built[0m story Provision the SQLite book store declared in DATABASE.md.  [database] — complete
+[2m │ [0mBlock: Build Block 3 · Feature  [block-3]   — [32m✓ built[0m story Let a reader add a book with a title and author and see it in the list.  [book-entry] — complete
+[2m │ [0m  [32m✓ built[0m   story  Reject a submission whose title or author is empty, reporting the reason.  [book-reject-empty]
+[2m │ [0m  [32m✓ built[0m   story  Show the reading list in the order books were added.  [book-list]
+[2m │ [0mBlock: Build Block 5 · Service  [block-5]   — [32m✓ built[0m story Let a reader remove a book so it is omitted from the next read.  [book-remove] — complete
+[2m │ [0mBlock: Build Block 6 · Feature  [block-6]   — [32m✓ built[0m story Provide automated tests covering adding, listing, removing, and rejecting books.  [automated-tests] — complete
+[2m │ [0mBlock: Build Block 7 · Feature  [block-7]   — [32m✓ built[0m story Run the complete automated suite as the release gate through bin/test.sh.  [terminal-gate] — complete
+[2m │ [0mSteps: 8 total — 0 done, 8 built (await verify), 0 in review, 0 pending, 0 blocked by questions, 0 failed (0% complete)
+[2m │ [0mBuildable now: (none)
+[32m── DRYDOCK BUILD STATUS READINGLIST [2] ─────────────────────────────────────────── OK   0.1s ──[0m
+
+[34m── SH SOURCES/FULL_TEST.SH ───────────────────────────────────────────────────────── 17:06:14 ──[0m
+[2m   sh sources/full_test.sh
+[0m[2m │ [0m........................................................................ [ 93%]
+[2m │ [0m.....                                                                    [100%]
+[2m │ [0m77 passed in 0.44s
+[32m── SH SOURCES/FULL_TEST.SH ──────────────────────────────────────────────────────── OK   0.7s ──[0m
+
+[34m── DRYDOCK SCORE AC READINGLIST ──────────────────────────────────────────────────── 17:06:15 ──[0m
+[2m   drydock score ac ReadingList
+[0m[2m │ [0m
+[2m │ [0mAcceptance verification: ReadingList  (2026-12-24T22:06:15+00:00)
+[2m │ [0m  PASS 17   FAIL 0   UNVERIFIED 0   PREPASSED 3   (20 AC)
+[2m │ [0m  Recorded passing commit 2bd083ad733a for Refit
+[2m │ [0m
+[2m │ [0m  ✓ PASS        0559ffc4-ced2-5bd8-8342-337e8b6ab154  database           DATABASE.md
+[2m │ [0m  ✓ PASS        5a2cae4b-bb0e-5153-952b-f7bee7cc9e67  database           DATABASE.md
+[2m │ [0m  ✓ PASS        c8244059-588a-5e22-808a-1179fb41ea4c  database           DATABASE.md
+[2m │ [0m  ✓ PASS        bd5bdee2-8061-5bad-a520-78fe95b050bc  book-remove        FEATURE-BookRemove.md
+[2m │ [0m  ✓ PASS        f1d6b581-8cc9-50d3-bd17-e4e8afa13678  book-remove        FEATURE-BookRemove.md
+[2m │ [0m  ✓ PASS        440b4b97-927d-5fab-8556-c16dad17d201  book-remove        FEATURE-BookRemove.md
+[2m │ [0m  ✓ PASS        84798d5c-f781-586c-a2fc-411da210ffb9  book-reject-empty  FEATURE-BookValidation.md
+[2m │ [0m  ✓ PASS        22200ef6-e240-5995-b8fd-d9cd7a6227f3  book-reject-empty  FEATURE-BookValidation.md
+[2m │ [0m  ✓ PASS        d77b2e42-41f3-5ba6-aaee-35a2d624f5c1  book-reject-empty  FEATURE-BookValidation.md
+[2m │ [0m  ~ PREPASSED   84f9820d-10b8-52fc-91ae-b60c6f0a05b8  book-reject-empty  FEATURE-BookValidation.md
+[2m │ [0m  ~ PREPASSED   d74dfe73-9783-54df-8745-db25b38d49e7  automated-tests    FEATURE-AutomatedTests.md
+[2m │ [0m  ✓ PASS        52a5f4a2-6394-5e10-815b-1bd55f3c28a2  book-entry         FEATURE-BookEntry.md
+[2m │ [0m  ✓ PASS        5d1d5587-65c3-5731-83f1-d7deb6e77e28  book-entry         FEATURE-BookEntry.md
+[2m │ [0m  ✓ PASS        84e5ece4-c0c7-54af-b236-a154c81cc304  foundation         ARCHITECTURE.md
+[2m │ [0m  ✓ PASS        71c185bf-969e-5df2-9c93-c86b8740a05a  foundation         ARCHITECTURE.md
+[2m │ [0m  ✓ PASS        119f0216-6395-5cf5-b730-6bf39d0cd82c  foundation         ARCHITECTURE.md
+[2m │ [0m  ~ PREPASSED   ae7a081a-c7fa-537b-88c4-a85d6a97e979  terminal-gate      VERIFICATION.md
+[2m │ [0m  ✓ PASS        2b6acef8-9d9d-5099-b835-bcea50247efc  book-list          FEATURE-BookList.md
+[2m │ [0m  ✓ PASS        2ec70fab-3876-5312-bbad-87461a03df31  book-list          FEATURE-BookList.md
+[2m │ [0m  ✓ PASS        0f5baa37-9986-53a9-a2d1-fd877fe0f766  book-list          FEATURE-BookList.md
+[2m │ [0m
+[2m │ [0m  ~ PREPASSED   84f9820d-10b8-52fc-91ae-b60c6f0a05b8
+[2m │ [0m        intent: A submission with a non-empty title and author is still accepted with status 201, so validation never rejects a valid submission.
+[2m │ [0m        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+[2m │ [0m
+[2m │ [0m  ~ PREPASSED   d74dfe73-9783-54df-8745-db25b38d49e7
+[2m │ [0m        intent: The pytest suite is present at the application root and collects the behavior tests without executing any product code beyond import.
+[2m │ [0m        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+[2m │ [0m
+[2m │ [0m  ~ PREPASSED   ae7a081a-c7fa-537b-88c4-a85d6a97e979
+[2m │ [0m        intent: The complete automated suite run through bin/test.sh exits zero only when every test passes.
+[2m │ [0m        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+[2m │ [0m
+[2m │ [0m  Run `drydock score ac ReadingList --full` for untruncated output per failure.
+[2m │ [0m
+[2m │ [0m
+[2m │ [0m  Proof coverage: 17 of 20 criteria are proof — green here, and observed red before the work that turned them green.
+[2m │ [0m    3 are not. Each names a story whose acceptance did not test it.
+[2m │ [0m
+[2m │ [0m    PREPASSED  84f9820d-10b8-52fc-91ae-b60c6f0a05b8  book-reject-empty  FEATURE-BookValidation.md
+[2m │ [0m               green before its block built
+[2m │ [0m    PREPASSED  d74dfe73-9783-54df-8745-db25b38d49e7  automated-tests  FEATURE-AutomatedTests.md
+[2m │ [0m               green before its block built
+[2m │ [0m    PREPASSED  ae7a081a-c7fa-537b-88c4-a85d6a97e979  terminal-gate  VERIFICATION.md
+[2m │ [0m               green before its block built
+[2m │ [0m
+[2m │ [0mSoundings: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList/SOUNDINGS.md
+[32m── DRYDOCK SCORE AC READINGLIST ─────────────────────────────────────────────────── OK   8.7s ──[0m
+
+[34m── DRYDOCK SCORE BUILD READINGLIST ───────────────────────────────────────────────── 17:06:23 ──[0m
+[2m   drydock score build ReadingList
+[0m[2m │ [0m
+[2m │ [0mBuild report: ReadingList
+[2m │ [0m  evidence: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList/evidence
+[2m │ [0m  usage:    /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/logs/llm.jsonl
+[2m │ [0m
+[2m │ [0m  Blueprint acceptance (last `score ac`): PASS 17  FAIL 0  UNVERIFIED 0  PREPASSED 3  (20 AC)
+[2m │ [0m
+[2m │ [0m  Block                     Build AC  Calls     Cached  Uncached     Hit  Output    Time
+[2m │ [0m  ──────────────────────────────────────────────────────────────────────────────────────
+[2m │ [0m  ✓ Block 2 · Foundational       3/3      1          0         0       —       0      0s
+[2m │ [0m  ✓ Block 6 · Feature            1/1      1          0         0       —       0      0s
+[2m │ [0m  ✓ Block 7 · Feature            1/1      1          0         0       —       0      0s
+[2m │ [0m  ✓ Block 1 · Foundational       3/3      1    410,687        30  100.0%  11,647  1m 14s
+[2m │ [0m  ✓ Block 3 · Feature            2/2      1    472,494        26  100.0%  14,723  1m 05s
+[2m │ [0m  ✓ Block 4 · Service            7/7      1    405,604        24  100.0%  14,788  1m 02s
+[2m │ [0m  ✓ Block 5 · Service            3/3      1    450,583        26  100.0%  11,743     52s
+[2m │ [0m  ──────────────────────────────────────────────────────────────────────────────────────
+[2m │ [0m  TOTAL                        20/20      7  1,739,368       106  100.0%  52,901  4m 15s
+[2m │ [0m
+[2m │ [0m  Blocks: 7/7 verified · 7 on first call · 0 repaired
+[2m │ [0m  Model:  haiku
+[2m │ [0m  Tokens: 1,739,368 cached · 106 uncached · 52,901 out
+[2m │ [0m
+[2m │ [0m  Note: 1 execution(s) have no usage record; their tokens read as zero.
+[2m │ [0m
+[32m── DRYDOCK SCORE BUILD READINGLIST ──────────────────────────────────────────────── OK   0.1s ──[0m
+
+[34m── DRYDOCK SCORE RELEASE READINGLIST ─────────────────────────────────────────────── 17:06:23 ──[0m
+[2m   drydock score release ReadingList
+[0m[2m │ [0m2026-12-24 17:06:24 EST  Calling CLAUDE/haiku (score release)...
+[2m │ [0m  Completed CLAUDE/claude-haiku-5-5 (score release)  rc=0
+[2m │ [0m
+[2m │ [0mReadingList: PASSED — 6 of 6
+[2m │ [0m
+[2m │ [0m  st-001  MET       bin/test.sh:1-16 is a `#!/bin/sh` script with `set -eu` that runs `.venv/bin/python -m pytest -q` and exits with pytest's status; governed gate full: PASS, return_code 0, stdout '77 passed in 0.23s'; tests/test_foundation.py:82-88 checks `sh -n bin/test.sh` and passes
+[2m │ [0m  st-002  MET       app_server/routes.py:19-29 POST /books validates, calls services.create_book, returns 201 with id/title/author; app_server/routes.py:32-36 GET /books returns every stored row; probe: POST add returned 201 {"id":1,"title":"Probe T","author":"Probe A"}; GET list returned 200 containing that book; st-002 listed=True; caveat: against a fresh database file that has no books table, the same POST returns 500, because create_app() calls open_database, which does not initialize the schema (persistence/__init__.py:11-24 is never called from app code)
+[2m │ [0m  st-003  MET       persistence/sqlite.py and generated SCHEMA: list operation FEATURE-BOOKS-002 has order=(('id','asc'),); app_server/services.py:44-46 list_books returns the store's list order; probe: st-003 order_ok=True for two sequentially added books; tests/test_book_list.py:67-84 covers insertion order and ascending id order; passed in the gate
+[2m │ [0m  st-004  MET       app_server/routes.py:39-48 DELETE returns 204 on success and 404 with an error body for a missing id; probe: DELETE returned 204 ''; subsequent list read showed st-004 absent=True; tests/test_book_remove.py:57-61 and 93-98 cover absence on the next read; passed in the gate
+[2m │ [0m  st-005  MET       app_server/services.py:21-32 validate_book raises BookValidationError with reason 'title must not be empty' / 'author must not be empty'; app_server/services.py:40 validates before db.books.create, so nothing is stored on rejection; probe: {"title":"","author":"A"} -> 400 {"error":"title must not be empty"}; {"title":"T","author":""} -> 400 {"error":"author must not be empty"}; {"title":"  ","author":"A"} -> 400 {"error":"title must not be empty"}; tests/test_book_validation.py:32-92 covers the rejection paths and the not-stored check; passed in the gate
+[2m │ [0m  st-006  MET       adding a book: tests/test_book_entry.py (201 response, stored round trip); listing in order added: tests/test_book_list.py:67-84; removing a book: tests/test_book_remove.py:43-98; rejecting an empty title or author: tests/test_book_validation.py:32-75; governed gate full: PASS, 77 passed
+[2m │ [0m
+[2m │ [0mScorecard: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList/SCORECARD.md
+[2m │ [0mEvidence: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList/evidence/score-release.json
+[32m── DRYDOCK SCORE RELEASE READINGLIST ───────────────────────────────────────────── OK   29.3s ──[0m
+
+[32m╭─ UAT PASSED: ReadingList ─────────────────────────────────╮[0m
+[32m│ Run: 20261224.215845 | Execution: PASS | Acceptance: PASS │[0m
+[32m│ Verdict: expected PASSED, observed PASSED                 │[0m
+[32m╰───────────────────────────────────────────────────────────╯[0m

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/tests/test_book_validation.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/tests/test_book_validation.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/tests/test_book_validation.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Book validation: POST /books rejects an empty or whitespace-only title or author, stores nothing, and reports why.&quot;&quot;&quot;
+
+import pytest
+
+from app_server.services import BookValidationError, create_book, validate_book
+from app_server.testing import web_client
+from persistence.testing import committed_session, db_session
+
+
+@pytest.fixture
+def created_ids():
+    &quot;&quot;&quot;Collect ids created through the route and delete exactly those rows afterwards.&quot;&quot;&quot;
+    ids: list[int] = []
+    yield ids
+    with committed_session() as db:
+        for book_id in ids:
+            db.books.delete(id=book_id)
+
+
+def _post(client, payload):
+    return client.post(&quot;/books&quot;, json=payload)
+
+
+def _stored_count():
+    with committed_session() as db:
+        return len(db.books.list())
+
+
+# --- route: rejected submissions ----------------------------------------------
+
+
+def test_empty_title_returns_400(created_ids):
+    response = _post(web_client(), {&quot;title&quot;: &quot;&quot;, &quot;author&quot;: &quot;Some Author&quot;})
+    assert response.status_code == 400
+
+
+def test_empty_title_body_has_non_empty_error_string():
+    body = _post(web_client(), {&quot;title&quot;: &quot;&quot;, &quot;author&quot;: &quot;Some Author&quot;}).get_json()
+    assert isinstance(body[&quot;error&quot;], str)
+    assert body[&quot;error&quot;] != &quot;&quot;
+
+
+def test_empty_author_returns_400():
+    response = _post(web_client(), {&quot;title&quot;: &quot;Some Title&quot;, &quot;author&quot;: &quot;&quot;})
+    assert response.status_code == 400
+
+
+def test_empty_author_body_has_non_empty_error_string():
+    body = _post(web_client(), {&quot;title&quot;: &quot;Some Title&quot;, &quot;author&quot;: &quot;&quot;}).get_json()
+    assert isinstance(body[&quot;error&quot;], str)
+    assert body[&quot;error&quot;] != &quot;&quot;
+
+
+def test_whitespace_only_title_is_rejected():
+    response = _post(web_client(), {&quot;title&quot;: &quot;   \t &quot;, &quot;author&quot;: &quot;Some Author&quot;})
+    assert response.status_code == 400
+    assert response.get_json()[&quot;error&quot;] != &quot;&quot;
+
+
+def test_whitespace_only_author_is_rejected():
+    response = _post(web_client(), {&quot;title&quot;: &quot;Some Title&quot;, &quot;author&quot;: &quot;   &quot;})
+    assert response.status_code == 400
+    assert response.get_json()[&quot;error&quot;] != &quot;&quot;
+
+
+def test_missing_title_key_is_rejected():
+    response = _post(web_client(), {&quot;author&quot;: &quot;Some Author&quot;})
+    assert response.status_code == 400
+    assert response.get_json()[&quot;error&quot;] != &quot;&quot;
+
+
+def test_missing_author_key_is_rejected():
+    response = _post(web_client(), {&quot;title&quot;: &quot;Some Title&quot;})
+    assert response.status_code == 400
+    assert response.get_json()[&quot;error&quot;] != &quot;&quot;
+
+
+def test_non_object_body_is_rejected():
+    response = web_client().post(&quot;/books&quot;, data=&quot;not json&quot;, content_type=&quot;text/plain&quot;)
+    assert response.status_code == 400
+
+
+def test_non_string_title_is_rejected():
+    response = _post(web_client(), {&quot;title&quot;: 42, &quot;author&quot;: &quot;Some Author&quot;})
+    assert response.status_code == 400
+
+
+def test_rejected_submission_is_not_stored():
+    before = _stored_count()
+    _post(web_client(), {&quot;title&quot;: &quot;&quot;, &quot;author&quot;: &quot;Some Author&quot;})
+    _post(web_client(), {&quot;title&quot;: &quot;Some Title&quot;, &quot;author&quot;: &quot;   &quot;})
+    assert _stored_count() == before
+
+
+# --- route: valid submissions still accepted ----------------------------------
+
+
+def test_valid_submission_still_returns_201(created_ids):
+    response = _post(web_client(), {&quot;title&quot;: &quot;Valid Title&quot;, &quot;author&quot;: &quot;Valid Author&quot;})
+    created_ids.append(response.get_json()[&quot;id&quot;])
+    assert response.status_code == 201
+
+
+def test_title_with_surrounding_spaces_is_accepted_and_stored_as_submitted(created_ids):
+    response = _post(web_client(), {&quot;title&quot;: &quot;  Padded Title  &quot;, &quot;author&quot;: &quot;Padded Author&quot;})
+    assert response.status_code == 201
+    body = response.get_json()
+    created_ids.append(body[&quot;id&quot;])
+    assert body[&quot;title&quot;] == &quot;  Padded Title  &quot;
+
+
+# --- service: validate_book ---------------------------------------------------
+
+
+def test_validate_book_accepts_non_empty_values():
+    assert validate_book(&quot;Title&quot;, &quot;Author&quot;) is None
+
+
+def test_validate_book_reports_empty_title_reason():
+    with pytest.raises(BookValidationError) as excinfo:
+        validate_book(&quot;&quot;, &quot;Author&quot;)
+    assert excinfo.value.reason != &quot;&quot;
+
+
+def test_validate_book_reports_empty_author_reason():
+    with pytest.raises(BookValidationError) as excinfo:
+        validate_book(&quot;Title&quot;, &quot;&quot;)
+    assert excinfo.value.reason != &quot;&quot;
+
+
+def test_validate_book_checks_title_before_author():
+    with pytest.raises(BookValidationError) as excinfo:
+        validate_book(&quot;&quot;, &quot;&quot;)
+    assert &quot;title&quot; in excinfo.value.reason
+
+
+def test_validate_book_error_is_a_value_error():
+    with pytest.raises(ValueError):
+        validate_book(&quot; &quot;, &quot;Author&quot;)
+
+
+# --- service: create_book does not reach the store when rejecting -------------
+
+
+def test_create_book_service_rejects_empty_title_without_storing():
+    with db_session() as db:
+        before = len(db.books.list())
+        with pytest.raises(BookValidationError):
+            create_book(db, title=&quot;&quot;, author=&quot;Author&quot;)
+        assert len(db.books.list()) == before
+
+
+def test_create_book_service_rejects_whitespace_author_without_storing():
+    with db_session() as db:
+        before = len(db.books.list())
+        with pytest.raises(BookValidationError):
+            create_book(db, title=&quot;Title&quot;, author=&quot;  \n &quot;)
+        assert len(db.books.list()) == before
+</pre></article>
+</main>
+</body>
+</html>

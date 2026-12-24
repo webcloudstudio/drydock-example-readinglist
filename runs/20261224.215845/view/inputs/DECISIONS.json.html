@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>inputs/DECISIONS.json</title>
+<link rel="stylesheet" href="../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>inputs/DECISIONS.json</h1><div class="filenav"><a href="../../index.html">&larr; Report</a><a href="../../inputs/DECISIONS.json">Raw file</a></div></header>
+<article class="doc"><pre>[
+  {
+    &quot;id&quot;: &quot;Q-001&quot;,
+    &quot;type&quot;: &quot;choice&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;DATABASE.md&quot;,
+    &quot;story&quot;: &quot;database&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Persistence engine&quot;,
+    &quot;description&quot;: &quot;The source names no database. TECHNOLOGY_STACK.md selects SQLite.&quot;,
+    &quot;options&quot;: [
+      {
+        &quot;value&quot;: &quot;sqlite&quot;,
+        &quot;label&quot;: &quot;SQLite&quot;
+      },
+      {
+        &quot;value&quot;: &quot;postgres&quot;,
+        &quot;label&quot;: &quot;PostgreSQL&quot;
+      }
+    ],
+    &quot;system_choice&quot;: &quot;sqlite&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-002&quot;,
+    &quot;type&quot;: &quot;choice&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;foundation&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Web framework&quot;,
+    &quot;description&quot;: &quot;The source is silent on a framework. TECHNOLOGY_STACK.md lists Flask.&quot;,
+    &quot;options&quot;: [
+      {
+        &quot;value&quot;: &quot;flask&quot;,
+        &quot;label&quot;: &quot;Flask&quot;
+      },
+      {
+        &quot;value&quot;: &quot;fastapi&quot;,
+        &quot;label&quot;: &quot;FastAPI&quot;
+      }
+    ],
+    &quot;system_choice&quot;: &quot;flask&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-004&quot;,
+    &quot;type&quot;: &quot;choice&quot;,
+    &quot;severity&quot;: &quot;material&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-BookValidation.md&quot;,
+    &quot;story&quot;: &quot;book-reject-empty&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Rejection response contract&quot;,
+    &quot;description&quot;: &quot;The source requires rejection with a clear error message but states no status code.&quot;,
+    &quot;options&quot;: [
+      {
+        &quot;value&quot;: &quot;http-400-json&quot;,
+        &quot;label&quot;: &quot;HTTP 400 with JSON error field&quot;
+      }
+    ],
+    &quot;system_choice&quot;: &quot;http-400-json&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-architecture.md-create_app-does-not-open-the-persistence-store-yet&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;material&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;create_app does not open the persistence store yet&quot;,
+    &quot;description&quot;: &quot;ARCHITECTURE.md says create_app should open the store with open_database(dsn) and store it in app.extensions. The generated persistence package (from DATABASE.md) is not on disk and this block&#x27;s build instructions do not list it, so I left create_app as a plain Flask factory. Wiring the store belongs with the persistence story. Is that acceptable, or should it change on replan?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;ARCHITECTURE.md says create_app should open the store with open_database(dsn) and store it in app.extensions. The generated persistence package (from DATABASE.md) is not on disk and this block&#x27;s build instructions do not list it, so I left create_app as a plain Flask factory. Wiring the store belongs with the persistence story. Is that acceptable, or should it change on replan?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-bookentry.md-malformed-or-incomplete-submissions&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-BookEntry.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Malformed or incomplete submissions&quot;,
+    &quot;description&quot;: &quot;Non-object JSON bodies are treated as empty and missing title/author are passed through as None. I did not add 400 responses because FEATURE-BookValidation owns rejection. The NOT NULL constraint then makes the store raise, which surfaces as a 500 outside TESTING. Is that acceptable until the validation block lands, or should a minimal 400 be added now?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Non-object JSON bodies are treated as empty and missing title/author are passed through as None. I did not add 400 responses because FEATURE-BookValidation owns rejection. The NOT NULL constraint then makes the store raise, which surfaces as a 500 outside TESTING. Is that acceptable until the validation block lands, or should a minimal 400 be added now?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-bookvalidation.md-non-string-title-or-author&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-BookValidation.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Non-string title or author&quot;,
+    &quot;description&quot;: &quot;The spec covers empty, whitespace-only, and missing values. I also reject non-string values (for example 42) with 400 and reason &#x27;must be a string&#x27;, because they are not valid submissions. Is that acceptable, or should non-strings be coerced or handled differently on replan?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;The spec covers empty, whitespace-only, and missing values. I also reject non-string values (for example 42) with 400 and reason &#x27;must be a string&#x27;, because they are not valid submissions. Is that acceptable, or should non-strings be coerced or handled differently on replan?&quot;
+  }
+]
+</pre></article>
+</main>
+</body>
+</html>

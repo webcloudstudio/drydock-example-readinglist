@@ -1,0 +1,161 @@
+{
+  "blueprints": {
+    "11a0a6a8-5e51-441a-981f-1e1ace68bb7c": {
+      "core_id": "11a0a6a8-5e51-441a-981f-1e1ace68bb7c",
+      "lifecycle": "Active",
+      "path": "blueprint/DATABASE.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "64afaefce5521e050af826ae1e262152f8ba418454703472abbbca874795194e"
+    },
+    "144cd419-0240-4513-9dbc-5ad101e42ae0": {
+      "core_id": "144cd419-0240-4513-9dbc-5ad101e42ae0",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-BookRemove.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "94828b37cfebcc7bec4678a2ba55c1dff9b6a74290cc5cdd2bed667a8f14655f"
+    },
+    "3d30d319-fc60-44fe-be31-9ef9dd1083f4": {
+      "core_id": "3d30d319-fc60-44fe-be31-9ef9dd1083f4",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-BookValidation.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "a9247b3af9af83751fab889ce3d56a8a695619a73edd0e344b75c07c7a0467e4"
+    },
+    "49d6c402-cf3f-44f8-9c59-44dd12e4f923": {
+      "core_id": "49d6c402-cf3f-44f8-9c59-44dd12e4f923",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-AutomatedTests.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "aa4bc8148ca1bd91f0c34f35cb6481b375741e263365908c342ee6a5bfc90e05"
+    },
+    "68344fc5-5909-4104-8a93-021ca65dde3a": {
+      "core_id": "68344fc5-5909-4104-8a93-021ca65dde3a",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-BookEntry.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "aab55666fd72788fdfda6420ed06bae388f44719da6664a355af895b95b91405"
+    },
+    "92bed993-53ce-4206-a167-e8348b515620": {
+      "core_id": "92bed993-53ce-4206-a167-e8348b515620",
+      "lifecycle": "Active",
+      "path": "blueprint/ARCHITECTURE.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "1471cd54c7598a2073d18905cf249b5e47c2bb1a37c19877f4a4db0ce9fbfa0d"
+    },
+    "98970897-ff37-45f0-a2ea-d10ca5b14fd3": {
+      "core_id": "98970897-ff37-45f0-a2ea-d10ca5b14fd3",
+      "lifecycle": "Active",
+      "path": "blueprint/VERIFICATION.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "22f473803a61b13762dc704690b7f9943fc11dacfe1230ea5d9e7eb38bf4ff39"
+    },
+    "9f4fa1e6-3c97-43a7-9a66-c9fbcfff63da": {
+      "core_id": "9f4fa1e6-3c97-43a7-9a66-c9fbcfff63da",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-BookList.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "90aac191052f3b71937a000e471e0a39ee5ea2b885c1d131289bd2a67bf337d2"
+    }
+  },
+  "ownership": {
+    "11a0a6a8-5e51-441a-981f-1e1ace68bb7c": {
+      "consumes": [],
+      "description": "Persistence store and typed repository interfaces for the ReadingList reading list.",
+      "path": "blueprint/DATABASE.md",
+      "provides": [
+        "books.create",
+        "books.delete",
+        "books.list"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "144cd419-0240-4513-9dbc-5ad101e42ae0": {
+      "consumes": [],
+      "description": "A reader removes a book so it is omitted from the next read of the reading list.",
+      "path": "blueprint/FEATURE-BookRemove.md",
+      "provides": [
+        "DELETE /books/{id}"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "3d30d319-fc60-44fe-be31-9ef9dd1083f4": {
+      "consumes": [],
+      "description": "A submission with an empty or whitespace-only title or author is rejected with a reason and is not stored.",
+      "path": "blueprint/FEATURE-BookValidation.md",
+      "provides": [
+        "validation of POST /books"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "49d6c402-cf3f-44f8-9c59-44dd12e4f923": {
+      "consumes": [],
+      "description": "Pytest suite covering adding listing removing and rejecting books.",
+      "path": "blueprint/FEATURE-AutomatedTests.md",
+      "provides": [
+        "pytest suite"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "68344fc5-5909-4104-8a93-021ca65dde3a": {
+      "consumes": [],
+      "description": "A reader adds a book with a title and an author and sees it stored.",
+      "path": "blueprint/FEATURE-BookEntry.md",
+      "provides": [
+        "POST /books"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "92bed993-53ce-4206-a167-e8348b515620": {
+      "consumes": [],
+      "description": "Project foundation for the ReadingList web application: environment Flask application factory persistence boundary and POSIX test runner.",
+      "path": "blueprint/ARCHITECTURE.md",
+      "provides": [
+        "create_app"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "98970897-ff37-45f0-a2ea-d10ca5b14fd3": {
+      "consumes": [],
+      "description": "Run the complete automated suite as the release gate through bin/test.sh.",
+      "path": "blueprint/VERIFICATION.md",
+      "provides": [
+        "bin/test.sh"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "9f4fa1e6-3c97-43a7-9a66-c9fbcfff63da": {
+      "consumes": [],
+      "description": "A reader views the reading list with books in the order they were added.",
+      "path": "blueprint/FEATURE-BookList.md",
+      "provides": [
+        "GET /books"
+      ],
+      "revision": 1,
+      "routes": []
+    }
+  },
+  "schema_version": 1
+}

@@ -1,0 +1,94 @@
+Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+Build: ReadingList
+scope: entire project
+frontier: foundation
+git: baseline application a216eee159fa
+git: baseline ReadingList 70cd4eccc7aa
+
+BLOCK block-1  name="Block 1 · Foundational"  calls_max=7
+  story=foundation  "Establish the project tree, Python environment, dependency manifest, Flask app factory, and bin/test.sh runner stub."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-1 | python.md, ARCHITECTURE.md | call=1 | app=74f4258ace6a target=b18ef24dd583
+    result=ok  rc=0  execution=20261224.220124.164Z-ede5e7df
+    status  3/3 checks passed
+      story=foundation  3/3 checks passed
+        check=84e5ece4-c0c7-54af-b236-a154c81cc304  PASS
+        check=71c185bf-969e-5df2-9c93-c86b8740a05a  PASS
+        check=119f0216-6395-5cf5-b730-6bf39d0cd82c  PASS
+git: block-1 | python.md, ARCHITECTURE.md | call=1 | app=unchanged target=1402db4f0677
+
+  DONE  story=foundation  state=closed/implemented  execution=20261224.220124.164Z-ede5e7df  elapsed=1m19s
+git: block-1 | python.md, ARCHITECTURE.md | step_completed | app=unchanged target=4843766e3a32
+
+  DONE  story=database  state=closed/implemented  elapsed=1.0s
+git: block-2 | DATABASE.md | step_completed | app=c30136bb6b83 target=c100d5e7f1db
+
+BLOCK block-3  name="Block 3 · Feature"  calls_max=7
+  story=book-entry  "Let a reader add a book with a title and author and see it in the list."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-3 | FEATURE-BookEntry.md | call=1 | app=1b67db175cd1 target=2f1c549873e5
+    result=ok  rc=0  execution=20261224.220245.792Z-ac311adb
+    status  2/2 checks passed
+      story=book-entry  2/2 checks passed
+        check=52a5f4a2-6394-5e10-815b-1bd55f3c28a2  PASS
+        check=5d1d5587-65c3-5731-83f1-d7deb6e77e28  PASS
+git: block-3 | FEATURE-BookEntry.md | call=1 | app=unchanged target=d33550823200
+
+  DONE  story=book-entry  state=closed/implemented  execution=20261224.220245.792Z-ac311adb  elapsed=1m09s
+git: block-3 | FEATURE-BookEntry.md | step_completed | app=unchanged target=418f498f9323
+
+BLOCK block-4  name="Block 4 · Service"  calls_max=7
+  story=book-reject-empty  "Reject a submission whose title or author is empty, reporting the reason."
+  story=book-list  "Show the reading list in the order books were added."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-4 | FEATURE-BookValidation.md, FEATURE-BookList.md | call=1 | app=fce761037cec target=2dde3ba7133c
+    result=ok  rc=0  execution=20261224.220358.573Z-72755cdc
+    status  7/7 checks passed
+      story=book-reject-empty  4/4 checks passed
+        check=84798d5c-f781-586c-a2fc-411da210ffb9  PASS
+        check=22200ef6-e240-5995-b8fd-d9cd7a6227f3  PASS
+        check=d77b2e42-41f3-5ba6-aaee-35a2d624f5c1  PASS
+        check=84f9820d-10b8-52fc-91ae-b60c6f0a05b8  PASS
+      story=book-list  3/3 checks passed
+        check=2b6acef8-9d9d-5099-b835-bcea50247efc  PASS
+        check=2ec70fab-3876-5312-bbad-87461a03df31  PASS
+        check=0f5baa37-9986-53a9-a2d1-fd877fe0f766  PASS
+git: block-4 | FEATURE-BookValidation.md, FEATURE-BookList.md | call=1 | app=unchanged target=a1a413b53a6b
+
+  DONE  story=book-reject-empty  state=closed/implemented  execution=20261224.220358.573Z-72755cdc  elapsed=1m13s
+git: block-4 | FEATURE-BookValidation.md, FEATURE-BookList.md | step_completed | app=unchanged target=ed2919b1d618
+
+BLOCK block-5  name="Block 5 · Service"  calls_max=7
+  story=book-remove  "Let a reader remove a book so it is omitted from the next read."
+
+  [call 1/7]  kind=initial  llm=claude/haiku
+git: block-5 | FEATURE-BookRemove.md | call=1 | app=54696d766e37 target=800d73b27ec0
+    result=ok  rc=0  execution=20261224.220509.017Z-4920662a
+    status  3/3 checks passed
+      story=book-remove  3/3 checks passed
+        check=bd5bdee2-8061-5bad-a520-78fe95b050bc  PASS
+        check=f1d6b581-8cc9-50d3-bd17-e4e8afa13678  PASS
+        check=440b4b97-927d-5fab-8556-c16dad17d201  PASS
+git: block-5 | FEATURE-BookRemove.md | call=1 | app=unchanged target=1fe54702783d
+
+  DONE  story=book-remove  state=closed/implemented  execution=20261224.220509.017Z-4920662a  elapsed=57.1s
+git: block-5 | FEATURE-BookRemove.md | step_completed | app=unchanged target=13add8c103e4
+git: block-6 | FEATURE-AutomatedTests.md | presatisfied | app=unchanged target=5c2507ed6dfa
+
+  DONE  story=automated-tests  state=closed/implemented  elapsed=3.9s
+git: block-6 | FEATURE-AutomatedTests.md | step_completed | app=unchanged target=9027db299ac0
+git: block-7 | VERIFICATION.md | presatisfied | app=unchanged target=23fece6c6c5b
+
+  DONE  story=terminal-gate  state=closed/implemented  elapsed=3.7s
+git: block-7 | VERIFICATION.md | step_completed | app=unchanged target=65446b22713e
+git: build complete application 2bd083ad733a
+git: build complete ReadingList 59a067bf67a5
+cleanup: removed 1 temporary build working copy
+
+result: 8 built, 0 failed, 0 unchanged
+elapsed: 4 minutes 50 seconds
+time: agent 4m15s (4 calls) · checks 29s (22 runs, 61 checks) · other 6s
+Target - committed project workspace git store

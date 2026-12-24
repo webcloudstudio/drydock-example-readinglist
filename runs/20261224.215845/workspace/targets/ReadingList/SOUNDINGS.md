@@ -1,0 +1,29 @@
+# Soundings
+
+Per-assertion acceptance board, one row per Blueprint Programmatic Acceptance check.
+`drydock plan` projects every assertion as `— UNVERIFIED`; `drydock score ac` sets the
+Status column from deterministic proof results. A rerun of `drydock plan` resets Status to
+`— UNVERIFIED`; rescore to refresh.
+
+| Status | Blueprint | AC Id | Text | Binding | Baseline | Previously Passed | Last Block | Evidence | Verified At |
+|---|---|---|---|---|---|---|---|---|---|
+| ✓ PASS | DATABASE.md | 0559ffc4-ced2-5bd8-8342-337e8b6ab154 | Creating a book returns it with the submitted title and author, and a separate list read returns the same book with those values. | yes | VALID product-missing | yes | block-2 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | DATABASE.md | 5a2cae4b-bb0e-5153-952b-f7bee7cc9e67 | Books created in sequence appear in the list in the order they were created, asserted only on the rows this criterion owns. | yes | VALID product-missing | yes | block-2 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | DATABASE.md | c8244059-588a-5e22-808a-1179fb41ea4c | Deleting a book by id returns that id, and a later list read no longer contains the book; a repeat delete of the same id finds nothing. | yes | VALID product-missing | yes | block-2 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | FEATURE-BookRemove.md | bd5bdee2-8061-5bad-a520-78fe95b050bc | Deleting an existing book responds 204 with an empty body. | yes | VALID baseline-red | yes | block-5 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | FEATURE-BookRemove.md | f1d6b581-8cc9-50d3-bd17-e4e8afa13678 | After a book is deleted, the next GET /books no longer contains its id. | yes | VALID baseline-red | yes | block-5 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | FEATURE-BookRemove.md | 440b4b97-927d-5fab-8556-c16dad17d201 | Deleting a book that was already removed responds 404 with an error field, so a missing id is never reported as success. | yes | VALID baseline-red | yes | block-5 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | FEATURE-BookValidation.md | 84798d5c-f781-586c-a2fc-411da210ffb9 | A submission with an empty title is rejected with status 400, a non-empty error field, and no stored book. | yes | VALID baseline-red | yes | block-4 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | FEATURE-BookValidation.md | 22200ef6-e240-5995-b8fd-d9cd7a6227f3 | A submission with an empty author is rejected with status 400, a non-empty error field, and no stored book. | yes | VALID baseline-red | yes | block-4 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | FEATURE-BookValidation.md | d77b2e42-41f3-5ba6-aaee-35a2d624f5c1 | A submission whose author is only whitespace is rejected with status 400 and is not stored. | yes | VALID baseline-red | yes | block-4 |  | 2026-12-24T22:06:15+00:00 |
+| ~ PREPASSED | FEATURE-BookValidation.md | 84f9820d-10b8-52fc-91ae-b60c6f0a05b8 | A submission with a non-empty title and author is still accepted with status 201, so validation never rejects a valid submission. | yes | VALID existing-behavior | yes | block-4 | green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work | 2026-12-24T22:06:15+00:00 |
+| ~ PREPASSED | FEATURE-AutomatedTests.md | d74dfe73-9783-54df-8745-db25b38d49e7 | The pytest suite is present at the application root and collects the behavior tests without executing any product code beyond import. | yes | VALID existing-behavior | yes | block-6 | green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | FEATURE-BookEntry.md | 52a5f4a2-6394-5e10-815b-1bd55f3c28a2 | Submitting a title and author to POST /books responds 201 with the stored book carrying the submitted title and author and an integer id. | yes | VALID baseline-red | yes | block-3 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | FEATURE-BookEntry.md | 5d1d5587-65c3-5731-83f1-d7deb6e77e28 | A book accepted by POST /books is read back from the store with the submitted title and author under the id the response returned. | yes | VALID baseline-red | yes | block-3 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | ARCHITECTURE.md | 84e5ece4-c0c7-54af-b236-a154c81cc304 | The application factory returns a Flask application instance. | yes | VALID product-missing | yes | block-1 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | ARCHITECTURE.md | 71c185bf-969e-5df2-9c93-c86b8740a05a | The shared testing helper returns a client that exposes request methods for the application. | yes | VALID product-missing | yes | block-1 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | ARCHITECTURE.md | 119f0216-6395-5cf5-b730-6bf39d0cd82c | The test runner is a valid POSIX sh script at the application root. | yes | VALID baseline-red | yes | block-1 |  | 2026-12-24T22:06:15+00:00 |
+| ~ PREPASSED | VERIFICATION.md | ae7a081a-c7fa-537b-88c4-a85d6a97e979 | The complete automated suite run through bin/test.sh exits zero only when every test passes. | yes | VALID existing-behavior | yes | block-7 | green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | FEATURE-BookList.md | 2b6acef8-9d9d-5099-b835-bcea50247efc | GET /books responds 200 with a JSON array. | yes | VALID baseline-red | yes | block-4 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | FEATURE-BookList.md | 2ec70fab-3876-5312-bbad-87461a03df31 | Two books added in sequence appear in GET /books in the order they were added, and the full list is in ascending id order. | yes | VALID baseline-red | yes | block-4 |  | 2026-12-24T22:06:15+00:00 |
+| ✓ PASS | FEATURE-BookList.md | 0f5baa37-9986-53a9-a2d1-fd877fe0f766 | A book in GET /books carries the title and author it was stored with. | yes | VALID baseline-red | yes | block-4 |  | 2026-12-24T22:06:15+00:00 |

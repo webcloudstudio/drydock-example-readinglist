@@ -1,0 +1,54 @@
+Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+
+Acceptance verification: ReadingList  (2026-12-24T22:06:15+00:00)
+  PASS 17   FAIL 0   UNVERIFIED 0   PREPASSED 3   (20 AC)
+  Recorded passing commit 2bd083ad733a for Refit
+
+  ✓ PASS        0559ffc4-ced2-5bd8-8342-337e8b6ab154  database           DATABASE.md
+  ✓ PASS        5a2cae4b-bb0e-5153-952b-f7bee7cc9e67  database           DATABASE.md
+  ✓ PASS        c8244059-588a-5e22-808a-1179fb41ea4c  database           DATABASE.md
+  ✓ PASS        bd5bdee2-8061-5bad-a520-78fe95b050bc  book-remove        FEATURE-BookRemove.md
+  ✓ PASS        f1d6b581-8cc9-50d3-bd17-e4e8afa13678  book-remove        FEATURE-BookRemove.md
+  ✓ PASS        440b4b97-927d-5fab-8556-c16dad17d201  book-remove        FEATURE-BookRemove.md
+  ✓ PASS        84798d5c-f781-586c-a2fc-411da210ffb9  book-reject-empty  FEATURE-BookValidation.md
+  ✓ PASS        22200ef6-e240-5995-b8fd-d9cd7a6227f3  book-reject-empty  FEATURE-BookValidation.md
+  ✓ PASS        d77b2e42-41f3-5ba6-aaee-35a2d624f5c1  book-reject-empty  FEATURE-BookValidation.md
+  ~ PREPASSED   84f9820d-10b8-52fc-91ae-b60c6f0a05b8  book-reject-empty  FEATURE-BookValidation.md
+  ~ PREPASSED   d74dfe73-9783-54df-8745-db25b38d49e7  automated-tests    FEATURE-AutomatedTests.md
+  ✓ PASS        52a5f4a2-6394-5e10-815b-1bd55f3c28a2  book-entry         FEATURE-BookEntry.md
+  ✓ PASS        5d1d5587-65c3-5731-83f1-d7deb6e77e28  book-entry         FEATURE-BookEntry.md
+  ✓ PASS        84e5ece4-c0c7-54af-b236-a154c81cc304  foundation         ARCHITECTURE.md
+  ✓ PASS        71c185bf-969e-5df2-9c93-c86b8740a05a  foundation         ARCHITECTURE.md
+  ✓ PASS        119f0216-6395-5cf5-b730-6bf39d0cd82c  foundation         ARCHITECTURE.md
+  ~ PREPASSED   ae7a081a-c7fa-537b-88c4-a85d6a97e979  terminal-gate      VERIFICATION.md
+  ✓ PASS        2b6acef8-9d9d-5099-b835-bcea50247efc  book-list          FEATURE-BookList.md
+  ✓ PASS        2ec70fab-3876-5312-bbad-87461a03df31  book-list          FEATURE-BookList.md
+  ✓ PASS        0f5baa37-9986-53a9-a2d1-fd877fe0f766  book-list          FEATURE-BookList.md
+
+  ~ PREPASSED   84f9820d-10b8-52fc-91ae-b60c6f0a05b8
+        intent: A submission with a non-empty title and author is still accepted with status 201, so validation never rejects a valid submission.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   d74dfe73-9783-54df-8745-db25b38d49e7
+        intent: The pytest suite is present at the application root and collects the behavior tests without executing any product code beyond import.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  ~ PREPASSED   ae7a081a-c7fa-537b-88c4-a85d6a97e979
+        intent: The complete automated suite run through bin/test.sh exits zero only when every test passes.
+        green at this block's baseline too, before its code existed — confirm the criterion exercises the story's work
+
+  Run `drydock score ac ReadingList --full` for untruncated output per failure.
+
+
+  Proof coverage: 17 of 20 criteria are proof — green here, and observed red before the work that turned them green.
+    3 are not. Each names a story whose acceptance did not test it.
+
+    PREPASSED  84f9820d-10b8-52fc-91ae-b60c6f0a05b8  book-reject-empty  FEATURE-BookValidation.md
+               green before its block built
+    PREPASSED  d74dfe73-9783-54df-8745-db25b38d49e7  automated-tests  FEATURE-AutomatedTests.md
+               green before its block built
+    PREPASSED  ae7a081a-c7fa-537b-88c4-a85d6a97e979  terminal-gate  VERIFICATION.md
+               green before its block built
+
+Soundings: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList/SOUNDINGS.md
+Target - committed project workspace git store

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/score-release.json</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/score-release.json</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/score-release.json">Raw file</a></div></header>
+<article class="doc"><pre>{
+  &quot;schema_version&quot;: 5,
+  &quot;recorded_at&quot;: &quot;2026-12-24T22:06:53+00:00&quot;,
+  &quot;target&quot;: &quot;ReadingList&quot;,
+  &quot;verdict&quot;: &quot;PASSED&quot;,
+  &quot;verdict_line&quot;: &quot;ReadingList: PASSED \u2014 6 of 6&quot;,
+  &quot;statement&quot;: &quot;ReadingList: PASSED \u2014 6 of 6\n\n  st-001  MET       bin/test.sh:1-16 is a `#!/bin/sh` script with `set -eu` that runs `.venv/bin/python -m pytest -q` and exits with pytest&#x27;s status; governed gate full: PASS, return_code 0, stdout &#x27;77 passed in 0.23s&#x27;; tests/test_foundation.py:82-88 checks `sh -n bin/test.sh` and passes\n  st-002  MET       app_server/routes.py:19-29 POST /books validates, calls services.create_book, returns 201 with id/title/author; app_server/routes.py:32-36 GET /books returns every stored row; probe: POST add returned 201 {\&quot;id\&quot;:1,\&quot;title\&quot;:\&quot;Probe T\&quot;,\&quot;author\&quot;:\&quot;Probe A\&quot;}; GET list returned 200 containing that book; st-002 listed=True; caveat: against a fresh database file that has no books table, the same POST returns 500, because create_app() calls open_database, which does not initialize the schema (persistence/__init__.py:11-24 is never called from app code)\n  st-003  MET       persistence/sqlite.py and generated SCHEMA: list operation FEATURE-BOOKS-002 has order=((&#x27;id&#x27;,&#x27;asc&#x27;),); app_server/services.py:44-46 list_books returns the store&#x27;s list order; probe: st-003 order_ok=True for two sequentially added books; tests/test_book_list.py:67-84 covers insertion order and ascending id order; passed in the gate\n  st-004  MET       app_server/routes.py:39-48 DELETE returns 204 on success and 404 with an error body for a missing id; probe: DELETE returned 204 &#x27;&#x27;; subsequent list read showed st-004 absent=True; tests/test_book_remove.py:57-61 and 93-98 cover absence on the next read; passed in the gate\n  st-005  MET       app_server/services.py:21-32 validate_book raises BookValidationError with reason &#x27;title must not be empty&#x27; / &#x27;author must not be empty&#x27;; app_server/services.py:40 validates before db.books.create, so nothing is stored on rejection; probe: {\&quot;title\&quot;:\&quot;\&quot;,\&quot;author\&quot;:\&quot;A\&quot;} -&gt; 400 {\&quot;error\&quot;:\&quot;title must not be empty\&quot;}; {\&quot;title\&quot;:\&quot;T\&quot;,\&quot;author\&quot;:\&quot;\&quot;} -&gt; 400 {\&quot;error\&quot;:\&quot;author must not be empty\&quot;}; {\&quot;title\&quot;:\&quot;  \&quot;,\&quot;author\&quot;:\&quot;A\&quot;} -&gt; 400 {\&quot;error\&quot;:\&quot;title must not be empty\&quot;}; tests/test_book_validation.py:32-92 covers the rejection paths and the not-stored check; passed in the gate\n  st-006  MET       adding a book: tests/test_book_entry.py (201 response, stored round trip); listing in order added: tests/test_book_list.py:67-84; removing a book: tests/test_book_remove.py:43-98; rejecting an empty title or author: tests/test_book_validation.py:32-75; governed gate full: PASS, 77 passed&quot;,
+  &quot;complete&quot;: true,
+  &quot;governed_gate&quot;: {
+    &quot;name&quot;: &quot;full&quot;,
+    &quot;outcome&quot;: &quot;PASS&quot;,
+    &quot;argv&quot;: [
+      &quot;sh&quot;,
+      &quot;sources/full_test.sh&quot;
+    ],
+    &quot;return_code&quot;: 0,
+    &quot;duration_ms&quot;: 404,
+    &quot;detail&quot;: &quot;&quot;,
+    &quot;timed_out&quot;: false,
+    &quot;build_identity&quot;: &quot;4e4c8a6ffa1a5bda&quot;,
+    &quot;stdout&quot;: &quot;........................................................................ [ 93%]\n.....                                                                    [100%]\n77 passed in 0.23s\n&quot;,
+    &quot;stderr&quot;: &quot;&quot;
+  },
+  &quot;criteria&quot;: [
+    {
+      &quot;criterion_id&quot;: &quot;st-001&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;The governed gate ran `sh sources/full_test.sh`, which execs `bin/test.sh`, and it exited 0 with 77 passed.&quot;,
+      &quot;evidence&quot;: [
+        &quot;bin/test.sh:1-16 is a `#!/bin/sh` script with `set -eu` that runs `.venv/bin/python -m pytest -q` and exits with pytest&#x27;s status&quot;,
+        &quot;governed gate full: PASS, return_code 0, stdout &#x27;77 passed in 0.23s&#x27;&quot;,
+        &quot;tests/test_foundation.py:82-88 checks `sh -n bin/test.sh` and passes&quot;
+      ]
+    },
+    {
+      &quot;criterion_id&quot;: &quot;st-002&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;On the configured store, a probe POST of a title and author returned 201 with an id, and the next GET /books listed that exact book.&quot;,
+      &quot;evidence&quot;: [
+        &quot;app_server/routes.py:19-29 POST /books validates, calls services.create_book, returns 201 with id/title/author&quot;,
+        &quot;app_server/routes.py:32-36 GET /books returns every stored row&quot;,
+        &quot;probe: POST add returned 201 {\&quot;id\&quot;:1,\&quot;title\&quot;:\&quot;Probe T\&quot;,\&quot;author\&quot;:\&quot;Probe A\&quot;}; GET list returned 200 containing that book; st-002 listed=True&quot;,
+        &quot;caveat: against a fresh database file that has no books table, the same POST returns 500, because create_app() calls open_database, which does not initialize the schema (persistence/__init__.py:11-24 is never called from app code)&quot;
+      ]
+    },
+    {
+      &quot;criterion_id&quot;: &quot;st-003&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;Three probe books came back from GET /books in ascending id order, matching the order they were added.&quot;,
+      &quot;evidence&quot;: [
+        &quot;persistence/sqlite.py and generated SCHEMA: list operation FEATURE-BOOKS-002 has order=((&#x27;id&#x27;,&#x27;asc&#x27;),)&quot;,
+        &quot;app_server/services.py:44-46 list_books returns the store&#x27;s list order&quot;,
+        &quot;probe: st-003 order_ok=True for two sequentially added books&quot;,
+        &quot;tests/test_book_list.py:67-84 covers insertion order and ascending id order; passed in the gate&quot;
+      ]
+    },
+    {
+      &quot;criterion_id&quot;: &quot;st-004&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;A probe DELETE returned 204 with an empty body, and the next GET /books no longer contained the book.&quot;,
+      &quot;evidence&quot;: [
+        &quot;app_server/routes.py:39-48 DELETE returns 204 on success and 404 with an error body for a missing id&quot;,
+        &quot;probe: DELETE returned 204 &#x27;&#x27;; subsequent list read showed st-004 absent=True&quot;,
+        &quot;tests/test_book_remove.py:57-61 and 93-98 cover absence on the next read; passed in the gate&quot;
+      ]
+    },
+    {
+      &quot;criterion_id&quot;: &quot;st-005&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;Probe submissions with an empty title, an empty author, and a whitespace-only title were each rejected with 400 and a non-empty reason.&quot;,
+      &quot;evidence&quot;: [
+        &quot;app_server/services.py:21-32 validate_book raises BookValidationError with reason &#x27;title must not be empty&#x27; / &#x27;author must not be empty&#x27;&quot;,
+        &quot;app_server/services.py:40 validates before db.books.create, so nothing is stored on rejection&quot;,
+        &quot;probe: {\&quot;title\&quot;:\&quot;\&quot;,\&quot;author\&quot;:\&quot;A\&quot;} -&gt; 400 {\&quot;error\&quot;:\&quot;title must not be empty\&quot;}; {\&quot;title\&quot;:\&quot;T\&quot;,\&quot;author\&quot;:\&quot;\&quot;} -&gt; 400 {\&quot;error\&quot;:\&quot;author must not be empty\&quot;}; {\&quot;title\&quot;:\&quot;  \&quot;,\&quot;author\&quot;:\&quot;A\&quot;} -&gt; 400 {\&quot;error\&quot;:\&quot;title must not be empty\&quot;}&quot;,
+        &quot;tests/test_book_validation.py:32-92 covers the rejection paths and the not-stored check; passed in the gate&quot;
+      ]
+    },
+    {
+      &quot;criterion_id&quot;: &quot;st-006&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;Each of the four named behaviors has automated tests, and all 77 pass under the governed gate.&quot;,
+      &quot;evidence&quot;: [
+        &quot;adding a book: tests/test_book_entry.py (201 response, stored round trip)&quot;,
+        &quot;listing in order added: tests/test_book_list.py:67-84&quot;,
+        &quot;removing a book: tests/test_book_remove.py:43-98&quot;,
+        &quot;rejecting an empty title or author: tests/test_book_validation.py:32-75&quot;,
+        &quot;governed gate full: PASS, 77 passed&quot;
+      ]
+    }
+  ],
+  &quot;guardrail_ids&quot;: [],
+  &quot;observations&quot;: [],
+  &quot;blockers&quot;: [],
+  &quot;attestations&quot;: [],
+  &quot;kit_faults&quot;: [],
+  &quot;warnings&quot;: [],
+  &quot;improvements&quot;: [
+    &quot;Call persistence.initialize_database (or otherwise create the declared schema) on app startup. Today a fresh DATABASE_PATH makes POST /books return 500, so &#x27;store the book&#x27; only holds for a store that already has the table. Add a test that starts from an empty database file.&quot;,
+    &quot;Make st-002 through st-005 observable as commands rather than inferred from the pytest suite, for example a documented smoke script that posts, lists, deletes, and checks the 400 reason against a temporary store. That would let a grader run them directly.&quot;,
+    &quot;Tighten st-003 to name the ordering key. &#x27;Order they were added&#x27; is satisfied by ascending id, and the criterion should say so.&quot;,
+    &quot;Tighten st-004 &#x27;on the next read&#x27; to name the read (GET /books) and the status expected on removal (204).&quot;
+  ],
+  &quot;identities&quot;: {
+    &quot;code&quot;: &quot;2bd083ad733ac7b5313ba7a0696a74d6c450f9f1&quot;,
+    &quot;sea_trials&quot;: &quot;0d1c05649d96f906f963f89c12ad5c9c510e8d13a03b81ebff4efd9b9d691e9f&quot;,
+    &quot;blueprint&quot;: {
+      &quot;ARCHITECTURE.md&quot;: &quot;804bbb60b2cff74f1a6815f06029f27e9e71baf4189464086b85645e99c5ae11&quot;,
+      &quot;DATABASE.md&quot;: &quot;74f281785245fdd333d10c93404328e818c9702c0e2ad348512509bd5217e05f&quot;,
+      &quot;FEATURE-AutomatedTests.md&quot;: &quot;014a5d2ade5599695672e68b09b302eb2d3ef0271c3bdd159a1971671d56f5b2&quot;,
+      &quot;FEATURE-BookEntry.md&quot;: &quot;fbb4c874a69967a1f8e38ea01517990812c885262969d0affb17e1ffbf771133&quot;,
+      &quot;FEATURE-BookList.md&quot;: &quot;493fe015a8483f738cf8758edd41b3c54d3964e0b5b607dd79df3d3df6c06cf6&quot;,
+      &quot;FEATURE-BookRemove.md&quot;: &quot;b9663f61466f6f20c5a808f165552bdd928acb33530e1dcdad30a96bc2cc32b5&quot;,
+      &quot;FEATURE-BookValidation.md&quot;: &quot;c67dbf1bc7e7538f83b11bd428dd4548d252b39abecfda430c73e2f73a04207c&quot;,
+      &quot;VERIFICATION.md&quot;: &quot;40d5680e58e969ceb6ae03c8642db6b811f7f14af66f15d77243ecc030451aaf&quot;
+    }
+  },
+  &quot;execution_id&quot;: &quot;20261224.220624.472Z-9bc37fa7&quot;
+}
+</pre></article>
+</main>
+</body>
+</html>

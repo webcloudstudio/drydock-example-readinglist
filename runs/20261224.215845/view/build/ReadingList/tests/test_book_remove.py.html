@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/tests/test_book_remove.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/tests/test_book_remove.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/tests/test_book_remove.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Book remove: DELETE /books/{id} removes a book through db.books.delete and omits it from later reads.&quot;&quot;&quot;
+
+import pytest
+
+from app_server.services import delete_book
+from app_server.testing import web_client
+from persistence.schema import BooksDeleteOutput
+from persistence.testing import committed_session, db_session
+
+
+@pytest.fixture
+def created_ids():
+    &quot;&quot;&quot;Collect ids created through the route and delete any still present afterwards.&quot;&quot;&quot;
+    ids: list[int] = []
+    yield ids
+    with committed_session() as db:
+        for book_id in ids:
+            db.books.delete(id=book_id)
+
+
+def _post(client, title, author):
+    return client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author})
+
+
+def _create(client, created_ids, title, author=&quot;Remove Author&quot;):
+    book_id = _post(client, title, author).get_json()[&quot;id&quot;]
+    created_ids.append(book_id)
+    return book_id
+
+
+def _ids_in_list(client):
+    return [item[&quot;id&quot;] for item in client.get(&quot;/books&quot;).get_json()]
+
+
+def _stored_ids():
+    with committed_session() as db:
+        return [row.id for row in db.books.list()]
+
+
+# --- route: success ---------------------------------------------------------
+
+
+def test_delete_existing_book_returns_204(created_ids):
+    client = web_client()
+    book_id = _create(client, created_ids, &quot;Remove Status Title&quot;)
+    response = client.delete(f&quot;/books/{book_id}&quot;)
+    assert response.status_code == 204
+
+
+def test_delete_existing_book_returns_empty_body(created_ids):
+    client = web_client()
+    book_id = _create(client, created_ids, &quot;Remove Body Title&quot;)
+    response = client.delete(f&quot;/books/{book_id}&quot;)
+    assert response.data == b&quot;&quot;
+
+
+def test_deleted_book_is_absent_from_next_list_read(created_ids):
+    client = web_client()
+    book_id = _create(client, created_ids, &quot;Remove Absent Title&quot;)
+    client.delete(f&quot;/books/{book_id}&quot;)
+    assert book_id not in _ids_in_list(client)
+
+
+def test_deleted_book_is_absent_from_store(created_ids):
+    client = web_client()
+    book_id = _create(client, created_ids, &quot;Remove Store Title&quot;)
+    client.delete(f&quot;/books/{book_id}&quot;)
+    assert book_id not in _stored_ids()
+
+
+def test_delete_removes_only_the_named_book(created_ids):
+    client = web_client()
+    keep_first = _create(client, created_ids, &quot;Keep First&quot;)
+    target = _create(client, created_ids, &quot;Remove Target&quot;)
+    keep_second = _create(client, created_ids, &quot;Keep Second&quot;)
+    client.delete(f&quot;/books/{target}&quot;)
+    ids = _ids_in_list(client)
+    assert keep_first in ids
+    assert keep_second in ids
+    assert target not in ids
+
+
+def test_remaining_books_keep_insertion_order_after_a_removal(created_ids):
+    client = web_client()
+    first = _create(client, created_ids, &quot;Order Remain First&quot;)
+    middle = _create(client, created_ids, &quot;Order Remove Middle&quot;)
+    last = _create(client, created_ids, &quot;Order Remain Last&quot;)
+    client.delete(f&quot;/books/{middle}&quot;)
+    ids = _ids_in_list(client)
+    assert ids.index(first) &lt; ids.index(last)
+
+
+def test_removed_book_is_not_returned_by_a_later_list_read_after_repeat_reads(created_ids):
+    client = web_client()
+    book_id = _create(client, created_ids, &quot;Remove Repeat Reads&quot;)
+    client.delete(f&quot;/books/{book_id}&quot;)
+    assert book_id not in _ids_in_list(client)
+    assert book_id not in _ids_in_list(client)
+
+
+# --- route: missing id is never success ------------------------------------
+
+
+def test_repeat_delete_returns_404(created_ids):
+    client = web_client()
+    book_id = _create(client, created_ids, &quot;Remove Twice&quot;)
+    client.delete(f&quot;/books/{book_id}&quot;)
+    response = client.delete(f&quot;/books/{book_id}&quot;)
+    assert response.status_code == 404
+
+
+def test_repeat_delete_body_has_non_empty_error_string(created_ids):
+    client = web_client()
+    book_id = _create(client, created_ids, &quot;Remove Twice Body&quot;)
+    client.delete(f&quot;/books/{book_id}&quot;)
+    body = client.delete(f&quot;/books/{book_id}&quot;).get_json()
+    assert set(body) == {&quot;error&quot;}
+    assert isinstance(body[&quot;error&quot;], str)
+    assert body[&quot;error&quot;] != &quot;&quot;
+
+
+def test_delete_of_unknown_id_returns_404(created_ids):
+    client = web_client()
+    unused = _create(client, created_ids, &quot;Remove Unknown Neighbour&quot;)
+    unknown = unused + 1_000_000
+    response = client.delete(f&quot;/books/{unknown}&quot;)
+    assert response.status_code == 404
+
+
+def test_delete_of_unknown_id_body_has_error_field():
+    body = web_client().delete(&quot;/books/999999999&quot;).get_json()
+    assert isinstance(body[&quot;error&quot;], str)
+    assert body[&quot;error&quot;] != &quot;&quot;
+
+
+def test_delete_with_non_numeric_id_returns_404_json():
+    response = web_client().delete(&quot;/books/not-a-number&quot;)
+    assert response.status_code == 404
+    body = response.get_json()
+    assert isinstance(body[&quot;error&quot;], str)
+    assert body[&quot;error&quot;] != &quot;&quot;
+
+
+def test_delete_with_zero_id_returns_404():
+    assert web_client().delete(&quot;/books/0&quot;).status_code == 404
+
+
+def test_delete_with_signed_id_returns_404():
+    assert web_client().delete(&quot;/books/-1&quot;).status_code == 404
+
+
+# --- service: delete_book ---------------------------------------------------
+
+
+def test_delete_book_service_returns_removed_id():
+    with db_session() as db:
+        row = db.books.create(title=&quot;Service Remove Title&quot;, author=&quot;Service Remove Author&quot;)
+        removed = delete_book(db, id=row.id)
+        assert isinstance(removed, BooksDeleteOutput)
+        assert removed.id == row.id
+
+
+def test_delete_book_service_returns_none_for_missing_id():
+    with db_session() as db:
+        row = db.books.create(title=&quot;Service Missing Title&quot;, author=&quot;Service Missing Author&quot;)
+        delete_book(db, id=row.id)
+        assert delete_book(db, id=row.id) is None
+
+
+def test_delete_book_service_removed_row_is_not_listed():
+    with db_session() as db:
+        row = db.books.create(title=&quot;Service Gone Title&quot;, author=&quot;Service Gone Author&quot;)
+        delete_book(db, id=row.id)
+        assert row.id not in [r.id for r in db.books.list()]
+</pre></article>
+</main>
+</body>
+</html>

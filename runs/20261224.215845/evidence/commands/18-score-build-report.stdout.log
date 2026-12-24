@@ -1,0 +1,26 @@
+Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+
+Build report: ReadingList
+  evidence: /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/targets/ReadingList/evidence
+  usage:    /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/workspace/logs/llm.jsonl
+
+  Blueprint acceptance (last `score ac`): PASS 17  FAIL 0  UNVERIFIED 0  PREPASSED 3  (20 AC)
+
+  Block                     Build AC  Calls     Cached  Uncached     Hit  Output    Time
+  ──────────────────────────────────────────────────────────────────────────────────────
+  ✓ Block 2 · Foundational       3/3      1          0         0       —       0      0s
+  ✓ Block 6 · Feature            1/1      1          0         0       —       0      0s
+  ✓ Block 7 · Feature            1/1      1          0         0       —       0      0s
+  ✓ Block 1 · Foundational       3/3      1    410,687        30  100.0%  11,647  1m 14s
+  ✓ Block 3 · Feature            2/2      1    472,494        26  100.0%  14,723  1m 05s
+  ✓ Block 4 · Service            7/7      1    405,604        24  100.0%  14,788  1m 02s
+  ✓ Block 5 · Service            3/3      1    450,583        26  100.0%  11,743     52s
+  ──────────────────────────────────────────────────────────────────────────────────────
+  TOTAL                        20/20      7  1,739,368       106  100.0%  52,901  4m 15s
+
+  Blocks: 7/7 verified · 7 on first call · 0 repaired
+  Model:  haiku
+  Tokens: 1,739,368 cached · 106 uncached · 52,901 out
+
+  Note: 1 execution(s) have no usage record; their tokens read as zero.
+

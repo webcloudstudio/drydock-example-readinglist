@@ -1,0 +1,16 @@
+Drydock 1.0.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+Drydock status — workspace
+
+Target: ReadingList
+   Phase:     Implement
+   State:     8 pending
+   Detail:    2 imported · 8 authored · metadata planned
+   Analysis:  Ready · 6 stories · 0 questions · 0 blockers
+   Plan:      8 pending
+   Next Step: drydock build ReadingList  (frontier: Establish the project tree, Python environment, dependency manifest, Flask app factory, and bin/test.sh runner stub.)
+   12-24:     ✅  drydock build status ReadingList
+   12-24:     ✅  drydock plan verify ReadingList
+   12-24:     ✅  drydock plan ReadingList --override
+   12-24:     ✅  drydock analyze ReadingList
+   12-24:     ✅  drydock import ReadingList /home/barlo/projects/drydock/uat/ReadingList/runs/20261224.215845/sources --format markdown
+

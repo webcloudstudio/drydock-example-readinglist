@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/app_server/routes.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/app_server/routes.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/app_server/routes.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;HTTP routes for books. Handlers only translate HTTP input and output; behavior lives in services.&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from flask import Blueprint, current_app, jsonify, request
+
+from app_server import services
+
+__all__ = [&quot;books_blueprint&quot;]
+
+books_blueprint = Blueprint(&quot;books&quot;, __name__)
+
+_DIGITS = re.compile(r&quot;[0-9]+&quot;)
+
+
+@books_blueprint.post(&quot;/books&quot;)
+def create_book_route():
+    payload: Any = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        payload = {}
+    db = current_app.extensions[&quot;books_db&quot;]
+    try:
+        row = services.create_book(db, title=payload.get(&quot;title&quot;), author=payload.get(&quot;author&quot;))
+    except services.BookValidationError as exc:
+        return jsonify({&quot;error&quot;: exc.reason}), 400
+    return jsonify({&quot;id&quot;: row.id, &quot;title&quot;: row.title, &quot;author&quot;: row.author}), 201
+
+
+@books_blueprint.get(&quot;/books&quot;)
+def list_books_route():
+    db = current_app.extensions[&quot;books_db&quot;]
+    rows = services.list_books(db)
+    return jsonify([{&quot;id&quot;: row.id, &quot;title&quot;: row.title, &quot;author&quot;: row.author} for row in rows]), 200
+
+
+@books_blueprint.delete(&quot;/books/&lt;book_id&gt;&quot;)
+def delete_book_route(book_id: str):
+    # The path segment is text; anything that is not a plain run of ASCII digits matches no book.
+    db = current_app.extensions[&quot;books_db&quot;]
+    if not _DIGITS.fullmatch(book_id):
+        return jsonify({&quot;error&quot;: &quot;no book with that id&quot;}), 404
+    row = services.delete_book(db, id=int(book_id))
+    if row is None:
+        return jsonify({&quot;error&quot;: &quot;no book with that id&quot;}), 404
+    return &quot;&quot;, 204
+</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,109 @@
+[
+  {
+    "id": "Q-001",
+    "type": "choice",
+    "severity": "low",
+    "origin": "plan",
+    "blueprint": "DATABASE.md",
+    "story": "database",
+    "status": "recommended",
+    "archived": false,
+    "title": "Persistence engine",
+    "description": "The source names no database. TECHNOLOGY_STACK.md selects SQLite.",
+    "options": [
+      {
+        "value": "sqlite",
+        "label": "SQLite"
+      },
+      {
+        "value": "postgres",
+        "label": "PostgreSQL"
+      }
+    ],
+    "system_choice": "sqlite"
+  },
+  {
+    "id": "Q-002",
+    "type": "choice",
+    "severity": "low",
+    "origin": "plan",
+    "blueprint": "ARCHITECTURE.md",
+    "story": "foundation",
+    "status": "recommended",
+    "archived": false,
+    "title": "Web framework",
+    "description": "The source is silent on a framework. TECHNOLOGY_STACK.md lists Flask.",
+    "options": [
+      {
+        "value": "flask",
+        "label": "Flask"
+      },
+      {
+        "value": "fastapi",
+        "label": "FastAPI"
+      }
+    ],
+    "system_choice": "flask"
+  },
+  {
+    "id": "Q-004",
+    "type": "choice",
+    "severity": "material",
+    "origin": "plan",
+    "blueprint": "FEATURE-BookValidation.md",
+    "story": "book-reject-empty",
+    "status": "recommended",
+    "archived": false,
+    "title": "Rejection response contract",
+    "description": "The source requires rejection with a clear error message but states no status code.",
+    "options": [
+      {
+        "value": "http-400-json",
+        "label": "HTTP 400 with JSON error field"
+      }
+    ],
+    "system_choice": "http-400-json"
+  },
+  {
+    "id": "build-architecture.md-create_app-does-not-open-the-persistence-store-yet",
+    "type": "text",
+    "severity": "material",
+    "origin": "build",
+    "blueprint": "ARCHITECTURE.md",
+    "story": null,
+    "status": "recommended",
+    "archived": false,
+    "title": "create_app does not open the persistence store yet",
+    "description": "ARCHITECTURE.md says create_app should open the store with open_database(dsn) and store it in app.extensions. The generated persistence package (from DATABASE.md) is not on disk and this block's build instructions do not list it, so I left create_app as a plain Flask factory. Wiring the store belongs with the persistence story. Is that acceptable, or should it change on replan?",
+    "options": [],
+    "system_choice": "ARCHITECTURE.md says create_app should open the store with open_database(dsn) and store it in app.extensions. The generated persistence package (from DATABASE.md) is not on disk and this block's build instructions do not list it, so I left create_app as a plain Flask factory. Wiring the store belongs with the persistence story. Is that acceptable, or should it change on replan?"
+  },
+  {
+    "id": "build-feature-bookentry.md-malformed-or-incomplete-submissions",
+    "type": "text",
+    "severity": "low",
+    "origin": "build",
+    "blueprint": "FEATURE-BookEntry.md",
+    "story": null,
+    "status": "recommended",
+    "archived": false,
+    "title": "Malformed or incomplete submissions",
+    "description": "Non-object JSON bodies are treated as empty and missing title/author are passed through as None. I did not add 400 responses because FEATURE-BookValidation owns rejection. The NOT NULL constraint then makes the store raise, which surfaces as a 500 outside TESTING. Is that acceptable until the validation block lands, or should a minimal 400 be added now?",
+    "options": [],
+    "system_choice": "Non-object JSON bodies are treated as empty and missing title/author are passed through as None. I did not add 400 responses because FEATURE-BookValidation owns rejection. The NOT NULL constraint then makes the store raise, which surfaces as a 500 outside TESTING. Is that acceptable until the validation block lands, or should a minimal 400 be added now?"
+  },
+  {
+    "id": "build-feature-bookvalidation.md-non-string-title-or-author",
+    "type": "text",
+    "severity": "low",
+    "origin": "build",
+    "blueprint": "FEATURE-BookValidation.md",
+    "story": null,
+    "status": "recommended",
+    "archived": false,
+    "title": "Non-string title or author",
+    "description": "The spec covers empty, whitespace-only, and missing values. I also reject non-string values (for example 42) with 400 and reason 'must be a string', because they are not valid submissions. Is that acceptable, or should non-strings be coerced or handled differently on replan?",
+    "options": [],
+    "system_choice": "The spec covers empty, whitespace-only, and missing values. I also reject non-string values (for example 42) with 400 and reason 'must be a string', because they are not valid submissions. Is that acceptable, or should non-strings be coerced or handled differently on replan?"
+  }
+]

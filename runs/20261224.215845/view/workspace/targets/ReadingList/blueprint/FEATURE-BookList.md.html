@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-BookList.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-BookList.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-BookList.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 9f4fa1e6-3c97-43a7-9a66-c9fbcfff63da drydock_core_id: 9f4fa1e6-3c97-43a7-9a66-c9fbcfff63da</p>
+<hr>
+<h1>FEATURE: Book List</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261224 V1</td></tr><tr><td>Description</td><td>A reader views the reading list with books in the order they were added.</td></tr><tr><td>Provides</td><td>GET /books</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Show the reading list. Books are presented in insertion order, which is ascending <code>id</code> because the store assigns ids sequentially.</p>
+<h2>Status</h2>
+<p>Specified.</p>
+<h2>Trigger</h2>
+<p>The reader requests the reading list through <code>GET /books</code>.</p>
+<h2>Route</h2>
+<p><code>GET /books</code></p>
+<ul><li>Success: status <code>200</code>, JSON array of objects <code>{&quot;id&quot;: &lt;integer&gt;, &quot;title&quot;: &lt;string&gt;, &quot;author&quot;: &lt;string&gt;}</code>.</li><li>The array is ordered by ascending <code>id</code>.</li></ul>
+<h2>Behavior</h2>
+<ol><li>Call <code>db.books.list()</code>.</li><li>Return the rows as the JSON array, in the order returned.</li></ol>
+<h2>Database Interface</h2>
+<ul><li><code>FEATURE-BOOKS-002</code> — read: list books in insertion order - supplies: — - returns: <code>id</code>, <code>title</code>, <code>author</code></li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC book-list-get-returns-array ===<br>Intent: GET /books responds 200 with a JSON array.</p>
+<p>from app_server.testing import web_client</p>
+<p>client = web_client() response = client.get(&quot;/books&quot;) assert response.status_code == 200 body = response.get_json() assert isinstance(body, list) === END AC book-list-get-returns-array ===</p>
+<p>=== AC book-list-shows-added-in-order ===<br>Intent: Two books added in sequence appear in GET /books in the order they were added, and the full list is in ascending id order.</p>
+<p>from app_server.testing import web_client</p>
+<p>first_title = &quot;List Order First&quot; first_author = &quot;List Order Author One&quot; second_title = &quot;List Order Second&quot; second_author = &quot;List Order Author Two&quot; client = web_client() first = client.post(&quot;/books&quot;, json={&quot;title&quot;: first_title, &quot;author&quot;: first_author}) assert first.status_code == 201 second = client.post(&quot;/books&quot;, json={&quot;title&quot;: second_title, &quot;author&quot;: second_author}) assert second.status_code == 201 first_book = first.get_json() second_book = second.get_json() response = client.get(&quot;/books&quot;) assert response.status_code == 200 body = response.get_json() ids = [item[&quot;id&quot;] for item in body] assert first_book[&quot;id&quot;] in ids assert second_book[&quot;id&quot;] in ids assert ids.index(first_book[&quot;id&quot;]) &lt; ids.index(second_book[&quot;id&quot;]) assert ids == sorted(ids) === END AC book-list-shows-added-in-order ===</p>
+<p>=== AC book-list-listed-fields-match ===<br>Intent: A book in GET /books carries the title and author it was stored with.</p>
+<p>from app_server.testing import web_client</p>
+<p>title = &quot;List Fields Title&quot; author = &quot;List Fields Author&quot; client = web_client() created = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert created.status_code == 201 book = created.get_json() response = client.get(&quot;/books&quot;) assert response.status_code == 200 body = response.get_json() listed = [item for item in body if item[&quot;id&quot;] == book[&quot;id&quot;]] assert len(listed) == 1 assert listed[0][&quot;title&quot;] == title assert listed[0][&quot;author&quot;] == author === END AC book-list-listed-fields-match ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never present books in an order other than the order they were added.</li><li>Never show a removed book on a subsequent read.</li></ul></article>
+</main>
+</body>
+</html>

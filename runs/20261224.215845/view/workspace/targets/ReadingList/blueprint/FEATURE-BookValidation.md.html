@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-BookValidation.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-BookValidation.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-BookValidation.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 3d30d319-fc60-44fe-be31-9ef9dd1083f4 drydock_core_id: 3d30d319-fc60-44fe-be31-9ef9dd1083f4</p>
+<hr>
+<h1>FEATURE: Book Validation</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261224 V1</td></tr><tr><td>Description</td><td>A submission with an empty or whitespace-only title or author is rejected with a reason and is not stored.</td></tr><tr><td>Provides</td><td>validation of POST /books</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Reject an empty title or author on <code>POST /books</code> with a clear error, so the reader learns why the book was not added. The rejected submission is never stored.</p>
+<h2>Status</h2>
+<p>Specified.</p>
+<h2>Trigger</h2>
+<p>The reader submits <code>POST /books</code> with a title or author that is empty after trimming surrounding whitespace, or missing.</p>
+<h2>Route</h2>
+<p>Validation applies to <code>POST /books</code> (see FEATURE-BookEntry.md).</p>
+<ul><li>Rejected submission: status <code>400</code>, JSON body <code>{&quot;error&quot;: &lt;non-empty string&gt;}</code>. The error text is prose; the contract is the status and the <code>error</code> field.</li><li>Valid submission: unchanged; it proceeds to storage and returns <code>201</code>.</li></ul>
+<h2>Behavior</h2>
+<ol><li>Trim surrounding whitespace from <code>title</code> and <code>author</code>.</li><li>If either value is empty after trimming, or the key is absent, return <code>400</code> with an <code>error</code> field and do not call <code>db.books.create</code>.</li><li>Otherwise pass the submission to FEATURE-BookEntry.md unchanged.</li></ol>
+<h2>Database Interface</h2>
+<ul><li>None — persistence is owned by FEATURE-BookEntry.md.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC book-validation-empty-title-rejected ===<br>Intent: A submission with an empty title is rejected with status 400, a non-empty error field, and no stored book.</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>title = &quot;&quot; author = &quot;Validation Probe Author&quot; client = web_client() with db_session() as db: before = len(db.books.list()) response = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert response.status_code == 400 body = response.get_json() assert &quot;error&quot; in body assert isinstance(body[&quot;error&quot;], str) assert body[&quot;error&quot;] != &quot;&quot; with db_session() as db: after = len(db.books.list()) assert after == before === END AC book-validation-empty-title-rejected ===</p>
+<p>=== AC book-validation-empty-author-rejected ===<br>Intent: A submission with an empty author is rejected with status 400, a non-empty error field, and no stored book.</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>title = &quot;Validation Probe Title&quot; author = &quot;&quot; client = web_client() with db_session() as db: before = len(db.books.list()) response = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert response.status_code == 400 body = response.get_json() assert &quot;error&quot; in body assert isinstance(body[&quot;error&quot;], str) assert body[&quot;error&quot;] != &quot;&quot; with db_session() as db: after = len(db.books.list()) assert after == before === END AC book-validation-empty-author-rejected ===</p>
+<p>=== AC book-validation-whitespace-author-rejected ===<br>Intent: A submission whose author is only whitespace is rejected with status 400 and is not stored.</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>title = &quot;Whitespace Probe Title&quot; author = &quot;   &quot; client = web_client() with db_session() as db: before = len(db.books.list()) response = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert response.status_code == 400 body = response.get_json() assert &quot;error&quot; in body with db_session() as db: after = len(db.books.list()) assert after == before === END AC book-validation-whitespace-author-rejected ===</p>
+<p>=== AC book-validation-valid-still-accepted ===<br>Intent: A submission with a non-empty title and author is still accepted with status 201, so validation never rejects a valid submission.</p>
+<p>from app_server.testing import web_client</p>
+<p>title = &quot;Valid Probe Title&quot; author = &quot;Valid Probe Author&quot; client = web_client() response = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert response.status_code == 201 === END AC book-validation-valid-still-accepted ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never reject a valid submission.</li><li>Never accept an empty title or an empty author.</li><li>A rejected submission is never stored.</li></ul></article>
+</main>
+</body>
+</html>
