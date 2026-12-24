@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/block-6.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/block-6.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/block-6.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 6 · Service (block-6)</h1>
+<ul><li>block type: block</li><li>date: 2026-12-22</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 4742</li><li>execution id: 20261223.033726.341Z-0f47918b</li></ul>
+<h2>Stories built</h2>
+<ul><li>Remove a book from the reading list. (remove-book) [story]</li></ul>
+<h2>Acceptance tooling authorization</h2>
+<ul><li>FEATURE-RemoveBook.md#9daae189-c45b-5fee-a926-92b2e8f3879f: python-package=werkzeug; scope=test; authorization=existing Target environment</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1490)</li><li>compass: COMPASS.md (SP 816)</li><li>implements: FEATURE-RemoveBook.md (SP 951)</li><li>context: ARCHITECTURE_compact.md (SP 388)</li><li>context: DATABASE_compact.md (SP 251)</li><li>stack: flask_compact.md (SP 773)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>app_server/books.py</li><li>data/app.db-shm</li><li>data/app.db-wal</li><li>tests/test_foundation.py</li><li>tests/test_remove_book.py</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: 9daae189-c45b-5fee-a926-92b2e8f3879f (FEATURE-RemoveBook.md)</li></ul>
+<p>intent: Deleting a book returns 204 with no body, and the book no longer appears in the list on the next read. return code: 1 stderr: Traceback (most recent call last): File &quot;9daae189-c45b-5fee-a926-92b2e8f3879f.py&quot;, line 10, in &lt;module&gt; assert removed.status_code == 204 ^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: 946803b6-39d5-5cbe-9c37-32233c1486b9 (FEATURE-RemoveBook.md)</li></ul>
+<p>intent: Deleting a book that has already been removed returns 404 with a JSON error message. return code: 1 stderr: Traceback (most recent call last): File &quot;946803b6-39d5-5cbe-9c37-32233c1486b9.py&quot;, line 10, in &lt;module&gt; assert first.status_code == 204 ^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 9daae189-c45b-5fee-a926-92b2e8f3879f (FEATURE-RemoveBook.md)</li></ul>
+<p>intent: Deleting a book returns 204 with no body, and the book no longer appears in the list on the next read. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 946803b6-39d5-5cbe-9c37-32233c1486b9 (FEATURE-RemoveBook.md)</li></ul>
+<p>intent: Deleting a book that has already been removed returns 404 with a JSON error message. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<h2>Build summary</h2>
+<p>Baseline is green (73 passed). Adding the delete route to <code>books.py</code>.Tightening the id parsing so signs and whitespace aren&#x27;t silently accepted, and shortening the docstring.Updating the module docstring to cover removal, then writing the test file in the same style as the existing feature tests.One pre-existing foundation test pins the exact route set to add and list, so it fails once the declared delete route exists. Let me look at it before changing anything.This test&#x27;s intent is &quot;no undeclared routes.&quot; <code>books.remove_book</code> is declared by FEATURE-RemoveBook, so I&#x27;ll add it to the allowed set and keep the guard intact.Block 6 (remove-book) is implemented, and the full suite passes: <code>sh bin/test.sh</code> ran 92 tests, all passing, exit 0.</p>
+<p><strong>What changed</strong></p>
+<ul><li><code>app_server/books.py</code>: new <code>DELETE /books/&lt;book_id&gt;</code> route. It calls <code>db.books.delete(id=...)</code>, returns 204 with an empty body when a row comes back, and returns 404 with <code>{&quot;error&quot;: ...}</code> when it gets <code>None</code>. The module docstring now mentions removal.</li><li><code>tests/test_remove_book.py</code> (new): 24 tests. They act through the HTTP client and read back through <code>db.books.list()</code>. They cover both declared acceptance behaviors, the only-the-requested-book guardrail, order preservation, boundaries, and idempotence.</li><li><code>tests/test_foundation.py</code>: one existing assertion changed. <code>test_create_app_registers_only_the_book_routes</code> pins the exact endpoint set to add and list, so it failed once the declared delete route existed. I added <code>books.remove_book</code> to the allowed set. The test still guards against undeclared routes. This is the only edit to an existing test, so please review it.</li></ul>
+<p><strong>Choices I made</strong></p>
+<ul><li>Malformed ids (<code>abc</code>, <code>-1</code>, <code>1.5</code>, <code>1e3</code>) return the same JSON 404 as an unknown id, rather than Flask&#x27;s HTML 404 or a 400. The spec only defines 204 and 404, so I chose 404 to keep the JSON error contract. Id parsing uses <code>isdecimal()</code>, so signs and whitespace are rejected.</li></ul>
+<p><strong>Not run</strong></p>
+<ul><li>I did not run the two spec acceptance snippets verbatim. Their assertions are mirrored in <code>tests/test_remove_book.py</code>, and Drydock will execute the declared checks itself.</li><li><code>sources/full_test.sh</code> also exited 0. That is the same runner underneath, so it adds no separate evidence.</li></ul>
+<p><code>git status</code> shows only the three files above. I did not stage or commit anything.</p>
+<p>RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>app_server/books.py</li><li>tests/test_remove_book.py</li><li>tests/test_foundation.py</li></ul>
+<p>SUMMARY: Added <code>DELETE /books/&lt;book_id&gt;</code> in the books blueprint, backed by <code>db.books.delete</code>: 204 with empty body when removed, 404 JSON <code>{&quot;error&quot;: ...}</code> when no row matches or the id is malformed. Added <code>tests/test_remove_book.py</code> (24 tests). Updated the foundation route-set guard to allow the new declared endpoint. <code>sh bin/test.sh</code> → 92 passed, exit 0; <code>sh sources/full_test.sh</code> → exit 0.</p>
+<p>&lt;blueprint-decisions&gt; [{&quot;spec&quot;:&quot;FEATURE-RemoveBook.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Malformed id handling on DELETE /books/&lt;id&gt;&quot;,&quot;decision&quot;:&quot;The spec defines only 204 and 404. Non-decimal path segments (e.g. &#x27;abc&#x27;, &#x27;-1&#x27;, &#x27;1.5&#x27;) return the same JSON 404 as an unknown id, instead of Flask&#x27;s HTML 404 or a 400. This keeps the JSON error contract. Acceptable, or should malformed ids return 400 on replan?&quot;}] &lt;/blueprint-decisions&gt;</p></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/app_server/validation.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/app_server/validation.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/app_server/validation.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Book submission validation.
+
+Rejects a book submission whose title or author is empty after trimming surrounding
+whitespace. Uses the standard library only.
+&quot;&quot;&quot;
+
+
+class BookValidationError(ValueError):
+    &quot;&quot;&quot;Raised when a book submission has an empty title or author.
+
+    ``field`` is the name of the empty field, ``&quot;title&quot;`` or ``&quot;author&quot;``. The message
+    also names that field.
+    &quot;&quot;&quot;
+
+    def __init__(self, field: str) -&gt; None:
+        self.field = field
+        super().__init__(f&quot;{field} must not be empty&quot;)
+
+
+def validate_book(title: str, author: str) -&gt; tuple[str, str]:
+    &quot;&quot;&quot;Return the accepted ``(title, author)`` with surrounding whitespace removed.
+
+    Raises:
+        BookValidationError: if ``title`` or ``author`` is empty or whitespace-only.
+            ``title`` is checked first, so it is named when both are empty.
+    &quot;&quot;&quot;
+    stripped_title = title.strip()
+    if not stripped_title:
+        raise BookValidationError(&quot;title&quot;)
+
+    stripped_author = author.strip()
+    if not stripped_author:
+        raise BookValidationError(&quot;author&quot;)
+
+    return stripped_title, stripped_author
+</pre></article>
+</main>
+</body>
+</html>

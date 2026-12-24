@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/app_server/__init__.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/app_server/__init__.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/app_server/__init__.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;ReadingList Flask application package.
+
+The startup environment check runs before any third-party import so that a missing
+virtual environment fails with an actionable diagnostic instead of a bare ImportError.
+It never installs dependencies.
+&quot;&quot;&quot;
+
+from app_server.check_environment import require_environment
+
+if not require_environment((&quot;flask&quot;, &quot;werkzeug&quot;)):
+    raise SystemExit(1)
+
+from flask import Flask  # noqa: E402
+
+
+def create_app() -&gt; Flask:
+    &quot;&quot;&quot;Return a configured Flask application with the book and page routes registered.&quot;&quot;&quot;
+    from app_server.books import books_bp
+    from app_server.screen import screen_bp
+
+    app = Flask(__name__)
+    app.register_blueprint(books_bp)
+    app.register_blueprint(screen_bp)
+    return app
+</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/ARCHITECTURE_compact.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/ARCHITECTURE_compact.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/ARCHITECTURE_compact.md">Raw file</a></div></header>
+<article class="doc"><p>&lt;!-- Compacted from ARCHITECTURE.md sha256=a718efefe53ef2d07e0bae752f5c81b68e6a28a9e19e406b197bfdd8d2012858 on 2026-12-22 by drydock build agent --&gt;</p>
+<ul><li>Flask app: <code>app_server/__init__.py</code> <code>create_app() -&gt; Flask</code>; <code>app_server/testing.py</code> <code>web_client() -&gt; werkzeug Client</code>. Startup calls <code>require_environment((&quot;flask&quot;,&quot;werkzeug&quot;))</code> before third-party imports; never installs deps.</li><li>Modules: <code>app_server/validation.py</code> (validation; stdlib only) · <code>app_server/books.py</code> (<code>books_bp</code>: <code>POST /books</code>, <code>GET /books</code>, <code>DELETE /books/&lt;id&gt;</code>; uses validation + <code>persistence</code> only) · <code>app_server/pages.py</code> (<code>GET /</code>; service calls only).</li><li>Persistence: only generated <code>persistence/</code> reaches store. Caller uses <code>db.books.create|list|delete</code>. DSN: <code>DATABASE_URL</code>, else <code>DATABASE_PATH</code>, else <code>data/app.db</code>.</li><li>Books listed in insertion order (ascending id); no route reorders.</li><li>Empty title/author rejection lives in <code>validation.py</code> and the add-book route, not persistence.</li><li>No config keys, file stores, or external services.</li></ul></article>
+</main>
+</body>
+</html>

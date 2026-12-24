@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/DATABASE.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/DATABASE.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/DATABASE.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: a2b644a3-e50f-4fab-a9cd-9e843c28fe7a drydock_core_id: a2b644a3-e50f-4fab-a9cd-9e843c28fe7a</p>
+<hr>
+<h1>DATABASE: ReadingList</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>Persistence stores and typed interfaces for the ReadingList book list.</td></tr><tr><td>Depends On</td><td>ARCHITECTURE.md</td></tr></tbody></table></div>
+<h2>Persistence Boundary</h2>
+<div class="scroll"><table><thead><tr><th>Boundary</th><th>Rule</th></tr></thead><tbody><tr><td>Raw storage access</td><td>Only the generated <code>persistence/</code> package reaches the store.</td></tr><tr><td>Caller dependency</td><td>Features depend on declared access patterns and their DTOs, not on schemas.</td></tr><tr><td>Implementation</td><td>Generated from this file at the DATABASE build step; never written by hand.</td></tr></tbody></table></div>
+<h2>Access Patterns</h2>
+<h3>FEATURE-BOOK-001 — Create a book</h3>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Owner</td><td>FEATURE-AddBook.md</td></tr><tr><td>Access</td><td>write</td></tr><tr><td>Repository operation</td><td><code>books.create</code></td></tr><tr><td>Compatibility</td><td>unchanged</td></tr></tbody></table></div>
+<p>Input: BookCreateInput</p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>title</td><td>str</td><td>Title of the book, stored exactly as given</td></tr><tr><td>author</td><td>str</td><td>Author of the book, stored exactly as given</td></tr></tbody></table></div>
+<p>Output: BookRow</p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>id</td><td>int</td><td>Autoincrement key; insertion order</td></tr><tr><td>title</td><td>str</td><td>Stored title</td></tr><tr><td>author</td><td>str</td><td>Stored author</td></tr></tbody></table></div>
+<h3>FEATURE-BOOK-002 — List books in the order added</h3>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Owner</td><td>FEATURE-ListBooks.md</td></tr><tr><td>Access</td><td>read</td></tr><tr><td>Repository operation</td><td><code>books.list</code></td></tr><tr><td>Order</td><td><code>id</code> asc</td></tr><tr><td>Compatibility</td><td>unchanged</td></tr></tbody></table></div>
+<p>Input: BookListInput</p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>—</td><td>—</td><td>No filters; the operation returns every book.</td></tr></tbody></table></div>
+<p>Output: BookRow</p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>id</td><td>int</td><td>Autoincrement key; insertion order</td></tr><tr><td>title</td><td>str</td><td>Stored title</td></tr><tr><td>author</td><td>str</td><td>Stored author</td></tr></tbody></table></div>
+<h3>FEATURE-BOOK-003 — Delete a book by id</h3>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Owner</td><td>FEATURE-RemoveBook.md</td></tr><tr><td>Access</td><td>write</td></tr><tr><td>Repository operation</td><td><code>books.delete</code></td></tr><tr><td>Match</td><td><code>id</code></td></tr><tr><td>Compatibility</td><td>unchanged</td></tr></tbody></table></div>
+<p>Input: BookDeleteInput</p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>id</td><td>int</td><td>Identifier of the book to remove</td></tr></tbody></table></div>
+<p>Output: BookDeleteOutput</p>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>id</td><td>int</td><td>Identifier of the removed book</td></tr></tbody></table></div>
+<h2>Schemas</h2>
+<h2><code>books</code></h2>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody><tr><td>id</td><td>INTEGER PK</td><td>Autoincrement identifier; reflects insertion order</td></tr><tr><td>title</td><td>TEXT NOT NULL</td><td>Book title</td></tr><tr><td>author</td><td>TEXT NOT NULL</td><td>Book author</td></tr></tbody></table></div>
+<h2>Config (.env)</h2>
+<div class="scroll"><table><thead><tr><th>Key</th><th>Type</th><th>Required</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+<h2>File Stores</h2>
+<div class="scroll"><table><thead><tr><th>Store</th><th>Root dir</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+<h2>External Services</h2>
+<div class="scroll"><table><thead><tr><th>Service</th><th>Wrapper</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+<h2>External Libraries</h2>
+<div class="scroll"><table><thead><tr><th>Library</th><th>Ownership</th><th>Distribution</th><th>Consumer Contract</th></tr></thead><tbody></tbody></table></div>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC database-books-create ===<br>Intent: Creating a book stores it, and a later list read returns the same title and author for that book.</p>
+<p>from persistence.testing import db_session</p>
+<p>title = &quot;Dune&quot; author = &quot;Frank Herbert&quot; with db_session() as db: created = db.books.create(title=title, author=author) rows = db.books.list() matches = [row for row in rows if row.id == created.id] assert len(matches) == 1 assert matches[0].title == title assert matches[0].author == author === END AC database-books-create ===</p>
+<p>=== AC database-books-list-order ===<br>Intent: Books listed later appear in the order they were created, so an earlier book precedes a later one.</p>
+<p>from persistence.testing import db_session</p>
+<p>with db_session() as db: first = db.books.create(title=&quot;First Title&quot;, author=&quot;First Author&quot;) second = db.books.create(title=&quot;Second Title&quot;, author=&quot;Second Author&quot;) rows = db.books.list() ids = [row.id for row in rows] assert first.id in ids assert second.id in ids assert ids.index(first.id) &lt; ids.index(second.id) === END AC database-books-list-order ===</p>
+<p>=== AC database-books-delete ===<br>Intent: Deleting a book by id removes it from later list reads, and deleting it again reports that nothing matched.</p>
+<p>from persistence.testing import db_session</p>
+<p>title = &quot;Neuromancer&quot; author = &quot;William Gibson&quot; with db_session() as db: created = db.books.create(title=title, author=author) removed = db.books.delete(id=created.id) assert removed is not None assert removed.id == created.id rows = db.books.list() assert all(row.id != created.id for row in rows) missing = db.books.delete(id=created.id) assert missing is None === END AC database-books-delete ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>The persistence layer stores title and author exactly as the caller supplies them. Rejecting empty fields belongs to the calling story and its criteria, not to this contract.</li></ul></article>
+</main>
+</body>
+</html>

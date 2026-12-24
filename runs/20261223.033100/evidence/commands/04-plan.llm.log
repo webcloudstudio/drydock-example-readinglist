@@ -1,0 +1,39 @@
+--- llm 1/7 · plan · claude claude-haiku-5-5 · 20261223.033115.422Z-58f20984 ---
+2026-12-22 22:31:15 EST  Calling CLAUDE/haiku (plan · topology)...
+  Claude session: start id=f6a1e757-0b2d-481c-a2e3-b8a2d2b8b3f5
+  Completed CLAUDE/claude-haiku-5-5 (plan · topology)  rc=0
+    elapsed=3.4s   provider=2.8s   turns=1   cached=2,438 (100% hit)   uncached=2   write 63,645   out=248   cost=$0.0129   tps=73.7
+
+--- llm 2/7 · plan · claude claude-haiku-5-5 · 20261223.033118.792Z-29bede66 ---
+2026-12-22 22:31:18 EST  Calling CLAUDE/haiku (plan · topology retry)...
+  Claude session: resume id=f6a1e757-0b2d-481c-a2e3-b8a2d2b8b3f5
+  Completed CLAUDE/claude-haiku-5-5 (plan · topology retry)  rc=0
+    elapsed=28.7s   provider=28.2s   turns=1   cached=66,082 (100% hit)   uncached=2   write 742   out=7,065   cost=$0.0172   tps=246.5
+
+--- llm 3/7 · plan · claude claude-haiku-5-5 · 20261223.033147.459Z-4016651b ---
+2026-12-22 22:31:47 EST  Calling CLAUDE/haiku (plan · blueprint batch 1)...
+  Claude session: start id=9ac7d984-f292-4f79-a0e3-4dc420faa80d
+  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 1)  rc=0
+    elapsed=19.7s   provider=19.4s   turns=1   cached=2,438 (100% hit)   uncached=2   write 45,889   out=4,863   cost=$0.0116   tps=246.6
+
+--- llm 4/7 · plan · claude claude-haiku-5-5 · 20261223.033207.185Z-2466cd6b ---
+2026-12-22 22:32:07 EST  Calling CLAUDE/haiku (plan · blueprint batch 2)...
+  Claude session: start id=b1fdb736-bad1-409f-8ccf-1f9691f2ccd2
+  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 2)  rc=0
+    elapsed=1m 13.5s   provider=1m 13.1s   turns=1   cached=2,438 (100% hit)   uncached=2   write 45,753   out=18,593   cost=$0.0185   tps=253.0
+
+--- llm 5/7 · plan · claude claude-haiku-5-5 · 20261223.033320.699Z-70e60d21 ---
+2026-12-22 22:33:20 EST  Calling CLAUDE/haiku (plan · blueprint batch 3)...
+  Claude session: start id=3a00277d-f4d0-4fa9-b497-9f4578fe0f5b
+  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 3)  rc=0
+    elapsed=42.1s   provider=41.7s   turns=1   cached=2,438 (100% hit)   uncached=2   write 45,624   out=9,879   cost=$0.0141   tps=234.6
+
+--- llm 6/7 · lineage_attribute · claude claude-haiku-5-5 · 20261223.033402.990Z-f44c4a9b ---
+2026-12-22 22:34:02 EST  Calling CLAUDE/haiku (lineage_attribute)...
+  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+    elapsed=7.0s   provider=6.4s   turns=1   cached=2,438 (100% hit)   uncached=2   write 2,665   out=1,372   cost=$0.0012   tps=196.1
+
+--- llm 7/7 · lineage_attribute · claude claude-haiku-5-5 · 20261223.033409.987Z-2c9b13a8 ---
+2026-12-22 22:34:09 EST  Calling CLAUDE/haiku (lineage_attribute)...
+  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+    elapsed=2.0s   provider=1.5s   turns=1   cached=2,438 (100% hit)   uncached=2   write 2,448   out=318   cost=$0.0007   tps=157.1

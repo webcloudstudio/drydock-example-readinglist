@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/app_server/templates/reading_list.html</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/app_server/templates/reading_list.html</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../build/ReadingList/app_server/templates/reading_list.html">Raw file</a></div></header>
+<article class="doc"><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Reading List&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; padding: 0 1rem; color: #222; }
+    h1 { font-size: 1.6rem; margin-bottom: 1rem; }
+    form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.5rem; align-items: end; margin-bottom: 0.5rem; }
+    label { display: flex; flex-direction: column; font-size: 0.85rem; color: #555; }
+    input { padding: 0.4rem; font-size: 1rem; border: 1px solid #aaa; border-radius: 4px; }
+    button { padding: 0.45rem 0.9rem; font-size: 0.95rem; border: 1px solid #555; border-radius: 4px; background: #f4f4f4; cursor: pointer; }
+    button:hover { background: #e6e6e6; }
+    .error { color: #a10000; font-size: 0.9rem; min-height: 1.2rem; margin: 0.25rem 0 1rem; }
+    ol#book-list { padding-left: 1.5rem; }
+    ol#book-list li { padding: 0.4rem 0; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-bottom: 1px solid #eee; }
+    .author { color: #666; }
+    .remove { font-size: 0.85rem; }
+    .empty { color: #666; font-style: italic; }
+    [hidden] { display: none !important; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Reading List&lt;/h1&gt;
+
+  &lt;form id=&quot;add-form&quot; novalidate&gt;
+    &lt;label&gt;Title
+      &lt;input type=&quot;text&quot; name=&quot;title&quot; id=&quot;title-input&quot; autocomplete=&quot;off&quot;&gt;
+    &lt;/label&gt;
+    &lt;label&gt;Author
+      &lt;input type=&quot;text&quot; name=&quot;author&quot; id=&quot;author-input&quot; autocomplete=&quot;off&quot;&gt;
+    &lt;/label&gt;
+    &lt;button type=&quot;submit&quot;&gt;Add book&lt;/button&gt;
+  &lt;/form&gt;
+  &lt;p id=&quot;form-error&quot; class=&quot;error&quot; role=&quot;alert&quot; hidden&gt;&lt;/p&gt;
+
+  &lt;p id=&quot;empty-note&quot; class=&quot;empty&quot;{% if books %} hidden{% endif %}&gt;No books yet. Add one above.&lt;/p&gt;
+  &lt;ol id=&quot;book-list&quot;&gt;{% for book in books %}
+    &lt;li class=&quot;book&quot; data-id=&quot;{{ book.id }}&quot;&gt;&lt;span&gt;&lt;span class=&quot;title&quot;&gt;{{ book.title }}&lt;/span&gt; &lt;span class=&quot;author&quot;&gt;by {{ book.author }}&lt;/span&gt;&lt;/span&gt;&lt;button type=&quot;button&quot; class=&quot;remove&quot; data-id=&quot;{{ book.id }}&quot;&gt;Remove&lt;/button&gt;&lt;/li&gt;{% endfor %}
+  &lt;/ol&gt;
+
+  &lt;script&gt;
+    (function () {
+      var form = document.getElementById(&quot;add-form&quot;);
+      var titleInput = document.getElementById(&quot;title-input&quot;);
+      var authorInput = document.getElementById(&quot;author-input&quot;);
+      var errorBox = document.getElementById(&quot;form-error&quot;);
+      var list = document.getElementById(&quot;book-list&quot;);
+      var emptyNote = document.getElementById(&quot;empty-note&quot;);
+
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.hidden = false;
+      }
+
+      function clearError() {
+        errorBox.textContent = &quot;&quot;;
+        errorBox.hidden = true;
+      }
+
+      // Every book value is written with textContent, so titles and authors are never parsed as markup.
+      function render(books) {
+        list.textContent = &quot;&quot;;
+        books.forEach(function (book) {
+          var item = document.createElement(&quot;li&quot;);
+          item.className = &quot;book&quot;;
+          item.setAttribute(&quot;data-id&quot;, String(book.id));
+
+          var text = document.createElement(&quot;span&quot;);
+          var title = document.createElement(&quot;span&quot;);
+          title.className = &quot;title&quot;;
+          title.textContent = book.title;
+          var author = document.createElement(&quot;span&quot;);
+          author.className = &quot;author&quot;;
+          author.textContent = &quot;by &quot; + book.author;
+          text.appendChild(title);
+          text.appendChild(document.createTextNode(&quot; &quot;));
+          text.appendChild(author);
+
+          var remove = document.createElement(&quot;button&quot;);
+          remove.type = &quot;button&quot;;
+          remove.className = &quot;remove&quot;;
+          remove.setAttribute(&quot;data-id&quot;, String(book.id));
+          remove.textContent = &quot;Remove&quot;;
+
+          item.appendChild(text);
+          item.appendChild(remove);
+          list.appendChild(item);
+        });
+        emptyNote.hidden = books.length &gt; 0;
+      }
+
+      function loadBooks() {
+        return fetch(&quot;/books&quot;, { headers: { Accept: &quot;application/json&quot; } })
+          .then(function (response) { return response.json(); })
+          .then(render);
+      }
+
+      form.addEventListener(&quot;submit&quot;, function (event) {
+        event.preventDefault();
+        clearError();
+        fetch(&quot;/books&quot;, {
+          method: &quot;POST&quot;,
+          headers: { &quot;Content-Type&quot;: &quot;application/json&quot;, Accept: &quot;application/json&quot; },
+          body: JSON.stringify({ title: titleInput.value, author: authorInput.value })
+        })
+          .then(function (response) {
+            return response.json().then(function (body) {
+              return { status: response.status, body: body };
+            });
+          })
+          .then(function (result) {
+            if (result.status === 201) {
+              form.reset();
+              titleInput.focus();
+              return loadBooks();
+            }
+            showError(result.body &amp;&amp; result.body.error ? result.body.error : &quot;The book could not be added.&quot;);
+          })
+          .catch(function () {
+            showError(&quot;The book could not be added. Check the connection and try again.&quot;);
+          });
+      });
+
+      list.addEventListener(&quot;click&quot;, function (event) {
+        var button = event.target.closest ? event.target.closest(&quot;button.remove&quot;) : null;
+        if (!button) {
+          return;
+        }
+        fetch(&quot;/books/&quot; + encodeURIComponent(button.getAttribute(&quot;data-id&quot;)), {
+          method: &quot;DELETE&quot;
+        })
+          .then(function () { return loadBooks(); })
+          .catch(function () {
+            showError(&quot;The book could not be removed. Try again.&quot;);
+          });
+      });
+
+      loadBooks();
+    })();
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></article>
+</main>
+</body>
+</html>

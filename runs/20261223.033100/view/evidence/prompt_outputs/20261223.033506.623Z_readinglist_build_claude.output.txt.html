@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261223.033506.623Z_readinglist_build_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261223.033506.623Z_readinglist_build_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261223.033506.623Z_readinglist_build_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>Only the foundation exists so far; `app_server/validation.py` is missing. Let me get a baseline test run before editing.Baseline is green (16 passed). Now I&#x27;ll write the validation module per the FEATURE spec.I&#x27;ll add a structured `field` attribute so my own tests can assert the failing field without matching message wording. The declared criteria still check the message text.Now the full suite through the project runner and the staged scoring entry point.All 37 pass. I&#x27;ll also run the three declared acceptance snippets verbatim, since they are the Definition of Done.Importing `app_server` runs the environment check, so I&#x27;ll use the project&#x27;s `.venv` interpreter for this run.Both checks pass. Emitting the advisory compacts and the decision record, then the closing result.
+
+&lt;reusable-compact filename=&quot;ARCHITECTURE.md&quot;&gt;
+- Flask app: `app_server/__init__.py` `create_app() -&gt; Flask`; `app_server/testing.py` `web_client() -&gt; werkzeug Client`. Startup calls `require_environment((&quot;flask&quot;,&quot;werkzeug&quot;))` before third-party imports; never installs deps.
+- Modules: `app_server/validation.py` (validation; stdlib only) · `app_server/books.py` (`books_bp`: `POST /books`, `GET /books`, `DELETE /books/&lt;id&gt;`; uses validation + `persistence` only) · `app_server/pages.py` (`GET /`; service calls only).
+- Persistence: only generated `persistence/` reaches store. Caller uses `db.books.create|list|delete`. DSN: `DATABASE_URL`, else `DATABASE_PATH`, else `data/app.db`.
+- Books listed in insertion order (ascending id); no route reorders.
+- Empty title/author rejection lives in `validation.py` and the add-book route, not persistence.
+- No config keys, file stores, or external services.
+&lt;/reusable-compact&gt;
+
+&lt;reusable-compact filename=&quot;DATABASE.md&quot;&gt;
+- `books` table: `id INTEGER PK autoincrement` (insertion order), `title TEXT NOT NULL`, `author TEXT NOT NULL`.
+- `books.create(title: str, author: str) -&gt; BookRow` (write; stores values exactly as given).
+- `books.list() -&gt; list[BookRow]` (read; no filters; order `id` asc).
+- `books.delete(id: int) -&gt; BookDeleteOutput{id}` (write; match by id; returns None when nothing matched).
+- `BookRow{id:int, title:str, author:str}`.
+- Persistence does not validate empty fields; that belongs to the calling story.
+&lt;/reusable-compact&gt;
+
+&lt;blueprint-decisions&gt;
+[{&quot;spec&quot;:&quot;FEATURE-BookValidation.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Error shape for BookValidationError&quot;,&quot;decision&quot;:&quot;The spec requires a message naming the empty field and a ValueError subclass. I also gave the exception a structured `field` attribute (&#x27;title&#x27; or &#x27;author&#x27;) so tests can assert the failing field without matching message wording. The message is exactly &#x27;&lt;field&gt; must not be empty&#x27;. When both fields are empty, title is reported first. Is that acceptable?&quot;}]
+&lt;/blueprint-decisions&gt;
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- app_server/validation.py
+- tests/test_validation.py
+
+SUMMARY:
+Implemented `validate_book(title, author) -&gt; tuple[str, str]` in `app_server/validation.py`. It strips surrounding whitespace, rejects empty or whitespace-only title or author with `BookValidationError` (a `ValueError` subclass), and names the empty field in the message. `title` is checked first. The exception carries a `field` attribute.
+
+Added `tests/test_validation.py` with 21 tests covering trimming, empty and whitespace-only rejection for each field, error type, messages, boundaries (single character, long values, non-breaking space), and idempotence.
+
+Checks run:
+- `sh bin/test.sh` from the application root: 37 passed (16 existing foundation tests + 21 new), exit 0.
+- `sh sources/full_test.sh`: 37 passed, exit 0.
+- The three declared book-validation acceptance snippets, run verbatim with the project `.venv` Python: passed, exit 0.
+
+I did not modify `sources/`, the protected Drydock artifacts, or git history. The new files are untracked, and nothing was staged or committed.</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/block-3.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/block-3.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/block-3.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 3 · Service (block-3)</h1>
+<ul><li>block type: block</li><li>date: 2026-12-22</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 7283</li><li>execution id: 20261223.033506.623Z-49faebbe</li></ul>
+<h2>Stories built</h2>
+<ul><li>Reject a book submission whose title or author is empty. (book-validation) [story]</li></ul>
+<h2>Reusable compacts</h2>
+<ul><li>ARCHITECTURE_compact.md</li><li>DATABASE_compact.md</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1490)</li><li>compass: COMPASS.md (SP 816)</li><li>implements: FEATURE-BookValidation.md (SP 1245)</li><li>context: ARCHITECTURE.md (SP 1760)</li><li>context: DATABASE.md (SP 1886)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>.drydock-tests/.gitignore</li><li>app_server/validation.py</li><li>tests/test_validation.py</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: 00c8be8a-d70d-57e9-ad7c-dabc9e86471a (FEATURE-BookValidation.md)</li></ul>
+<p>intent: A title and author padded with surrounding spaces are returned with the padding removed. return code: 1 stderr: Traceback (most recent call last): File &quot;00c8be8a-d70d-57e9-ad7c-dabc9e86471a.py&quot;, line 1, in &lt;module&gt; from app_server.validation import validate_book<br>ModuleNotFoundError: No module named &#x27;app_server.validation&#x27;</p>
+<ul><li>RED: c5eab6a5-0baa-583e-bb68-1377c6eb47c7 (FEATURE-BookValidation.md)</li></ul>
+<p>intent: An empty title is rejected with a validation error whose message names the title field. return code: 1 stderr: Traceback (most recent call last): File &quot;c5eab6a5-0baa-583e-bb68-1377c6eb47c7.py&quot;, line 1, in &lt;module&gt; from app_server.validation import validate_book, BookValidationError<br>ModuleNotFoundError: No module named &#x27;app_server.validation&#x27;</p>
+<ul><li>RED: c83a3460-b82e-5842-a964-b7f3c2c4a83d (FEATURE-BookValidation.md)</li></ul>
+<p>intent: An empty author is rejected with a validation error whose message names the author field. return code: 1 stderr: Traceback (most recent call last): File &quot;c83a3460-b82e-5842-a964-b7f3c2c4a83d.py&quot;, line 1, in &lt;module&gt; from app_server.validation import validate_book, BookValidationError<br>ModuleNotFoundError: No module named &#x27;app_server.validation&#x27;</p>
+<ul><li>RED: 32881e86-fce9-534f-899d-b3600a8a6c88 (FEATURE-BookValidation.md)</li></ul>
+<p>intent: A title made only of whitespace is treated as empty and rejected, naming the title field. return code: 1 stderr: Traceback (most recent call last): File &quot;32881e86-fce9-534f-899d-b3600a8a6c88.py&quot;, line 1, in &lt;module&gt; from app_server.validation import validate_book, BookValidationError<br>ModuleNotFoundError: No module named &#x27;app_server.validation&#x27;</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 00c8be8a-d70d-57e9-ad7c-dabc9e86471a (FEATURE-BookValidation.md)</li></ul>
+<p>intent: A title and author padded with surrounding spaces are returned with the padding removed. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: c5eab6a5-0baa-583e-bb68-1377c6eb47c7 (FEATURE-BookValidation.md)</li></ul>
+<p>intent: An empty title is rejected with a validation error whose message names the title field. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: c83a3460-b82e-5842-a964-b7f3c2c4a83d (FEATURE-BookValidation.md)</li></ul>
+<p>intent: An empty author is rejected with a validation error whose message names the author field. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 32881e86-fce9-534f-899d-b3600a8a6c88 (FEATURE-BookValidation.md)</li></ul>
+<p>intent: A title made only of whitespace is treated as empty and rejected, naming the title field. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<h2>Build summary</h2>
+<p>Only the foundation exists so far; <code>app_server/validation.py</code> is missing. Let me get a baseline test run before editing.Baseline is green (16 passed). Now I&#x27;ll write the validation module per the FEATURE spec.I&#x27;ll add a structured <code>field</code> attribute so my own tests can assert the failing field without matching message wording. The declared criteria still check the message text.Now the full suite through the project runner and the staged scoring entry point.All 37 pass. I&#x27;ll also run the three declared acceptance snippets verbatim, since they are the Definition of Done.Importing <code>app_server</code> runs the environment check, so I&#x27;ll use the project&#x27;s <code>.venv</code> interpreter for this run.Both checks pass. Emitting the advisory compacts and the decision record, then the closing result.</p>
+<p>&lt;reusable-compact filename=&quot;ARCHITECTURE.md&quot;&gt;</p>
+<ul><li>Flask app: <code>app_server/__init__.py</code> <code>create_app() -&gt; Flask</code>; <code>app_server/testing.py</code> <code>web_client() -&gt; werkzeug Client</code>. Startup calls <code>require_environment((&quot;flask&quot;,&quot;werkzeug&quot;))</code> before third-party imports; never installs deps.</li><li>Modules: <code>app_server/validation.py</code> (validation; stdlib only) · <code>app_server/books.py</code> (<code>books_bp</code>: <code>POST /books</code>, <code>GET /books</code>, <code>DELETE /books/&lt;id&gt;</code>; uses validation + <code>persistence</code> only) · <code>app_server/pages.py</code> (<code>GET /</code>; service calls only).</li><li>Persistence: only generated <code>persistence/</code> reaches store. Caller uses <code>db.books.create|list|delete</code>. DSN: <code>DATABASE_URL</code>, else <code>DATABASE_PATH</code>, else <code>data/app.db</code>.</li><li>Books listed in insertion order (ascending id); no route reorders.</li><li>Empty title/author rejection lives in <code>validation.py</code> and the add-book route, not persistence.</li><li>No config keys, file stores, or external services.</li></ul>
+<p>&lt;/reusable-compact&gt;</p>
+<p>&lt;reusable-compact filename=&quot;DATABASE.md&quot;&gt;</p>
+<ul><li><code>books</code> table: <code>id INTEGER PK autoincrement</code> (insertion order), <code>title TEXT NOT NULL</code>, <code>author TEXT NOT NULL</code>.</li><li><code>books.create(title: str, author: str) -&gt; BookRow</code> (write; stores values exactly as given).</li><li><code>books.list() -&gt; list[BookRow]</code> (read; no filters; order <code>id</code> asc).</li><li><code>books.delete(id: int) -&gt; BookDeleteOutput{id}</code> (write; match by id; returns None when nothing matched).</li><li><code>BookRow{id:int, title:str, author:str}</code>.</li><li>Persistence does not validate empty fields; that belongs to the calling story.</li></ul>
+<p>&lt;/reusable-compact&gt;</p>
+<p>&lt;blueprint-decisions&gt; [{&quot;spec&quot;:&quot;FEATURE-BookValidation.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Error shape for BookValidationError&quot;,&quot;decision&quot;:&quot;The spec requires a message naming the empty field and a ValueError subclass. I also gave the exception a structured <code>field</code> attribute (&#x27;title&#x27; or &#x27;author&#x27;) so tests can assert the failing field without matching message wording. The message is exactly &#x27;&lt;field&gt; must not be empty&#x27;. When both fields are empty, title is reported first. Is that acceptable?&quot;}] &lt;/blueprint-decisions&gt;</p>
+<p>RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>app_server/validation.py</li><li>tests/test_validation.py</li></ul>
+<p>SUMMARY: Implemented <code>validate_book(title, author) -&gt; tuple[str, str]</code> in <code>app_server/validation.py</code>. It strips surrounding whitespace, rejects empty or whitespace-only title or author with <code>BookValidationError</code> (a <code>ValueError</code> subclass), and names the empty field in the message. <code>title</code> is checked first. The exception carries a <code>field</code> attribute.</p>
+<p>Added <code>tests/test_validation.py</code> with 21 tests covering trimming, empty and whitespace-only rejection for each field, error type, messages, boundaries (single character, long values, non-breaking space), and idempotence.</p>
+<p>Checks run:</p>
+<ul><li><code>sh bin/test.sh</code> from the application root: 37 passed (16 existing foundation tests + 21 new), exit 0.</li><li><code>sh sources/full_test.sh</code>: 37 passed, exit 0.</li><li>The three declared book-validation acceptance snippets, run verbatim with the project <code>.venv</code> Python: passed, exit 0.</li></ul>
+<p>I did not modify <code>sources/</code>, the protected Drydock artifacts, or git history. The new files are untracked, and nothing was staged or committed.</p></article>
+</main>
+</body>
+</html>

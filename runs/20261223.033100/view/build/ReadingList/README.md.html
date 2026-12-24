@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/README.md</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/README.md</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../build/ReadingList/README.md">Raw file</a></div></header>
+<article class="doc"><p>&lt;!-- drydock: generated README --&gt;</p>
+<h1>ReadingList</h1>
+<h2>Intent</h2>
+<p>A web application for a reader who keeps a list of books to read. It lets the reader add a book by title and author, view books in the order added, and remove a book. Its automated tests are part of the deliverable, and it must provide a POSIX-compatible test runner.</p>
+<h2>What It Does</h2>
+<p>The reader adds a book by title and author. The book is stored and returned in the response.</p>
+<p>Guards the reading list against empty titles and authors. Every submission passes through this validation before it reaches storage.</p>
+<p>The reader views the reading list. Books appear in insertion order, oldest first.</p>
+<p>The reader removes a book. A removed book no longer appears in the list on the next read.</p>
+<p>The application carries automated tests for each behavior: adding a book, listing books in the order added, removing a book, and rejecting an empty title or author. The suite runs with <code>pytest -q</code> from the application root.</p>
+<p>The application provides <code>bin/test.sh</code> at the application root, a POSIX <code>sh</code> script that runs the complete automated test suite and exits with the suite&#x27;s exit status. <code>sh bin/test.sh</code> exits zero only when every automated test passes.</p>
+<p>The browser page for adding, viewing in insertion order, and removing books.</p>
+<h2>Setup and Running</h2>
+<p><strong>Before first run:</strong></p>
+<ul><li>Confirm the repository has the expected remote with <code>git remote -v</code>; add <code>origin</code> if the startup guard requires it.</li><li>Run <code>git status --short</code> and commit or intentionally stash local changes before deployment-oriented runs.</li></ul>
+<p><strong>Install dependencies:</strong></p>
+<pre><code>uv sync</code></pre>
+<h2>Verification</h2>
+<pre><code>bash bin/test.sh</code></pre>
+<h2>Next Steps</h2>
+<ul><li>Complete the first-run checks above.</li><li>Run <code>bash bin/test.sh</code> before making release or deployment changes.</li></ul></article>
+</main>
+</body>
+</html>

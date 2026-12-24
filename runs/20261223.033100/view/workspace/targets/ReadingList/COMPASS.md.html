@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/COMPASS.md</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/COMPASS.md</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../workspace/targets/ReadingList/COMPASS.md">Raw file</a></div></header>
+<article class="doc"><h1>COMPASS: ReadingList</h1>
+<h2>Compass</h2>
+<p>A web application for a reader who keeps a list of books to read. It lets the reader add a book by title and author, view books in the order added, and remove a book. Its automated tests are part of the deliverable, and it must provide a POSIX-compatible test runner.</p>
+<h2>Constraints</h2>
+<ul><li>The application provides <code>bin/test.sh</code> at the application root, runnable with <code>sh bin/test.sh</code>.</li><li><code>sh bin/test.sh</code> exits zero only when every automated test passes.</li><li>The final build story runs <code>sh bin/test.sh</code> after every implementation story and preserves command, exit code, standard output, and standard error.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never accept an empty title or an empty author; reject with a clear error message.</li><li>Never present books in an order other than the order they were added.</li><li>Never report a test run as passing unless every automated test passes.</li><li>Never filter, skip, or reinterpret the complete test suite when verifying delivery.</li></ul>
+<p>&lt;!-- drydock:build-write-guardrail:start --&gt;</p>
+<h2>Build Write Guardrail</h2>
+<ul><li>Authorized build directory: <code>/home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/ReadingList</code></li><li>Authorized Target directory: <code>/home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList</code></li><li>Build agents have permission to create, modify, and remove files required by the active build block inside these authorized directories.</li><li>No path outside these authorized directories may be modified.</li><li>Protected Drydock artifacts:<ul><li><code>/home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/blueprint/</code></li><li><code>/home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/MANIFEST.md</code></li><li><code>/home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/COMPASS.md</code></li><li><code>/home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/QuarterDeck/</code></li><li><code>/home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/evidence/</code></li></ul></li></ul>
+<p>&lt;!-- drydock:build-write-guardrail:end --&gt;</p></article>
+</main>
+</body>
+</html>

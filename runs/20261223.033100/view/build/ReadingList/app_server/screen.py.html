@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/app_server/screen.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/app_server/screen.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/app_server/screen.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Reading List page: GET / serves the HTML page for adding, viewing, and removing books.
+
+The handler reads the store in insertion order and renders the page template. The template
+server-renders the current list so the page shows the books without script, and its embedded
+script drives add, remove, and reload through the JSON book routes in ``app_server.books``.
+Each request opens its own database handle and closes it before responding.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+from flask import Blueprint, render_template
+
+from app_server.books import database_dsn
+from persistence import open_database
+
+screen_bp = Blueprint(&quot;screen&quot;, __name__, template_folder=&quot;templates&quot;)
+
+
+@screen_bp.get(&quot;/&quot;)
+def reading_list():
+    &quot;&quot;&quot;Return the Reading List page with every stored book, oldest first.&quot;&quot;&quot;
+    with open_database(database_dsn()) as db:
+        rows = db.books.list()
+
+    books = [{&quot;id&quot;: row.id, &quot;title&quot;: row.title, &quot;author&quot;: row.author} for row in rows]
+    return render_template(&quot;reading_list.html&quot;, books=books)
+</pre></article>
+</main>
+</body>
+</html>

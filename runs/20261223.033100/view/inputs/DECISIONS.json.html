@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>inputs/DECISIONS.json</title>
+<link rel="stylesheet" href="../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>inputs/DECISIONS.json</h1><div class="filenav"><a href="../../index.html">&larr; Report</a><a href="../../inputs/DECISIONS.json">Raw file</a></div></header>
+<article class="doc"><pre>[
+  {
+    &quot;id&quot;: &quot;Q-001&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;material&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-AddBook.md&quot;,
+    &quot;story&quot;: &quot;add-book&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;HTTP status for rejected submissions&quot;,
+    &quot;description&quot;: &quot;The sources state that an empty title or author is rejected with a clear error message but name no status code. The conventional narrowest contract is used.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Return 400 with a JSON body containing an error message. Successful adds return 201.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-002&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-BookValidation.md&quot;,
+    &quot;story&quot;: &quot;book-validation&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Whitespace-only fields&quot;,
+    &quot;description&quot;: &quot;The sources say empty but do not address whitespace-only values.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Strip surrounding whitespace first. A field that is empty after stripping is rejected.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-003&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-RemoveBook.md&quot;,
+    &quot;story&quot;: &quot;remove-book&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Removing an unknown book&quot;,
+    &quot;description&quot;: &quot;The sources do not state the response for removing a book that does not exist.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Return 404 with a JSON error message.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-004&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-ListBooks.md&quot;,
+    &quot;story&quot;: &quot;list-books&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Ordering basis&quot;,
+    &quot;description&quot;: &quot;Insertion order is required. The sources do not name a timestamp or id.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Order by the autoincrement integer id ascending, which equals insertion order.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-addbook.md-non-text-or-missing-title/author-values&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-AddBook.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Non-text or missing title/author values&quot;,
+    &quot;description&quot;: &quot;The spec only covers empty strings. I treat a missing or non-string title or author as empty and return 400 naming that field, so the store is never reached. Is that acceptable?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;The spec only covers empty strings. I treat a missing or non-string title or author as empty and return 400 naming that field, so the store is never reached. Is that acceptable?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-bookvalidation.md-error-shape-for-bookvalidationerror&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-BookValidation.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Error shape for BookValidationError&quot;,
+    &quot;description&quot;: &quot;The spec requires a message naming the empty field and a ValueError subclass. I also gave the exception a structured `field` attribute (&#x27;title&#x27; or &#x27;author&#x27;) so tests can assert the failing field without matching message wording. The message is exactly &#x27;&lt;field&gt; must not be empty&#x27;. When both fields are empty, title is reported first. Is that acceptable?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;The spec requires a message naming the empty field and a ValueError subclass. I also gave the exception a structured `field` attribute (&#x27;title&#x27; or &#x27;author&#x27;) so tests can assert the failing field without matching message wording. The message is exactly &#x27;&lt;field&gt; must not be empty&#x27;. When both fields are empty, title is reported first. Is that acceptable?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-removebook.md-malformed-id-handling-on-delete-/books/&lt;id&gt;&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-RemoveBook.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Malformed id handling on DELETE /books/&lt;id&gt;&quot;,
+    &quot;description&quot;: &quot;The spec defines only 204 and 404. Non-decimal path segments (e.g. &#x27;abc&#x27;, &#x27;-1&#x27;, &#x27;1.5&#x27;) return the same JSON 404 as an unknown id, instead of Flask&#x27;s HTML 404 or a 400. This keeps the JSON error contract. Acceptable, or should malformed ids return 400 on replan?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;The spec defines only 204 and 404. Non-decimal path segments (e.g. &#x27;abc&#x27;, &#x27;-1&#x27;, &#x27;1.5&#x27;) return the same JSON 404 as an unknown id, instead of Flask&#x27;s HTML 404 or a 400. This keeps the JSON error contract. Acceptable, or should malformed ids return 400 on replan?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-screen-readinglist.md-how-the-page-gets-its-book-list-and-handles-interactions&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;SCREEN-ReadingList.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;How the page gets its book list and handles interactions&quot;,
+    &quot;description&quot;: &quot;The server renders the current list into the HTML so the page shows books without script and the declared acceptance checks pass. An embedded script then handles add, remove, and reload through the JSON book routes, writing all book text with textContent. Is that acceptable, or should the page render only through the script?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;The server renders the current list into the HTML so the page shows books without script and the declared acceptance checks pass. An embedded script then handles add, remove, and reload through the JSON book routes, writing all book text with textContent. Is that acceptable, or should the page render only through the script?&quot;
+  }
+]
+</pre></article>
+</main>
+</body>
+</html>

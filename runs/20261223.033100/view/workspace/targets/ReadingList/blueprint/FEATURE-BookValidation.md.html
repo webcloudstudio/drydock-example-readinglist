@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-BookValidation.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-BookValidation.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-BookValidation.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: aaa42ea9-09ec-410b-8b2f-320a3a8f3c2d drydock_core_id: aaa42ea9-09ec-410b-8b2f-320a3a8f3c2d</p>
+<hr>
+<h1>FEATURE: Book Validation</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>Rejects a book submission whose title or author is empty, after trimming surrounding whitespace.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>Guards the reading list against empty titles and authors. Every submission passes through this validation before it reaches storage.</p>
+<h2>Interface</h2>
+<p>Module: <code>app_server/validation.py</code></p>
+<ul><li><code>validate_book(title, author) -&gt; tuple[str, str]</code> returns the accepted title and author with</li></ul>
+<p>surrounding whitespace removed.</p>
+<ul><li>An empty or whitespace-only title or author raises <code>BookValidationError</code>. Its message names the</li></ul>
+<p>empty field, <code>title</code> or <code>author</code>.</p>
+<ul><li><code>BookValidationError</code> is a subclass of <code>ValueError</code>.</li></ul>
+<h2>Behavior</h2>
+<ol><li>Strip surrounding whitespace from <code>title</code> and <code>author</code>.</li><li>If <code>title</code> is empty after stripping, raise <code>BookValidationError</code> naming <code>title</code>.</li><li>If <code>author</code> is empty after stripping, raise <code>BookValidationError</code> naming <code>author</code>.</li><li>Otherwise return the stripped pair.</li></ol>
+<h2>Database Interface</h2>
+<ul><li>None — persistence is owned by FEATURE-AddBook.md.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC validation-trims-and-accepts ===<br>Intent: A title and author padded with surrounding spaces are returned with the padding removed.</p>
+<p>from app_server.validation import validate_book</p>
+<p>bare_title = &quot;Dune&quot; bare_author = &quot;Frank Herbert&quot; title = f&quot;  {bare_title}  &quot; author = f&quot;  {bare_author}  &quot; result_title, result_author = validate_book(title, author) assert result_title == bare_title assert result_author == bare_author === END AC validation-trims-and-accepts ===</p>
+<p>=== AC validation-rejects-empty-title ===<br>Intent: An empty title is rejected with a validation error whose message names the title field.</p>
+<p>from app_server.validation import validate_book, BookValidationError</p>
+<p>raised = None try: validate_book(&quot;&quot;, &quot;Frank Herbert&quot;) except BookValidationError as error: raised = error assert raised is not None assert &quot;title&quot; in str(raised) === END AC validation-rejects-empty-title ===</p>
+<p>=== AC validation-rejects-empty-author ===<br>Intent: An empty author is rejected with a validation error whose message names the author field.</p>
+<p>from app_server.validation import validate_book, BookValidationError</p>
+<p>raised = None try: validate_book(&quot;Dune&quot;, &quot;&quot;) except BookValidationError as error: raised = error assert raised is not None assert &quot;author&quot; in str(raised) === END AC validation-rejects-empty-author ===</p>
+<p>=== AC validation-rejects-whitespace-title ===<br>Intent: A title made only of whitespace is treated as empty and rejected, naming the title field.</p>
+<p>from app_server.validation import validate_book, BookValidationError</p>
+<p>raised = None try: validate_book(&quot;   &quot;, &quot;Frank Herbert&quot;) except BookValidationError as error: raised = error assert raised is not None assert &quot;title&quot; in str(raised) === END AC validation-rejects-whitespace-title ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never accept an empty title or an empty author; reject with a message that names the empty field.</li><li>Whitespace-only values count as empty.</li><li>Validation never reorders, merges, or drops submissions.</li></ul></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/app_server/books.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/app_server/books.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/app_server/books.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Book routes: add a book, list the books in insertion order, and remove a book by id.
+
+The handler only reads the HTTP input and writes the HTTP output. Validation lives in
+``app_server.validation`` and storage goes through the generated ``persistence`` package.
+Each request opens its own database handle and closes it before responding, so no
+connection is shared across request threads.
+&quot;&quot;&quot;
+
+from __future__ import annotations
+
+import os
+from dataclasses import asdict
+
+from flask import Blueprint, jsonify, request
+
+from app_server.validation import BookValidationError, validate_book
+from persistence import open_database
+
+books_bp = Blueprint(&quot;books&quot;, __name__)
+
+DEFAULT_DATABASE_PATH = &quot;data/app.db&quot;
+
+
+def database_dsn() -&gt; str:
+    &quot;&quot;&quot;Return the store DSN: DATABASE_URL, else DATABASE_PATH, else data/app.db.&quot;&quot;&quot;
+    return (
+        os.environ.get(&quot;DATABASE_URL&quot;)
+        or os.environ.get(&quot;DATABASE_PATH&quot;)
+        or DEFAULT_DATABASE_PATH
+    )
+
+
+def _text_field(payload: dict, name: str) -&gt; str:
+    &quot;&quot;&quot;Return a submitted field as text; a missing or non-text value counts as empty.&quot;&quot;&quot;
+    value = payload.get(name)
+    return value if isinstance(value, str) else &quot;&quot;
+
+
+@books_bp.post(&quot;/books&quot;)
+def add_book():
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        payload = {}
+
+    try:
+        title, author = validate_book(
+            _text_field(payload, &quot;title&quot;),
+            _text_field(payload, &quot;author&quot;),
+        )
+    except BookValidationError as exc:
+        return jsonify({&quot;error&quot;: str(exc)}), 400
+
+    with open_database(database_dsn()) as db:
+        stored = db.books.create(title=title, author=author)
+
+    return jsonify(asdict(stored)), 201
+
+
+@books_bp.get(&quot;/books&quot;)
+def list_books():
+    &quot;&quot;&quot;Return every stored book as a JSON list, in the store&#x27;s ascending-id (insertion) order.&quot;&quot;&quot;
+    with open_database(database_dsn()) as db:
+        rows = db.books.list()
+
+    return jsonify([{&quot;id&quot;: row.id, &quot;title&quot;: row.title, &quot;author&quot;: row.author} for row in rows]), 200
+
+
+@books_bp.delete(&quot;/books/&lt;book_id&gt;&quot;)
+def remove_book(book_id: str):
+    &quot;&quot;&quot;Remove a book by id: 204 with no body when removed, 404 with a JSON error when absent.
+
+    The segment is read as text so a malformed id gets the same JSON 404 contract instead of
+    Flask&#x27;s HTML routing error.
+    &quot;&quot;&quot;
+    if not book_id.isdecimal():
+        return jsonify({&quot;error&quot;: f&quot;no book with id {book_id}&quot;}), 404
+
+    key = int(book_id)
+    with open_database(database_dsn()) as db:
+        removed = db.books.delete(id=key)
+
+    if removed is None:
+        return jsonify({&quot;error&quot;: f&quot;no book with id {key}&quot;}), 404
+
+    return &quot;&quot;, 204
+</pre></article>
+</main>
+</body>
+</html>

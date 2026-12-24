@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-TestRunner.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-TestRunner.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-TestRunner.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: eab54bef-f288-4ebe-81ea-fb65c72ae2fb drydock_core_id: eab54bef-f288-4ebe-81ea-fb65c72ae2fb</p>
+<hr>
+<h1>FEATURE: Test Runner</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>POSIX <code>bin/test.sh</code> runner that executes the complete automated test suite and exits zero only when every test passes.</td></tr><tr><td>Depends On</td><td>DATABASE.md, FEATURE-AddBook.md, FEATURE-BookValidation.md, FEATURE-ListBooks.md, FEATURE-RemoveBook.md, SCREEN-ReadingList.md, FEATURE-TestCoverage.md</td></tr><tr><td>Provides</td><td><code>sh bin/test.sh</code></td></tr><tr><td>Phase</td><td>1</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>The application provides <code>bin/test.sh</code> at the application root, a POSIX <code>sh</code> script that runs the complete automated test suite and exits with the suite&#x27;s exit status. <code>sh bin/test.sh</code> exits zero only when every automated test passes.</p>
+<h2>Behavior</h2>
+<ul><li>The script selects the <code>.venv/bin/python</code> interpreter and runs <code>pytest -q</code> from the application root.</li><li>The script exits with the exit status of that pytest run.</li><li>The script does not filter, skip, or reinterpret any test.</li></ul>
+<h2>Database Interface</h2>
+<ul><li>None — persistence is owned by FEATURE-AddBook.md, FEATURE-ListBooks.md, and FEATURE-RemoveBook.md.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC test-runner-posix-syntax ===<br>Intent: The runner script is valid POSIX sh syntax, so it runs under a POSIX shell.</p>
+<p>import subprocess</p>
+<p>result = subprocess.run([&quot;sh&quot;, &quot;-n&quot;, &quot;bin/test.sh&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC test-runner-posix-syntax ===</p>
+<p>=== AC test-runner-full-suite ===<br>Intent: Running the complete suite through the scoring entry point exits zero only when every automated test passes.<br>Suite: full</p>
+<p>import subprocess</p>
+<p>result = subprocess.run([&quot;sh&quot;, &quot;sources/full_test.sh&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr) assert result.returncode == 0 === END AC test-runner-full-suite ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li><code>bin/test.sh</code> never filters, skips, or reinterprets the complete test suite.</li><li><code>bin/test.sh</code> never reports success when any automated test fails.</li><li>The runner is a POSIX <code>sh</code> script and does not depend on bash-only syntax.</li></ul></article>
+</main>
+</body>
+</html>

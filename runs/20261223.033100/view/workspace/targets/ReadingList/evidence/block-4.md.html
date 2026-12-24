@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/block-4.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/block-4.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/block-4.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 4 · Service (block-4)</h1>
+<ul><li>block type: block</li><li>date: 2026-12-22</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 5705</li><li>execution id: 20261223.033545.988Z-f7dc4fdd</li></ul>
+<h2>Stories built</h2>
+<ul><li>Add a book with a title and author to the reading list. (add-book) [story]</li></ul>
+<h2>Acceptance tooling authorization</h2>
+<ul><li>FEATURE-AddBook.md#ba59e56d-69e6-514c-af6c-0021483bbdd1: python-package=werkzeug; scope=test; authorization=existing Target environment</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1490)</li><li>compass: COMPASS.md (SP 816)</li><li>implements: FEATURE-AddBook.md (SP 1892)</li><li>context: ARCHITECTURE_compact.md (SP 388)</li><li>context: DATABASE_compact.md (SP 251)</li><li>stack: flask_compact.md (SP 773)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>app_server/<strong>init</strong>.py</li><li>app_server/books.py</li><li>data/app.db-shm</li><li>data/app.db-wal</li><li>tests/test_add_book.py</li><li>tests/test_foundation.py</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: ba59e56d-69e6-514c-af6c-0021483bbdd1 (FEATURE-AddBook.md)</li></ul>
+<p>intent: Posting a title and author returns 201 with the book, and the stored book has that title and author. return code: 1 stderr: Traceback (most recent call last): File &quot;ba59e56d-69e6-514c-af6c-0021483bbdd1.py&quot;, line 8, in &lt;module&gt; assert response.status_code == 201 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: c6aa9e18-eb38-50c6-b008-63ca3407882c (FEATURE-AddBook.md)</li></ul>
+<p>intent: A title and author padded with surrounding spaces are stored and returned without the padding. return code: 1 stderr: Traceback (most recent call last): File &quot;c6aa9e18-eb38-50c6-b008-63ca3407882c.py&quot;, line 10, in &lt;module&gt; assert response.status_code == 201 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: 8cad6219-38e0-5d7f-b997-6c45e797978d (FEATURE-AddBook.md)</li></ul>
+<p>intent: A submission with an empty title returns 400 with a JSON error naming the title, and stores no book. return code: 1 stderr: Traceback (most recent call last): File &quot;8cad6219-38e0-5d7f-b997-6c45e797978d.py&quot;, line 9, in &lt;module&gt; assert response.status_code == 400 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: 5ca16514-9535-582c-b9ae-7f7437e6ee1e (FEATURE-AddBook.md)</li></ul>
+<p>intent: A submission with an empty author returns 400 with a JSON error naming the author, and stores no book. return code: 1 stderr: Traceback (most recent call last): File &quot;5ca16514-9535-582c-b9ae-7f7437e6ee1e.py&quot;, line 9, in &lt;module&gt; assert response.status_code == 400 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: 470910d5-4e56-5395-873f-8be2b19c8b46 (FEATURE-AddBook.md)</li></ul>
+<p>intent: A title made only of spaces returns 400 with a JSON error naming the title, and stores no book. return code: 1 stderr: Traceback (most recent call last): File &quot;470910d5-4e56-5395-873f-8be2b19c8b46.py&quot;, line 10, in &lt;module&gt; assert response.status_code == 400 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: ba59e56d-69e6-514c-af6c-0021483bbdd1 (FEATURE-AddBook.md)</li></ul>
+<p>intent: Posting a title and author returns 201 with the book, and the stored book has that title and author. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: c6aa9e18-eb38-50c6-b008-63ca3407882c (FEATURE-AddBook.md)</li></ul>
+<p>intent: A title and author padded with surrounding spaces are stored and returned without the padding. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 8cad6219-38e0-5d7f-b997-6c45e797978d (FEATURE-AddBook.md)</li></ul>
+<p>intent: A submission with an empty title returns 400 with a JSON error naming the title, and stores no book. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 5ca16514-9535-582c-b9ae-7f7437e6ee1e (FEATURE-AddBook.md)</li></ul>
+<p>intent: A submission with an empty author returns 400 with a JSON error naming the author, and stores no book. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 470910d5-4e56-5395-873f-8be2b19c8b46 (FEATURE-AddBook.md)</li></ul>
+<p>intent: A title made only of spaces returns 400 with a JSON error naming the title, and stores no book. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<h2>Build summary</h2>
+<p>Now I&#x27;ll write the blueprint, wire it into the factory, and update the foundation test that asserted &quot;no routes&quot;.The add-book story is implemented and the full suite passes: 59 tests, including the 37 existing ones, exit 0 from both <code>sh bin/test.sh</code> and <code>sh sources/full_test.sh</code>.</p>
+<p><strong>What changed</strong></p>
+<ul><li><code>app_server/books.py</code> (new): the <code>books_bp</code> blueprint with <code>POST /books</code>. It validates with <code>validate_book</code>, stores through <code>db.books.create</code>, and returns 201 with <code>{id, title, author}</code>. A validation failure returns 400 with <code>{&quot;error&quot;: &quot;title must not be empty&quot;}</code> or the author equivalent. Each request opens its own store handle and closes it, so no connection is shared across threads.</li><li><code>app_server/__init__.py</code>: <code>create_app()</code> registers the blueprint. Nothing runs at import time.</li><li><code>tests/test_add_book.py</code> (new): 28 tests covering the three declared acceptance behaviors (store and return, trimming, rejection with no stored row), malformed input, ordering, distinct ids, and DSN resolution. They act through the HTTP client and read back through <code>db.books.list()</code>. Each test deletes the rows it created.</li><li><code>tests/test_foundation.py</code>: one test changed. <code>test_create_app_registers_no_routes</code> asserted the factory had no routes, which this story makes false. It now allows only <code>static</code> and <code>books.add_book</code>. This is a foundation test, not a declared acceptance assertion, but it is a change to an existing test, so please review it.</li></ul>
+<p><strong>Choices I made</strong></p>
+<ul><li>A missing or non-text <code>title</code> or <code>author</code> (including a non-JSON body) is treated as empty and rejected with 400 naming that field. The spec does not cover this case.</li><li>The store DSN is resolved in <code>books.py</code> as <code>DATABASE_URL</code>, then <code>DATABASE_PATH</code>, then <code>data/app.db</code>, matching the architecture note. It is not yet a shared settings module; later blocks may want to move it there.</li></ul>
+<p><strong>Not run</strong></p>
+<ul><li>I did not run the three AC scripts directly. The test suite covers the same behaviors, and the Drydock harness owns the acceptance verdict.</li></ul>
+<p>RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>app_server/<strong>init</strong>.py</li><li>app_server/books.py</li><li>tests/test_foundation.py</li><li>tests/test_add_book.py</li></ul>
+<p>SUMMARY: Added <code>POST /books</code> in a <code>books_bp</code> blueprint, registered in <code>create_app()</code>. It validates title and author with <code>validate_book</code>, stores via <code>db.books.create</code>, and returns 201 with the stored book or 400 with a JSON error naming the empty field. Added 28 tests in <code>tests/test_add_book.py</code> that read state back through the persistence interface and clean up their rows. Updated one foundation test that asserted no routes existed. Full suite: 59 passed, exit 0.</p>
+<p>&lt;blueprint-decisions&gt; [{&quot;spec&quot;:&quot;FEATURE-AddBook.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Non-text or missing title/author values&quot;,&quot;decision&quot;:&quot;The spec only covers empty strings. I treat a missing or non-string title or author as empty and return 400 naming that field, so the store is never reached. Is that acceptable?&quot;}] &lt;/blueprint-decisions&gt;</p></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/block-1.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/block-1.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/block-1.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 1 · Foundational (block-1)</h1>
+<ul><li>block type: block</li><li>date: 2026-12-22</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 5132</li><li>execution id: 20261223.033415.042Z-c7618044</li></ul>
+<h2>Stories built</h2>
+<ul><li>Establish the Python project tree, uv environment, pytest runner, and Flask application factory. (foundation) [story]</li></ul>
+<h2>Acceptance tooling authorization</h2>
+<ul><li>ARCHITECTURE.md#b977d8c7-48e3-56a6-9d27-8c8c8bfba881: python-package=flask; scope=runtime; authorization=Commander technology stack</li><li>ARCHITECTURE.md#5029a39f-410f-5177-9a92-225e29135d9f: python-package=werkzeug; scope=test; authorization=Drydock test environment</li></ul>
+<h2>Stacked context</h2>
+<ul><li>implements: python.md (SP 1735)</li><li>compass: COMPASS.md (SP 816)</li><li>implements: ARCHITECTURE.md (SP 1760)</li><li>stack: flask.md (SP 691)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>.gitignore</li><li>app_server/<strong>init</strong>.py</li><li>app_server/check_environment.py</li><li>app_server/testing.py</li><li>bin/test.sh</li><li>pyproject.toml</li><li>tests/conftest.py</li><li>tests/test_foundation.py</li><li>uv.lock</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: b977d8c7-48e3-56a6-9d27-8c8c8bfba881 (ARCHITECTURE.md)</li></ul>
+<p>intent: The application factory returns a Flask application instance. error: foundation not built: <code>app_server</code> is the package the web-server foundation (django.md, fastapi.md, flask.md) builds, and the build directory has no <code>app_server/</code>. The criterion exercises the built application, so it was not run.</p>
+<ul><li>RED: 5029a39f-410f-5177-9a92-225e29135d9f (ARCHITECTURE.md)</li></ul>
+<p>intent: The test client helper returns a client that is an instance of the Werkzeug test client, so requests can be issued in process. error: foundation not built: <code>app_server</code> is the package the web-server foundation (django.md, fastapi.md, flask.md) builds, and the build directory has no <code>app_server/</code>. The criterion exercises the built application, so it was not run.</p>
+<ul><li>RED: 1b0c2efe-985d-50be-a65c-960ce828c3e4 (ARCHITECTURE.md)</li></ul>
+<p>intent: The project dependency manifest declares Flask as a runtime dependency. return code: 1 stderr: --- drydock: values at failure --- dependencies = [] --- drydock: end values --- Traceback (most recent call last): File &quot;1b0c2efe-985d-50be-a65c-960ce828c3e4.py&quot;, line 6, in &lt;module&gt; assert any(dep.lower().startswith(&quot;flask&quot;) for dep in dependencies) ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: b977d8c7-48e3-56a6-9d27-8c8c8bfba881 (ARCHITECTURE.md)</li></ul>
+<p>intent: The application factory returns a Flask application instance. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 5029a39f-410f-5177-9a92-225e29135d9f (ARCHITECTURE.md)</li></ul>
+<p>intent: The test client helper returns a client that is an instance of the Werkzeug test client, so requests can be issued in process. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 1b0c2efe-985d-50be-a65c-960ce828c3e4 (ARCHITECTURE.md)</li></ul>
+<p>intent: The project dependency manifest declares Flask as a runtime dependency. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<h2>Build summary</h2>
+<p>Empty project with only <code>pyproject.toml</code>. I&#x27;ll set up the environment with uv first, then write the package, runner, and tests.Dependencies resolved through uv. Now the pytest configuration, the package, the environment check copy, the runner, and tests.Now the POSIX runner. It selects <code>.venv/bin/python</code> explicitly rather than relying on PATH, and it propagates pytest&#x27;s exit status.All 16 tests pass through both runners. Next I&#x27;ll run the declared Architecture acceptance checks verbatim, and confirm the missing-environment failure path.The foundation block is built and the full suite passes: 16 tests, run with <code>sh bin/test.sh</code> and with the staged <code>sh sources/full_test.sh</code>, both exit 0.</p>
+<p>Decisions I made where the spec left room:</p>
+<ul><li><strong><code>bin/test.sh</code> added in this block.</strong> The block didn&#x27;t list it, but the Python foundation makes launchers and the test command its responsibility, COMPASS requires <code>sh bin/test.sh</code>, and the staged <code>full_test.sh</code> dispatches to it. It selects <code>.venv/bin/python</code> explicitly and propagates pytest&#x27;s exit status.</li><li><strong>Environment check runs at import of <code>app_server</code>.</strong> It exits with the diagnostic if Flask or Werkzeug is missing. It is stdlib-only and never installs anything.</li><li><strong><code>.gitignore</code> added</strong> to keep <code>.venv/</code>, caches, and <code>.env</code> out of Git.</li></ul>
+<p>Other changes:</p>
+<ul><li><strong>Dependencies, via uv:</strong> Flask is a runtime dependency. pytest and Werkzeug are in the dev group. <code>uv.lock</code> is committed. <code>uv sync --locked</code> is clean.</li><li><strong>Application factory:</strong> <code>app_server/__init__.py</code> defines <code>create_app()</code> returning a Flask app with no routes.</li><li><strong>Test helper:</strong> <code>app_server/testing.py</code> defines <code>web_client()</code>, returning a Werkzeug test client with <code>TESTING</code> set. <code>tests/conftest.py</code> provides the pytest <code>web_client</code> fixture on top of it.</li><li><strong>Environment check:</strong> <code>app_server/check_environment.py</code> is a copy of the Rigging file.</li><li><strong>Tests:</strong> <code>tests/test_foundation.py</code> covers the factory, the client, manifest declarations, and the environment check. Each test reads state back and compares it, not stdout.</li></ul>
+<p>I ran the three Architecture acceptance checks (<code>foundation-create-app</code>, <code>foundation-web-client</code>, <code>foundation-pyproject</code>) directly, and all pass. A run of <code>bin/test.sh</code> with an unrelated PATH also passes, and a run with no <code>.venv</code> fails with an install hint and exit 1.</p>
+<p>FILES CHANGED:</p>
+<ul><li>pyproject.toml</li><li>uv.lock</li><li>.gitignore</li><li>app_server/<strong>init</strong>.py</li><li>app_server/testing.py</li><li>app_server/check_environment.py</li><li>bin/test.sh</li><li>tests/conftest.py</li><li>tests/test_foundation.py</li></ul>
+<p>RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>pyproject.toml</li><li>uv.lock</li><li>.gitignore</li><li>app_server/<strong>init</strong>.py</li><li>app_server/testing.py</li><li>app_server/check_environment.py</li><li>bin/test.sh</li><li>tests/conftest.py</li><li>tests/test_foundation.py</li></ul>
+<p>SUMMARY: Established the Python project tree with uv (<code>pyproject.toml</code>, committed <code>uv.lock</code>, <code>.venv</code> created by uv), a pytest runner (<code>bin/test.sh</code>, configured via <code>[tool.pytest.ini_options]</code>), and the Flask application factory <code>create_app() -&gt; Flask</code> with <code>app_server.testing.web_client()</code> returning a Werkzeug test client. The startup environment check runs before the Flask import. No routes or persistence were added. Verified: <code>sh bin/test.sh</code> → 16 passed, exit 0; <code>sh sources/full_test.sh</code> → 16 passed, exit 0; the three declared Architecture acceptance checks pass when run directly. Nothing was committed.</p>
+<p>BLOCKERS:</p>
+<ul><li>None.</li></ul></article>
+</main>
+</body>
+</html>

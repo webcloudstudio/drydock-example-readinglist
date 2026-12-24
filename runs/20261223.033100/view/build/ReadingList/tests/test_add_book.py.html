@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/tests/test_add_book.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/tests/test_add_book.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/tests/test_add_book.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Add-book feature tests: POST /books stores a book, returns 201, or rejects with 400.
+
+Every test acts through the HTTP client and reads state back through the persistence
+interface. Rows created by a test are deleted in teardown through ``db.books.delete``.
+&quot;&quot;&quot;
+
+import pytest
+
+from app_server.books import database_dsn
+from persistence import open_database
+
+
+@pytest.fixture
+def store():
+    &quot;&quot;&quot;Open the configured application store and track rows created during the test.&quot;&quot;&quot;
+    db = open_database(database_dsn())
+    created: list[int] = []
+    try:
+        yield db, created
+    finally:
+        for book_id in created:
+            db.books.delete(id=book_id)
+        db.close()
+
+
+def _post(client, payload):
+    return client.post(&quot;/books&quot;, json=payload)
+
+
+def _record(created, response):
+    body = response.get_json()
+    if response.status_code == 201:
+        created.append(body[&quot;id&quot;])
+    return body
+
+
+def _ids(db):
+    return [row.id for row in db.books.list()]
+
+
+def _find(db, book_id):
+    return [row for row in db.books.list() if row.id == book_id]
+
+
+# --- Declared acceptance behavior (mirrors the FEATURE-AddBook.md acceptance checks) -----
+
+
+def test_post_valid_book_returns_201_with_stored_book(web_client, store):
+    _, created = store
+    response = _post(web_client, {&quot;title&quot;: &quot;Dune&quot;, &quot;author&quot;: &quot;Frank Herbert&quot;})
+    assert response.status_code == 201
+    body = _record(created, response)
+    assert body[&quot;title&quot;] == &quot;Dune&quot;
+    assert body[&quot;author&quot;] == &quot;Frank Herbert&quot;
+
+
+def test_stored_book_reads_back_with_submitted_title_and_author(web_client, store):
+    db, created = store
+    body = _record(created, _post(web_client, {&quot;title&quot;: &quot;Dune&quot;, &quot;author&quot;: &quot;Frank Herbert&quot;}))
+    stored = _find(db, body[&quot;id&quot;])
+    assert len(stored) == 1
+    assert stored[0].title == &quot;Dune&quot;
+    assert stored[0].author == &quot;Frank Herbert&quot;
+
+
+def test_padded_title_and_author_are_returned_trimmed(web_client, store):
+    _, created = store
+    response = _post(web_client, {&quot;title&quot;: &quot;  Dune  &quot;, &quot;author&quot;: &quot;  Frank Herbert  &quot;})
+    assert response.status_code == 201
+    body = _record(created, response)
+    assert body[&quot;title&quot;] == &quot;Dune&quot;
+    assert body[&quot;author&quot;] == &quot;Frank Herbert&quot;
+
+
+def test_padded_title_and_author_are_stored_trimmed(web_client, store):
+    db, created = store
+    body = _record(created, _post(web_client, {&quot;title&quot;: &quot;  Dune  &quot;, &quot;author&quot;: &quot;  Frank Herbert  &quot;}))
+    stored = _find(db, body[&quot;id&quot;])
+    assert stored[0].title == &quot;Dune&quot;
+    assert stored[0].author == &quot;Frank Herbert&quot;
+
+
+def test_empty_title_returns_400_naming_title(web_client, store):
+    response = _post(web_client, {&quot;title&quot;: &quot;&quot;, &quot;author&quot;: &quot;Frank Herbert&quot;})
+    assert response.status_code == 400
+    body = response.get_json()
+    assert &quot;error&quot; in body
+    assert &quot;title&quot; in body[&quot;error&quot;]
+
+
+def test_empty_author_returns_400_naming_author(web_client, store):
+    response = _post(web_client, {&quot;title&quot;: &quot;Dune&quot;, &quot;author&quot;: &quot;&quot;})
+    assert response.status_code == 400
+    body = response.get_json()
+    assert &quot;error&quot; in body
+    assert &quot;author&quot; in body[&quot;error&quot;]
+
+
+def test_whitespace_only_title_returns_400_naming_title(web_client, store):
+    response = _post(web_client, {&quot;title&quot;: &quot;   &quot;, &quot;author&quot;: &quot;Frank Herbert&quot;})
+    assert response.status_code == 400
+    assert &quot;title&quot; in response.get_json()[&quot;error&quot;]
+
+
+def test_rejected_empty_title_stores_no_book(web_client, store):
+    db, _ = store
+    before = set(_ids(db))
+    _post(web_client, {&quot;title&quot;: &quot;&quot;, &quot;author&quot;: &quot;Frank Herbert&quot;})
+    assert set(_ids(db)) == before
+
+
+def test_rejected_empty_author_stores_no_book(web_client, store):
+    db, _ = store
+    before = set(_ids(db))
+    _post(web_client, {&quot;title&quot;: &quot;Dune&quot;, &quot;author&quot;: &quot;&quot;})
+    assert set(_ids(db)) == before
+
+
+def test_rejected_whitespace_only_title_stores_no_book(web_client, store):
+    db, _ = store
+    before = set(_ids(db))
+    _post(web_client, {&quot;title&quot;: &quot;   &quot;, &quot;author&quot;: &quot;Frank Herbert&quot;})
+    assert set(_ids(db)) == before
+
+
+# --- Boundaries and malformed input ----------------------------------------------------
+
+
+def test_missing_title_key_returns_400_naming_title(web_client, store):
+    response = _post(web_client, {&quot;author&quot;: &quot;Frank Herbert&quot;})
+    assert response.status_code == 400
+    assert &quot;title&quot; in response.get_json()[&quot;error&quot;]
+
+
+def test_missing_author_key_returns_400_naming_author(web_client, store):
+    response = _post(web_client, {&quot;title&quot;: &quot;Dune&quot;})
+    assert response.status_code == 400
+    assert &quot;author&quot; in response.get_json()[&quot;error&quot;]
+
+
+def test_non_text_title_returns_400_naming_title(web_client, store):
+    response = _post(web_client, {&quot;title&quot;: 42, &quot;author&quot;: &quot;Frank Herbert&quot;})
+    assert response.status_code == 400
+    assert &quot;title&quot; in response.get_json()[&quot;error&quot;]
+
+
+def test_non_json_body_returns_400_and_stores_nothing(web_client, store):
+    db, _ = store
+    before = set(_ids(db))
+    response = web_client.post(&quot;/books&quot;, data=&quot;not json&quot;, content_type=&quot;text/plain&quot;)
+    assert response.status_code == 400
+    assert &quot;error&quot; in response.get_json()
+    assert set(_ids(db)) == before
+
+
+def test_single_character_title_and_author_are_accepted(web_client, store):
+    _, created = store
+    response = _post(web_client, {&quot;title&quot;: &quot;A&quot;, &quot;author&quot;: &quot;B&quot;})
+    assert response.status_code == 201
+    body = _record(created, response)
+    assert (body[&quot;title&quot;], body[&quot;author&quot;]) == (&quot;A&quot;, &quot;B&quot;)
+
+
+def test_inner_whitespace_is_kept_in_stored_book(web_client, store):
+    db, created = store
+    body = _record(created, _post(web_client, {&quot;title&quot;: &quot; The  Left Hand &quot;, &quot;author&quot;: &quot;Ursula K. Le Guin&quot;}))
+    assert _find(db, body[&quot;id&quot;])[0].title == &quot;The  Left Hand&quot;
+
+
+# --- Identity and ordering -------------------------------------------------------------
+
+
+def test_response_id_is_an_integer(web_client, store):
+    _, created = store
+    body = _record(created, _post(web_client, {&quot;title&quot;: &quot;Dune&quot;, &quot;author&quot;: &quot;Frank Herbert&quot;}))
+    assert isinstance(body[&quot;id&quot;], int)
+
+
+def test_each_added_book_gets_a_distinct_id(web_client, store):
+    _, created = store
+    first = _record(created, _post(web_client, {&quot;title&quot;: &quot;Dune&quot;, &quot;author&quot;: &quot;Frank Herbert&quot;}))
+    second = _record(created, _post(web_client, {&quot;title&quot;: &quot;Dune&quot;, &quot;author&quot;: &quot;Frank Herbert&quot;}))
+    assert first[&quot;id&quot;] != second[&quot;id&quot;]
+
+
+def test_books_are_listed_in_the_order_they_were_added(web_client, store):
+    db, created = store
+    first = _record(created, _post(web_client, {&quot;title&quot;: &quot;First Book&quot;, &quot;author&quot;: &quot;A&quot;}))
+    second = _record(created, _post(web_client, {&quot;title&quot;: &quot;Second Book&quot;, &quot;author&quot;: &quot;B&quot;}))
+    listed = [row.id for row in db.books.list() if row.id in (first[&quot;id&quot;], second[&quot;id&quot;])]
+    assert listed == [first[&quot;id&quot;], second[&quot;id&quot;]]
+
+
+# --- Database URL resolution -----------------------------------------------------------
+
+
+def test_dsn_prefers_database_url(monkeypatch):
+    monkeypatch.setenv(&quot;DATABASE_URL&quot;, &quot;sqlite:///url.db&quot;)
+    monkeypatch.setenv(&quot;DATABASE_PATH&quot;, &quot;path.db&quot;)
+    assert database_dsn() == &quot;sqlite:///url.db&quot;
+
+
+def test_dsn_falls_back_to_database_path(monkeypatch):
+    monkeypatch.delenv(&quot;DATABASE_URL&quot;, raising=False)
+    monkeypatch.setenv(&quot;DATABASE_PATH&quot;, &quot;path.db&quot;)
+    assert database_dsn() == &quot;path.db&quot;
+
+
+def test_dsn_defaults_to_data_app_db(monkeypatch):
+    monkeypatch.delenv(&quot;DATABASE_URL&quot;, raising=False)
+    monkeypatch.delenv(&quot;DATABASE_PATH&quot;, raising=False)
+    assert database_dsn() == &quot;data/app.db&quot;
+</pre></article>
+</main>
+</body>
+</html>

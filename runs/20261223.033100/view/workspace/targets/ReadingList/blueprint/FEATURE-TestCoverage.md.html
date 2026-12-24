@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-TestCoverage.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-TestCoverage.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-TestCoverage.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: d682fbc2-6327-4e26-ad9c-93c5b10e8f9f drydock_core_id: d682fbc2-6327-4e26-ad9c-93c5b10e8f9f</p>
+<hr>
+<h1>FEATURE: Test Coverage</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>Automated pytest suite covering adding, listing in order, removing, and rejecting empty fields.</td></tr><tr><td>Depends On</td><td>FEATURE-AddBook.md, FEATURE-ListBooks.md, FEATURE-RemoveBook.md, FEATURE-BookValidation.md, SCREEN-ReadingList.md</td></tr><tr><td>Provides</td><td>—</td></tr><tr><td>Phase</td><td>1</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>The application carries automated tests for each behavior: adding a book, listing books in the order added, removing a book, and rejecting an empty title or author. The suite runs with <code>pytest -q</code> from the application root.</p>
+<h2>Test Structure</h2>
+<ul><li>Tests live under the application&#x27;s <code>tests/</code> directory.</li><li>Each behavior has at least one test that exercises its route or function through the application.</li><li>Tests create the state they need, do not depend on one another, and do not depend on ordering.</li><li>Tests assert declared status codes and returned state, never printed text.</li></ul>
+<h2>Database Interface</h2>
+<ul><li>None — persistence is owned by FEATURE-AddBook.md, FEATURE-ListBooks.md, and FEATURE-RemoveBook.md.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC test-coverage-suite-passes ===<br>Intent: The application&#x27;s complete pytest suite runs from the application root and every test in it passes.</p>
+<p>import subprocess import sys</p>
+<p>import app_server</p>
+<p>result = subprocess.run([sys.executable, &quot;-m&quot;, &quot;pytest&quot;, &quot;-q&quot;], capture_output=True, text=True) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC test-coverage-suite-passes ===</p>
+<p>=== AC test-coverage-add ===<br>Intent: At least one test selects and passes for adding a book.</p>
+<p>import subprocess import sys</p>
+<p>import app_server</p>
+<p>result = subprocess.run( [sys.executable, &quot;-m&quot;, &quot;pytest&quot;, &quot;-q&quot;, &quot;-k&quot;, &quot;add or create&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC test-coverage-add ===</p>
+<p>=== AC test-coverage-list-order ===<br>Intent: At least one test selects and passes for listing books in the order they were added.</p>
+<p>import subprocess import sys</p>
+<p>import app_server</p>
+<p>result = subprocess.run( [sys.executable, &quot;-m&quot;, &quot;pytest&quot;, &quot;-q&quot;, &quot;-k&quot;, &quot;list or order&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC test-coverage-list-order ===</p>
+<p>=== AC test-coverage-remove ===<br>Intent: At least one test selects and passes for removing a book.</p>
+<p>import subprocess import sys</p>
+<p>import app_server</p>
+<p>result = subprocess.run( [sys.executable, &quot;-m&quot;, &quot;pytest&quot;, &quot;-q&quot;, &quot;-k&quot;, &quot;remove or delete&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC test-coverage-remove ===</p>
+<p>=== AC test-coverage-reject-empty ===<br>Intent: At least one test selects and passes for rejecting an empty title or author.</p>
+<p>import subprocess import sys</p>
+<p>import app_server</p>
+<p>result = subprocess.run( [sys.executable, &quot;-m&quot;, &quot;pytest&quot;, &quot;-q&quot;, &quot;-k&quot;, &quot;empty or reject&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr, file=sys.stderr) assert result.returncode == 0 === END AC test-coverage-reject-empty ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>The suite never filters, skips, or reinterprets a test to make the run pass.</li><li>A test run is never reported as passing unless every automated test in the selected run passes.</li><li>No test asserts on printed output as its oracle.</li></ul></article>
+</main>
+</body>
+</html>

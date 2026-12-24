@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/SCREEN-ReadingList.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/SCREEN-ReadingList.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/SCREEN-ReadingList.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 78e9588f-8286-4ae8-b1e5-854cc2d6df8e drydock_core_id: 78e9588f-8286-4ae8-b1e5-854cc2d6df8e</p>
+<hr>
+<h1>SCREEN: Reading List</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>The browser page for adding, viewing in insertion order, and removing books.</td></tr><tr><td>Depends On</td><td>FEATURE-AddBook.md, FEATURE-ListBooks.md, FEATURE-RemoveBook.md</td></tr><tr><td>Provides</td><td>GET /</td></tr><tr><td>Route</td><td>/</td></tr><tr><td>Parent</td><td>—</td></tr><tr><td>Main Menu</td><td>—</td></tr><tr><td>Sub Menu</td><td>—</td></tr><tr><td>Tab Order</td><td>—</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>The reader uses one page to add a book by title and author, to see the reading list in the order the books were added, and to remove a book from the list.</p>
+<h2>Layout</h2>
+<ul><li>A form with a <code>title</code> input and an <code>author</code> input, and a submit control.</li><li>The ordered list of books, oldest first, one row per book.</li><li>A remove control on each book row.</li><li>Plain CSS embedded in the page.</li></ul>
+<h2>Interactions</h2>
+<ul><li>Submitting the form calls <code>POST /books</code>. On a 201 response the page shows the new book in the list. On a 400 response the page shows the error message returned by the route next to the form.</li><li>Loading the page calls <code>GET /books</code> and renders the books in the order returned.</li><li>Activating a remove control calls <code>DELETE /books/{id}</code> for that book and re-renders the list without it.</li></ul>
+<h2>Database Interface</h2>
+<ul><li>None — persistence is owned by FEATURE-AddBook.md, FEATURE-ListBooks.md, and FEATURE-RemoveBook.md.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC screen-root-page ===<br>Intent: The root route serves an HTML page with status 200.</p>
+<p>from app_server.testing import web_client</p>
+<p>client = web_client() page = client.get(&quot;/&quot;) assert page.status_code == 200 assert &quot;text/html&quot; in page.content_type === END AC screen-root-page ===</p>
+<p>=== AC screen-added-book-visible ===<br>Intent: A book the reader adds appears on the page after the page is loaded.</p>
+<p>from app_server.testing import web_client</p>
+<p>title = &quot;Screen Visible Title&quot; author = &quot;Screen Visible Author&quot; client = web_client() added = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert added.status_code == 201 page = client.get(&quot;/&quot;) assert page.status_code == 200 assert title in page.get_data(as_text=True) === END AC screen-added-book-visible ===</p>
+<p>=== AC screen-order-on-page ===<br>Intent: Two books added in sequence appear on the page with the earlier book first.</p>
+<p>from app_server.testing import web_client</p>
+<p>first = &quot;Screen First Title&quot; second = &quot;Screen Second Title&quot; client = web_client() r1 = client.post(&quot;/books&quot;, json={&quot;title&quot;: first, &quot;author&quot;: &quot;Order Author&quot;}) assert r1.status_code == 201 r2 = client.post(&quot;/books&quot;, json={&quot;title&quot;: second, &quot;author&quot;: &quot;Order Author&quot;}) assert r2.status_code == 201 body = client.get(&quot;/&quot;).get_data(as_text=True) assert body.index(first) &lt; body.index(second) === END AC screen-order-on-page ===</p>
+<p>=== AC screen-rejection-reported ===<br>Intent: A submission with an empty title is rejected with status 400, which the page reports as an error.</p>
+<p>from app_server.testing import web_client</p>
+<p>client = web_client() rejected = client.post(&quot;/books&quot;, json={&quot;title&quot;: &quot;&quot;, &quot;author&quot;: &quot;Reject Author&quot;}) assert rejected.status_code == 400 body = rejected.get_json() assert isinstance(body, dict) assert &quot;error&quot; in body === END AC screen-rejection-reported ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>The page never presents books in an order other than the order they were added.</li><li>The page never offers a submission whose title or author is empty as a successful add.</li><li>The page presents the complete list the application returns and does not filter or hide books.</li></ul></article>
+</main>
+</body>
+</html>

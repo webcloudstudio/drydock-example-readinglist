@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-RemoveBook.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-RemoveBook.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-RemoveBook.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 0261755f-6ec5-4866-bd8e-57ab7dc90ee3 drydock_core_id: 0261755f-6ec5-4866-bd8e-57ab7dc90ee3</p>
+<hr>
+<h1>FEATURE: Remove Book</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>Removes a book from the reading list by id.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>The reader removes a book. A removed book no longer appears in the list on the next read.</p>
+<h2>Route</h2>
+<p><code>DELETE /books/&lt;id&gt;</code></p>
+<div class="scroll"><table><thead><tr><th>Condition</th><th>Status</th><th>Body</th></tr></thead><tbody><tr><td>Book removed</td><td>204</td><td>empty</td></tr><tr><td>No book has that id</td><td>404</td><td>JSON <code>{&quot;error&quot;: &lt;message&gt;}</code></td></tr></tbody></table></div>
+<h2>Behavior</h2>
+<ol><li>Call <code>db.books.delete(id=&lt;id&gt;)</code>.</li><li>If the operation returns a row, respond 204 with no body.</li><li>If it returns <code>None</code>, respond 404 with a JSON error message.</li></ol>
+<h2>Database Interface</h2>
+<ul><li><code>FEATURE-BOOK-003</code> — write: delete a book by id - supplies: <code>id</code> - returns: <code>id</code></li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC remove-book-removes-from-list ===<br>Intent: Deleting a book returns 204 with no body, and the book no longer appears in the list on the next read.<br>Requires: python-package=werkzeug; scope=test</p>
+<p>from app_server.testing import web_client</p>
+<p>title = &quot;Neuromancer&quot; author = &quot;William Gibson&quot; client = web_client() created = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert created.status_code == 201 book_id = created.get_json()[&quot;id&quot;] removed = client.delete(f&quot;/books/{book_id}&quot;) assert removed.status_code == 204 assert removed.data == b&quot;&quot; listing = client.get(&quot;/books&quot;) assert listing.status_code == 200 ids = [book[&quot;id&quot;] for book in listing.get_json()] assert book_id not in ids === END AC remove-book-removes-from-list ===</p>
+<p>=== AC remove-book-unknown-id-returns-404 ===<br>Intent: Deleting a book that has already been removed returns 404 with a JSON error message.</p>
+<p>from app_server.testing import web_client</p>
+<p>title = &quot;Neuromancer&quot; author = &quot;William Gibson&quot; client = web_client() created = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert created.status_code == 201 book_id = created.get_json()[&quot;id&quot;] first = client.delete(f&quot;/books/{book_id}&quot;) assert first.status_code == 204 again = client.delete(f&quot;/books/{book_id}&quot;) assert again.status_code == 404 body = again.get_json() assert &quot;error&quot; in body === END AC remove-book-unknown-id-returns-404 ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never remove a book other than the one whose id was requested.</li><li>Never report 204 for a book that was not removed.</li><li>Removal never reorders the remaining books.</li></ul></article>
+</main>
+</body>
+</html>

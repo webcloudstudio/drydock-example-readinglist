@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/ARCHITECTURE.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/ARCHITECTURE.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/ARCHITECTURE.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 483c6b9b-ff5b-432f-8035-559d7b6435d8 drydock_core_id: 483c6b9b-ff5b-432f-8035-559d7b6435d8</p>
+<hr>
+<h1>ARCHITECTURE: ReadingList</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>Module layout, route ownership, and persistence boundaries for the ReadingList web application.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>ReadingList is a Flask web application. The <code>app_server</code> package holds the application factory and the book routes. Persistence is reached only through the generated <code>persistence</code> package, which the DATABASE step builds from <code>DATABASE.md</code>.</p>
+<h2>Application Factory</h2>
+<ul><li><code>app_server/__init__.py</code> defines <code>create_app() -&gt; Flask</code>. It returns a configured Flask application.</li><li><code>app_server/testing.py</code> defines <code>web_client()</code>, which returns a Flask test client for <code>create_app()</code>.</li><li>Route stories add their route registration to <code>create_app</code> when they build. The foundation adds no routes.</li><li>At startup, <code>app_server</code> copies and calls <code>require_environment</code> from the shipped Python environment</li></ul>
+<p>check before any third-party import. Startup never installs dependencies.</p>
+<h2>Modules</h2>
+<div class="scroll"><table><thead><tr><th>Module</th><th>Owner</th><th>Responsibility</th><th>May access</th></tr></thead><tbody><tr><td><code>app_server/__init__.py</code></td><td>foundation</td><td><code>create_app()</code>; route registration calls added by route stories</td><td>Flask, route modules</td></tr><tr><td><code>app_server/testing.py</code></td><td>foundation</td><td><code>web_client()</code></td><td><code>create_app</code></td></tr><tr><td><code>app_server/validation.py</code></td><td>book-validation</td><td><code>validate_book</code>, <code>BookValidationError</code></td><td>standard library only</td></tr><tr><td><code>app_server/books.py</code></td><td>add-book, list-books, remove-book</td><td>Blueprint <code>books_bp</code> with <code>POST /books</code>, <code>GET /books</code>, <code>DELETE /books/&lt;id&gt;</code></td><td><code>app_server.validation</code>, <code>persistence</code></td></tr><tr><td><code>app_server/pages.py</code></td><td>reading-list-screen</td><td><code>GET /</code> browser page</td><td><code>app_server.books</code> service calls only</td></tr><tr><td><code>persistence/</code></td><td>DATABASE step (generated)</td><td>Declared <code>books</code> operations</td><td>SQLite engine via DSN</td></tr></tbody></table></div>
+<h2>Route Ownership</h2>
+<div class="scroll"><table><thead><tr><th>Route</th><th>Story</th><th>Owner module</th></tr></thead><tbody><tr><td><code>POST /books</code></td><td>add-book</td><td><code>app_server/books.py</code></td></tr><tr><td><code>GET /books</code></td><td>list-books</td><td><code>app_server/books.py</code></td></tr><tr><td><code>DELETE /books/&lt;id&gt;</code></td><td>remove-book</td><td><code>app_server/books.py</code></td></tr><tr><td><code>GET /</code></td><td>reading-list-screen</td><td><code>app_server/pages.py</code></td></tr></tbody></table></div>
+<h2>Persistence Boundary</h2>
+<div class="scroll"><table><thead><tr><th>Boundary</th><th>Owner</th><th>Rule</th></tr></thead><tbody><tr><td>Raw store access</td><td><code>persistence/</code> (generated)</td><td>Only the generated package reaches the store.</td></tr><tr><td>Store selection</td><td><code>persistence</code> configuration</td><td><code>DATABASE_URL</code>, else <code>DATABASE_PATH</code>, else <code>data/app.db</code>.</td></tr><tr><td>Caller access</td><td><code>app_server/books.py</code></td><td>Calls <code>db.books.create</code>, <code>db.books.list</code>, <code>db.books.delete</code> only.</td></tr><tr><td>Schema</td><td><code>DATABASE.md</code></td><td>Changed only by editing <code>DATABASE.md</code> and rebuilding.</td></tr></tbody></table></div>
+<h2>Configuration</h2>
+<ul><li>No <code>.env</code> keys are declared. The only configuration is the persistence DSN resolution above.</li></ul>
+<h2>File Stores</h2>
+<ul><li>None. The application writes no files other than the SQLite store.</li></ul>
+<h2>External Services</h2>
+<ul><li>None.</li></ul>
+<h2>Interaction Flow</h2>
+<p><code>browser or client → app_server routes → app_server.validation (submissions) → persistence db.books.&lt;op&gt; → SQLite</code>.</p>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC foundation-create-app ===<br>Intent: The application factory returns a Flask application instance.<br>Requires: python-package=flask; scope=runtime</p>
+<p>from flask import Flask from app_server import create_app</p>
+<p>app = create_app() assert isinstance(app, Flask) === END AC foundation-create-app ===</p>
+<p>=== AC foundation-web-client ===<br>Intent: The test client helper returns a client that is an instance of the Werkzeug test client, so requests can be issued in process.<br>Requires: python-package=werkzeug; scope=test</p>
+<p>from werkzeug.test import Client from app_server.testing import web_client</p>
+<p>client = web_client() assert isinstance(client, Client) === END AC foundation-web-client ===</p>
+<p>=== AC foundation-pyproject ===<br>Intent: The project dependency manifest declares Flask as a runtime dependency.</p>
+<p>import tomllib from pathlib import Path</p>
+<p>manifest = tomllib.loads(Path(&quot;pyproject.toml&quot;).read_text(encoding=&quot;utf-8&quot;)) dependencies = manifest[&quot;project&quot;][&quot;dependencies&quot;] assert any(dep.lower().startswith(&quot;flask&quot;) for dep in dependencies) === END AC foundation-pyproject ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Rejecting empty titles and authors belongs to <code>app_server/validation.py</code> and the add-book route, not to the persistence layer.</li><li>Books are listed in insertion order (ascending <code>id</code>); no route reorders them.</li><li>No route or persistence code is added by the foundation.</li><li>Dependencies are never installed automatically at application startup.</li></ul></article>
+</main>
+</body>
+</html>

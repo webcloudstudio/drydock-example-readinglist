@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/console.log</title>
+<link rel="stylesheet" href="../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/console.log</h1><div class="filenav"><a href="../../index.html">&larr; Report</a><a href="../../evidence/console.log">Raw file</a></div></header>
+<article class="doc"><pre class="console full">
+<span class="c34">── DRYDOCK INIT READINGLIST ──────────────────────────────────────────────────────── 22:31:00 ──</span>
+<span class="d">   drydock init ReadingList
+</span><span class="d"> │ </span>Target: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList
+<span class="d"> │ </span>  CREATED  METADATA.md
+<span class="d"> │ </span>  CREATED  QuarterDeck/console.yaml
+<span class="d"> │ </span>Skills: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/.claude/skills
+<span class="d"> │ </span>  INSTALLED  ddk-refit
+<span class="d"> │ </span>Skills: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/.agents/skills
+<span class="d"> │ </span>  INSTALLED  ddk-refit
+<span class="c32">── DRYDOCK INIT READINGLIST ─────────────────────────────────────────────────────── OK   0.1s ──</span>
+
+<span class="c34">── DRYDOCK IMPORT READINGLIST /HOME/BARLO/PROJECTS/DRYDOCK/UAT/READINGLIST/RUNS/20261223.033100/SOURCES ─ 22:31:01 ──</span>
+<span class="d">   drydock import ReadingList /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/sources --format markdown
+</span><span class="d"> │ </span>Source: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/sources
+<span class="d"> │ </span>Target: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/blueprint/sources/
+<span class="d"> │ </span>full_test.sh
+<span class="d"> │ </span>reading-list.md
+<span class="c32">── DRYDOCK IMPORT READINGLIST /HOME/BARLO/PROJECTS/DRYDOCK/UAT/READINGLIST/RUNS/20261223.033100/SOURCES ─ OK   0.1s ──</span>
+
+<span class="c34">── DRYDOCK ANALYZE READINGLIST ───────────────────────────────────────────────────── 22:31:01 ──</span>
+<span class="d">   drydock analyze ReadingList
+</span><span class="d"> │ </span>Analyzing Blueprint: ReadingList
+<span class="d"> │ </span>Running analysis...
+<span class="d"> │ </span>2026-12-22 22:31:01 EST  Calling CLAUDE/haiku (analyze)...
+<span class="d"> │ </span>  Completed CLAUDE/claude-haiku-5-5 (analyze)  rc=0
+<span class="d"> │ </span>
+<span class="d"> │ </span>  ANALYSIS.md   →  ANALYSIS.md
+<span class="d"> │ </span>  SEA_TRIALS.md →  SEA_TRIALS.md
+<span class="d"> │ </span>  COMPASS.md    →  COMPASS.md  (created)
+<span class="d"> │ </span>  commanders_chair  →  QuarterDeck/commanders_chair.html  (lifecycle: analyzed)
+<span class="d"> │ </span>
+<span class="d"> │ </span>Quality: ✓  Ready  (3 features · 6 stories · 0 questionnaires · 0 blockers)
+<span class="d"> │ </span>
+<span class="d"> │ </span>Next step: drydock plan ReadingList
+<span class="c32">── DRYDOCK ANALYZE READINGLIST ─────────────────────────────────────────────────── OK   14.2s ──</span>
+
+<span class="c34">── DRYDOCK PLAN READINGLIST ──────────────────────────────────────────────────────── 22:31:15 ──</span>
+<span class="d">   drydock plan ReadingList --override
+</span><span class="d"> │ </span>2026-12-22 22:31:15 EST  Calling CLAUDE/haiku (plan · topology)...
+<span class="d"> │ </span>  Completed CLAUDE/claude-haiku-5-5 (plan · topology)  rc=0
+<span class="d"> │ </span>2026-12-22 22:31:18 EST  Calling CLAUDE/haiku (plan · topology retry)...
+<span class="d"> │ </span>  Claude session: resume id=f6a1e757-0b2d-481c-a2e3-b8a2d2b8b3f5
+<span class="d"> │ </span>  Completed CLAUDE/claude-haiku-5-5 (plan · topology retry)  rc=0
+<span class="d"> │ </span><span class="c34">Plan: STAGE 1 · TOPOLOGY | Blueprints 0 / 9 | Topology accepted
+</span><span class="d c34"> │ </span>[plan] blueprint prompt: 51,974 estimated tokens (target 50,000)
+<span class="d"> │ </span>2026-12-22 22:31:47 EST  Calling CLAUDE/haiku (plan · blueprint batch 1)...
+<span class="d"> │ </span>  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 1)  rc=0
+<span class="d"> │ </span><span class="c34">Plan: STAGE 2 · BLUEPRINT BATCH 1 | Blueprints 1 / 9 | Accepted 1 Blueprint(s)
+</span><span class="d c34"> │ </span>[plan] blueprint prompt: 51,692 estimated tokens (target 50,000)
+<span class="d"> │ </span>2026-12-22 22:32:07 EST  Calling CLAUDE/haiku (plan · blueprint batch 2)...
+<span class="d"> │ </span>  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 2)  rc=0
+<span class="d"> │ </span><span class="c34">Plan: STAGE 2 · BLUEPRINT BATCH 2 | Blueprints 6 / 9 | Accepted 5 Blueprint(s)
+</span><span class="d c34"> │ </span>[plan] blueprint prompt: 51,488 estimated tokens (target 50,000)
+<span class="d"> │ </span>2026-12-22 22:33:20 EST  Calling CLAUDE/haiku (plan · blueprint batch 3)...
+<span class="d"> │ </span>  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 3)  rc=0
+<span class="d"> │ </span><span class="c34">Plan: STAGE 2 · BLUEPRINT BATCH 3 | Blueprints 9 / 9 | Accepted 3 Blueprint(s)
+</span><span class="d c34"> │ </span><span class="c34">Plan: STAGE 3 · MANIFEST | Blueprints 9 / 9 | Manifest validated and serialized
+</span><span class="d c34"> │ </span>2026-12-22 22:34:02 EST  Calling CLAUDE/haiku (lineage_attribute)...
+<span class="d"> │ </span>  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+<span class="d"> │ </span>2026-12-22 22:34:09 EST  Calling CLAUDE/haiku (lineage_attribute)...
+<span class="d"> │ </span>  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+<span class="d"> │ </span>
+<span class="d"> │ </span>Mode: OVERWRITE (Blueprint specs regenerated from analysis)
+<span class="d"> │ </span>Provider: claude / haiku
+<span class="d"> │ </span>Graph: 0 features, 9 stories, 0 spikes, 0 acceptance gates
+<span class="d"> │ </span>Warnings: 2
+<span class="d"> │ </span>Outcome: updated
+<span class="d"> │ </span>Execution: 20261223.033118.792Z-29bede66
+<span class="d"> │ </span>Elapsed: 2 minutes 56 seconds
+<span class="d"> │ </span>Review: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/QuarterDeck
+<span class="d"> │ </span>
+<span class="d"> │ </span>Planning warnings:
+<span class="d"> │ </span>  - FEATURE-TestRunner.md [test-runner-posix-syntax] uses undeclared executable=sh; no per-criterion Requires declaration; project selection in Rigging or TECHNOLOGY_STACK.md is separate
+<span class="d"> │ </span>  - DATABASE.md: Drydock verified SQLite construction and connectivity for 1 declared table(s)
+<span class="c32">── DRYDOCK PLAN READINGLIST ─────────────────────────────────────────────────── OK   2m 57.0s ──</span>
+
+<span class="c34">── DRYDOCK PLAN VERIFY READINGLIST ───────────────────────────────────────────────── 22:34:12 ──</span>
+<span class="d">   drydock plan verify ReadingList
+</span><span class="d"> │ </span>plan verify: ReadingList
+<span class="d"> │ </span>  30 acceptance criteria in 9 files: every one can run
+<span class="c32">── DRYDOCK PLAN VERIFY READINGLIST ──────────────────────────────────────────────── OK   0.4s ──</span>
+
+<span class="c34">── DRYDOCK BUILD STATUS READINGLIST ──────────────────────────────────────────────── 22:34:12 ──</span>
+<span class="d">   drydock build status ReadingList
+</span><span class="d"> │ </span>  <span class="d">· pending</span> story  Establish the Python project tree, uv environment, pytest runner, and Flask application factory.  [foundation]  &lt;- next
+<span class="d"> │ </span>  <span class="d">· pending</span> story  Provide the declared persistence contract for books, using the SQLite engine.  [database]
+<span class="d"> │ </span>  <span class="d">· pending</span> story  Reject a book submission whose title or author is empty.  [book-validation]
+<span class="d"> │ </span>  <span class="d">· pending</span> story  Add a book with a title and author to the reading list.  [add-book]
+<span class="d"> │ </span>  <span class="d">· pending</span> story  List the books in the order they were added.  [list-books]
+<span class="d"> │ </span>  <span class="d">· pending</span> story  Remove a book from the reading list.  [remove-book]
+<span class="d"> │ </span>  <span class="d">· pending</span> story  Provide the browser page for adding, viewing, and removing books.  [reading-list-screen]
+<span class="d"> │ </span>  <span class="d">· pending</span> story  Provide automated tests covering adding, listing in order, removing, and rejecting empty fields.  [test-coverage]
+<span class="d"> │ </span>  <span class="d">· pending</span> story  Provide the POSIX bin/test.sh runner that executes the complete automated test suite.  [test-runner]
+<span class="d"> │ </span>Steps: 9 total — 0 done, 0 built (await verify), 0 in review, 9 pending, 0 blocked by questions, 0 failed (0% complete)
+<span class="d"> │ </span>Buildable now: block-1
+<span class="c32">── DRYDOCK BUILD STATUS READINGLIST ─────────────────────────────────────────────── OK   0.1s ──</span>
+
+<span class="c34">── DRYDOCK STATUS READINGLIST ────────────────────────────────────────────────────── 22:34:13 ──</span>
+<span class="d">   drydock status ReadingList --ready
+</span><span class="d"> │ </span>READY TO BUILD: ReadingList  (frontier: block-1)
+<span class="c32">── DRYDOCK STATUS READINGLIST ───────────────────────────────────────── READY TO BUILD   0.1s ──</span>
+
+<span class="c34">── DRYDOCK BUILD READINGLIST ─────────────────────────────────────────────────────── 22:34:13 ──</span>
+<span class="d">   drydock build ReadingList --override --repair-attempts 6
+</span><span class="d"> │ </span>Build: ReadingList
+<span class="d"> │ </span>scope: entire project
+<span class="d"> │ </span>frontier: foundation
+<span class="d"> │ </span>
+<span class="d"> │ </span>BLOCK block-1  name=&quot;Block 1 · Foundational&quot;  calls_max=7
+<span class="d"> │ </span>  story=foundation  &quot;Establish the Python project tree, uv environment, pytest runner, and Flask application factory.&quot;
+<span class="d"> │ </span>
+<span class="d"> │ </span>  [call 1/7]  kind=initial  llm=claude/haiku
+<span class="d"> │ </span>    result=ok  rc=0  execution=20261223.033415.042Z-c7618044
+<span class="d"> │ </span>    status  3/3 checks passed
+<span class="d"> │ </span>      story=foundation  3/3 checks passed
+<span class="d"> │ </span>        check=b977d8c7-48e3-56a6-9d27-8c8c8bfba881  PASS
+<span class="d"> │ </span>        check=5029a39f-410f-5177-9a92-225e29135d9f  PASS
+<span class="d"> │ </span>        check=1b0c2efe-985d-50be-a65c-960ce828c3e4  PASS
+<span class="d"> │ </span>
+<span class="d"> │ </span>  DONE  story=foundation  state=closed/implemented  execution=20261223.033415.042Z-c7618044  elapsed=49.0s
+<span class="d"> │ </span>
+<span class="d"> │ </span>  DONE  story=database  state=closed/implemented  elapsed=0.8s
+<span class="d"> │ </span>
+<span class="d"> │ </span>BLOCK block-3  name=&quot;Block 3 · Service&quot;  calls_max=7
+<span class="d"> │ </span>  story=book-validation  &quot;Reject a book submission whose title or author is empty.&quot;
+<span class="d"> │ </span>
+<span class="d"> │ </span>  [call 1/7]  kind=initial  llm=claude/haiku
+<span class="d"> │ </span>    result=ok  rc=0  execution=20261223.033506.623Z-49faebbe
+<span class="d"> │ </span>    status  4/4 checks passed
+<span class="d"> │ </span>      story=book-validation  4/4 checks passed
+<span class="d"> │ </span>        check=00c8be8a-d70d-57e9-ad7c-dabc9e86471a  PASS
+<span class="d"> │ </span>        check=c5eab6a5-0baa-583e-bb68-1377c6eb47c7  PASS
+<span class="d"> │ </span>        check=c83a3460-b82e-5842-a964-b7f3c2c4a83d  PASS
+<span class="d"> │ </span>        check=32881e86-fce9-534f-899d-b3600a8a6c88  PASS
+<span class="d"> │ </span>
+<span class="d"> │ </span>  DONE  story=book-validation  state=closed/implemented  execution=20261223.033506.623Z-49faebbe  elapsed=38.4s
+<span class="d"> │ </span>
+<span class="d"> │ </span>BLOCK block-4  name=&quot;Block 4 · Service&quot;  calls_max=7
+<span class="d"> │ </span>  story=add-book  &quot;Add a book with a title and author to the reading list.&quot;
+<span class="d"> │ </span>
+<span class="d"> │ </span>  [call 1/7]  kind=initial  llm=claude/haiku
+<span class="d"> │ </span>    result=ok  rc=0  execution=20261223.033545.988Z-f7dc4fdd
+<span class="d"> │ </span>    status  5/5 checks passed
+<span class="d"> │ </span>      story=add-book  5/5 checks passed
+<span class="d"> │ </span>        check=ba59e56d-69e6-514c-af6c-0021483bbdd1  PASS
+<span class="d"> │ </span>        check=c6aa9e18-eb38-50c6-b008-63ca3407882c  PASS
+<span class="d"> │ </span>        check=8cad6219-38e0-5d7f-b997-6c45e797978d  PASS
+<span class="d"> │ </span>        check=5ca16514-9535-582c-b9ae-7f7437e6ee1e  PASS
+<span class="d"> │ </span>        check=470910d5-4e56-5395-873f-8be2b19c8b46  PASS
+<span class="d"> │ </span>
+<span class="d"> │ </span>  DONE  story=add-book  state=closed/implemented  execution=20261223.033545.988Z-f7dc4fdd  elapsed=56.7s
+<span class="d"> │ </span>
+<span class="d"> │ </span>BLOCK block-5  name=&quot;Block 5 · Service&quot;  calls_max=7
+<span class="d"> │ </span>  story=list-books  &quot;List the books in the order they were added.&quot;
+<span class="d"> │ </span>
+<span class="d"> │ </span>  [call 1/7]  kind=initial  llm=claude/haiku
+<span class="d"> │ </span>    result=ok  rc=0  execution=20261223.033640.674Z-4b4211dd
+<span class="d"> │ </span>    status  2/2 checks passed
+<span class="d"> │ </span>      story=list-books  2/2 checks passed
+<span class="d"> │ </span>        check=70a29bef-dac8-5d27-8f5a-dfbb3f1e0c1b  PASS
+<span class="d"> │ </span>        check=4dbed093-7a9f-5abb-9ab5-ebbad3257bcc  PASS
+<span class="d"> │ </span>
+<span class="d"> │ </span>  DONE  story=list-books  state=closed/implemented  execution=20261223.033640.674Z-4b4211dd  elapsed=45.6s
+<span class="d"> │ </span>
+<span class="d"> │ </span>BLOCK block-6  name=&quot;Block 6 · Service&quot;  calls_max=7
+<span class="d"> │ </span>  story=remove-book  &quot;Remove a book from the reading list.&quot;
+<span class="d"> │ </span>
+<span class="d"> │ </span>  [call 1/7]  kind=initial  llm=claude/haiku
+<span class="d"> │ </span>    result=ok  rc=0  execution=20261223.033726.341Z-0f47918b
+<span class="d"> │ </span>    status  2/2 checks passed
+<span class="d"> │ </span>      story=remove-book  2/2 checks passed
+<span class="d"> │ </span>        check=9daae189-c45b-5fee-a926-92b2e8f3879f  PASS
+<span class="d"> │ </span>        check=946803b6-39d5-5cbe-9c37-32233c1486b9  PASS
+<span class="d"> │ </span>
+<span class="d"> │ </span>  DONE  story=remove-book  state=closed/implemented  execution=20261223.033726.341Z-0f47918b  elapsed=50.7s
+<span class="d"> │ </span>
+<span class="d"> │ </span>BLOCK block-7  name=&quot;Block 7 · Service&quot;  calls_max=7
+<span class="d"> │ </span>  story=reading-list-screen  &quot;Provide the browser page for adding, viewing, and removing books.&quot;
+<span class="d"> │ </span>
+<span class="d"> │ </span>  [call 1/7]  kind=initial  llm=claude/haiku
+<span class="d"> │ </span>    result=ok  rc=0  execution=20261223.033818.615Z-b62155b4
+<span class="d"> │ </span>    status  4/4 checks passed
+<span class="d"> │ </span>      story=reading-list-screen  4/4 checks passed
+<span class="d"> │ </span>        check=bd57dd50-94bd-5522-aef6-d4b614861cda  PASS
+<span class="d"> │ </span>        check=6c471888-7668-5a11-9e13-ecb96ab01f5d  PASS
+<span class="d"> │ </span>        check=fe930907-e469-5ed8-b2eb-e5c5d5ff890f  PASS
+<span class="d"> │ </span>        check=937d32fa-675c-5e94-8833-35b6956ac42b  PASS
+<span class="d"> │ </span>
+<span class="d"> │ </span>  DONE  story=reading-list-screen  state=closed/implemented  execution=20261223.033818.615Z-b62155b4  elapsed=1m34s
+<span class="d"> │ </span>
+<span class="d"> │ </span>  DONE  story=test-coverage  state=closed/implemented  elapsed=23.6s
+<span class="d"> │ </span>
+<span class="d"> │ </span>  DONE  story=test-runner  state=closed/implemented  elapsed=6.0s
+<span class="d"> │ </span>cleanup: removed 1 temporary build working copy
+<span class="d"> │ </span>
+<span class="d"> │ </span>result: 9 built, 0 failed, 0 unchanged
+<span class="d"> │ </span>elapsed: 6 minutes 8 seconds
+<span class="d"> │ </span>time: agent 5m04s (6 calls) · checks 57s (28 runs, 92 checks) · other 7s
+<span class="c32">── DRYDOCK BUILD READINGLIST ─────────────────────────────────────────────────── OK   6m 9.1s ──</span>
+
+<span class="c34">── DRYDOCK STATUS READINGLIST [2] ────────────────────────────────────────────────── 22:40:22 ──</span>
+<span class="d">   drydock status ReadingList --ready
+</span><span class="d"> │ </span>NOT READY: ReadingList  (no buildable frontier)
+<span class="c32">── DRYDOCK STATUS READINGLIST [2] ────────────────────────────────────────── NOT READY   0.1s ──</span>
+
+<span class="c34">── DRYDOCK STATUS READINGLIST [3] ────────────────────────────────────────────────── 22:40:22 ──</span>
+<span class="d">   drydock status ReadingList --check
+</span><span class="d"> │ </span>INCOMPLETE: ReadingList  (9 closed/implemented)
+<span class="c32">── DRYDOCK STATUS READINGLIST [3] ───────────────────────────────────────── INCOMPLETE   0.1s ──</span>
+
+<span class="c34">── DRYDOCK BUILD STATUS READINGLIST [2] ──────────────────────────────────────────── 22:40:22 ──</span>
+<span class="d">   drydock build status ReadingList
+</span><span class="d"> │ </span>Block: Build Block 1 · Foundational  [block-1]   — <span class="c32">✓ built</span> story Establish the Python project tree, uv environment, pytest runner, and Flask application factory.  [foundation] — complete
+<span class="d"> │ </span>Block: Build Block 2 · Foundational  [block-2]   — <span class="c32">✓ built</span> story Provide the declared persistence contract for books, using the SQLite engine.  [database] — complete
+<span class="d"> │ </span>Block: Build Block 3 · Service  [block-3]   — <span class="c32">✓ built</span> story Reject a book submission whose title or author is empty.  [book-validation] — complete
+<span class="d"> │ </span>Block: Build Block 4 · Service  [block-4]   — <span class="c32">✓ built</span> story Add a book with a title and author to the reading list.  [add-book] — complete
+<span class="d"> │ </span>Block: Build Block 5 · Service  [block-5]   — <span class="c32">✓ built</span> story List the books in the order they were added.  [list-books] — complete
+<span class="d"> │ </span>Block: Build Block 6 · Service  [block-6]   — <span class="c32">✓ built</span> story Remove a book from the reading list.  [remove-book] — complete
+<span class="d"> │ </span>Block: Build Block 7 · Service  [block-7]   — <span class="c32">✓ built</span> story Provide the browser page for adding, viewing, and removing books.  [reading-list-screen] — complete
+<span class="d"> │ </span>Block: Build Block 8 · Feature  [block-8]   — <span class="c32">✓ built</span> story Provide automated tests covering adding, listing in order, removing, and rejecting empty fields.  [test-coverage] — complete
+<span class="d"> │ </span>Block: Build Block 9 · Feature  [block-9]   — <span class="c32">✓ built</span> story Provide the POSIX bin/test.sh runner that executes the complete automated test suite.  [test-runner] — complete
+<span class="d"> │ </span>Steps: 9 total — 0 done, 9 built (await verify), 0 in review, 0 pending, 0 blocked by questions, 0 failed (0% complete)
+<span class="d"> │ </span>Buildable now: (none)
+<span class="c32">── DRYDOCK BUILD STATUS READINGLIST [2] ─────────────────────────────────────────── OK   0.1s ──</span>
+
+<span class="c34">── SH SOURCES/FULL_TEST.SH ───────────────────────────────────────────────────────── 22:40:22 ──</span>
+<span class="d">   sh sources/full_test.sh
+</span><span class="d"> │ </span>........................................................................ [ 64%]
+<span class="d"> │ </span>.......................................                                  [100%]
+<span class="d"> │ </span>111 passed in 0.78s
+<span class="c32">── SH SOURCES/FULL_TEST.SH ──────────────────────────────────────────────────────── OK   1.3s ──</span>
+
+<span class="c34">── DRYDOCK SCORE AC READINGLIST ──────────────────────────────────────────────────── 22:40:24 ──</span>
+<span class="d">   drydock score ac ReadingList
+</span><span class="d"> │ </span>
+<span class="d"> │ </span>Acceptance verification: ReadingList  (2026-12-23T03:40:24+00:00)
+<span class="d"> │ </span>  PASS 22   FAIL 0   UNVERIFIED 0   PREPASSED 8   (30 AC)
+<span class="d"> │ </span>  Recorded passing commit a07a23dce065 for Refit
+<span class="d"> │ </span>
+<span class="d"> │ </span>  ✓ PASS        9daae189-c45b-5fee-a926-92b2e8f3879f  remove-book          FEATURE-RemoveBook.md
+<span class="d"> │ </span>  ✓ PASS        946803b6-39d5-5cbe-9c37-32233c1486b9  remove-book          FEATURE-RemoveBook.md
+<span class="d"> │ </span>  ✓ PASS        ba59e56d-69e6-514c-af6c-0021483bbdd1  add-book             FEATURE-AddBook.md
+<span class="d"> │ </span>  ✓ PASS        c6aa9e18-eb38-50c6-b008-63ca3407882c  add-book             FEATURE-AddBook.md
+<span class="d"> │ </span>  ✓ PASS        8cad6219-38e0-5d7f-b997-6c45e797978d  add-book             FEATURE-AddBook.md
+<span class="d"> │ </span>  ✓ PASS        5ca16514-9535-582c-b9ae-7f7437e6ee1e  add-book             FEATURE-AddBook.md
+<span class="d"> │ </span>  ✓ PASS        470910d5-4e56-5395-873f-8be2b19c8b46  add-book             FEATURE-AddBook.md
+<span class="d"> │ </span>  ✓ PASS        b977d8c7-48e3-56a6-9d27-8c8c8bfba881  foundation           ARCHITECTURE.md
+<span class="d"> │ </span>  ✓ PASS        5029a39f-410f-5177-9a92-225e29135d9f  foundation           ARCHITECTURE.md
+<span class="d"> │ </span>  ✓ PASS        1b0c2efe-985d-50be-a65c-960ce828c3e4  foundation           ARCHITECTURE.md
+<span class="d"> │ </span>  ✓ PASS        bd57dd50-94bd-5522-aef6-d4b614861cda  reading-list-screen  SCREEN-ReadingList.md
+<span class="d"> │ </span>  ✓ PASS        6c471888-7668-5a11-9e13-ecb96ab01f5d  reading-list-screen  SCREEN-ReadingList.md
+<span class="d"> │ </span>  ✓ PASS        fe930907-e469-5ed8-b2eb-e5c5d5ff890f  reading-list-screen  SCREEN-ReadingList.md
+<span class="d"> │ </span>  ~ PREPASSED   937d32fa-675c-5e94-8833-35b6956ac42b  reading-list-screen  SCREEN-ReadingList.md
+<span class="d"> │ </span>  ✓ PASS        70a29bef-dac8-5d27-8f5a-dfbb3f1e0c1b  list-books           FEATURE-ListBooks.md
+<span class="d"> │ </span>  ✓ PASS        4dbed093-7a9f-5abb-9ab5-ebbad3257bcc  list-books           FEATURE-ListBooks.md
+<span class="d"> │ </span>  ✓ PASS        2bd6c42a-8e8c-59ea-acf6-b2fe6e1cec75  database             DATABASE.md
+<span class="d"> │ </span>  ✓ PASS        aff9f512-6b61-5b42-a5f3-cc9575123a0e  database             DATABASE.md
+<span class="d"> │ </span>  ✓ PASS        47aecdc4-fe3b-557d-9b5f-da0ccf544051  database             DATABASE.md
+<span class="d"> │ </span>  ✓ PASS        00c8be8a-d70d-57e9-ad7c-dabc9e86471a  book-validation      FEATURE-BookValidation.md
+<span class="d"> │ </span>  ✓ PASS        c5eab6a5-0baa-583e-bb68-1377c6eb47c7  book-validation      FEATURE-BookValidation.md
+<span class="d"> │ </span>  ✓ PASS        c83a3460-b82e-5842-a964-b7f3c2c4a83d  book-validation      FEATURE-BookValidation.md
+<span class="d"> │ </span>  ✓ PASS        32881e86-fce9-534f-899d-b3600a8a6c88  book-validation      FEATURE-BookValidation.md
+<span class="d"> │ </span>  ~ PREPASSED   4efca10a-0d03-51a6-86b5-4d83f9e424c5  test-coverage        FEATURE-TestCoverage.md
+<span class="d"> │ </span>  ~ PREPASSED   2055ee5d-fc95-573f-9177-3dcf6bd32a10  test-coverage        FEATURE-TestCoverage.md
+<span class="d"> │ </span>  ~ PREPASSED   0a4197e1-5651-5a58-9bb2-6e3fcd938599  test-coverage        FEATURE-TestCoverage.md
+<span class="d"> │ </span>  ~ PREPASSED   d8fc831e-10f0-5fd4-9420-dc79c74c40d8  test-coverage        FEATURE-TestCoverage.md
+<span class="d"> │ </span>  ~ PREPASSED   f915daa9-4498-5ff7-b783-63549ad73668  test-coverage        FEATURE-TestCoverage.md
+<span class="d"> │ </span>  ~ PREPASSED   2ce43df7-dfda-59ba-93e6-a0010138a0ea  test-runner          FEATURE-TestRunner.md
+<span class="d"> │ </span>  ~ PREPASSED   4a6ec23f-e557-52f5-b55e-48bc266a41b0  test-runner          FEATURE-TestRunner.md
+<span class="d"> │ </span>
+<span class="d"> │ </span>  ~ PREPASSED   937d32fa-675c-5e94-8833-35b6956ac42b
+<span class="d"> │ </span>        intent: A submission with an empty title is rejected with status 400, which the page reports as an error.
+<span class="d"> │ </span>        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+<span class="d"> │ </span>
+<span class="d"> │ </span>  ~ PREPASSED   4efca10a-0d03-51a6-86b5-4d83f9e424c5
+<span class="d"> │ </span>        intent: The application&#x27;s complete pytest suite runs from the application root and every test in it passes.
+<span class="d"> │ </span>        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+<span class="d"> │ </span>
+<span class="d"> │ </span>  ~ PREPASSED   2055ee5d-fc95-573f-9177-3dcf6bd32a10
+<span class="d"> │ </span>        intent: At least one test selects and passes for adding a book.
+<span class="d"> │ </span>        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+<span class="d"> │ </span>
+<span class="d"> │ </span>  ~ PREPASSED   0a4197e1-5651-5a58-9bb2-6e3fcd938599
+<span class="d"> │ </span>        intent: At least one test selects and passes for listing books in the order they were added.
+<span class="d"> │ </span>        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+<span class="d"> │ </span>
+<span class="d"> │ </span>  ~ PREPASSED   d8fc831e-10f0-5fd4-9420-dc79c74c40d8
+<span class="d"> │ </span>        intent: At least one test selects and passes for removing a book.
+<span class="d"> │ </span>        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+<span class="d"> │ </span>
+<span class="d"> │ </span>  ~ PREPASSED   f915daa9-4498-5ff7-b783-63549ad73668
+<span class="d"> │ </span>        intent: At least one test selects and passes for rejecting an empty title or author.
+<span class="d"> │ </span>        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+<span class="d"> │ </span>
+<span class="d"> │ </span>  ~ PREPASSED   2ce43df7-dfda-59ba-93e6-a0010138a0ea
+<span class="d"> │ </span>        intent: The runner script is valid POSIX sh syntax, so it runs under a POSIX shell.
+<span class="d"> │ </span>        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+<span class="d"> │ </span>
+<span class="d"> │ </span>  ~ PREPASSED   4a6ec23f-e557-52f5-b55e-48bc266a41b0
+<span class="d"> │ </span>        intent: Running the complete suite through the scoring entry point exits zero only when every automated test passes.
+<span class="d"> │ </span>        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+<span class="d"> │ </span>
+<span class="d"> │ </span>  Run `drydock score ac ReadingList --full` for untruncated output per failure.
+<span class="d"> │ </span>
+<span class="d"> │ </span>
+<span class="d"> │ </span>  Proof coverage: 22 of 30 criteria are proof — green here, and observed red before the work that turned them green.
+<span class="d"> │ </span>    8 are not. Each names a story whose acceptance did not test it.
+<span class="d"> │ </span>
+<span class="d"> │ </span>    PREPASSED  937d32fa-675c-5e94-8833-35b6956ac42b  reading-list-screen  SCREEN-ReadingList.md
+<span class="d"> │ </span>               green before its block built
+<span class="d"> │ </span>    PREPASSED  4efca10a-0d03-51a6-86b5-4d83f9e424c5  test-coverage  FEATURE-TestCoverage.md
+<span class="d"> │ </span>               green before its block built
+<span class="d"> │ </span>    PREPASSED  2055ee5d-fc95-573f-9177-3dcf6bd32a10  test-coverage  FEATURE-TestCoverage.md
+<span class="d"> │ </span>               green before its block built
+<span class="d"> │ </span>    PREPASSED  0a4197e1-5651-5a58-9bb2-6e3fcd938599  test-coverage  FEATURE-TestCoverage.md
+<span class="d"> │ </span>               green before its block built
+<span class="d"> │ </span>    PREPASSED  d8fc831e-10f0-5fd4-9420-dc79c74c40d8  test-coverage  FEATURE-TestCoverage.md
+<span class="d"> │ </span>               green before its block built
+<span class="d"> │ </span>    PREPASSED  f915daa9-4498-5ff7-b783-63549ad73668  test-coverage  FEATURE-TestCoverage.md
+<span class="d"> │ </span>               green before its block built
+<span class="d"> │ </span>    PREPASSED  2ce43df7-dfda-59ba-93e6-a0010138a0ea  test-runner  FEATURE-TestRunner.md
+<span class="d"> │ </span>               green before its block built
+<span class="d"> │ </span>    PREPASSED  4a6ec23f-e557-52f5-b55e-48bc266a41b0  test-runner  FEATURE-TestRunner.md
+<span class="d"> │ </span>               green before its block built
+<span class="d"> │ </span>
+<span class="d"> │ </span>Soundings: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/SOUNDINGS.md
+<span class="c32">── DRYDOCK SCORE AC READINGLIST ────────────────────────────────────────────────── OK   16.8s ──</span>
+
+<span class="c34">── DRYDOCK SCORE BUILD READINGLIST ───────────────────────────────────────────────── 22:40:41 ──</span>
+<span class="d">   drydock score build ReadingList
+</span><span class="d"> │ </span>
+<span class="d"> │ </span>Build report: ReadingList
+<span class="d"> │ </span>  evidence: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/evidence
+<span class="d"> │ </span>  usage:    /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/logs/llm.jsonl
+<span class="d"> │ </span>
+<span class="d"> │ </span>  Blueprint acceptance (last `score ac`): PASS 22  FAIL 0  UNVERIFIED 0  PREPASSED 8  (30 AC)
+<span class="d"> │ </span>
+<span class="d"> │ </span>  Block                     Build AC  Calls     Cached  Uncached     Hit  Output    Time
+<span class="d"> │ </span>  ──────────────────────────────────────────────────────────────────────────────────────
+<span class="d"> │ </span>  ✓ Block 2 · Foundational       3/3      1          0         0       —       0      0s
+<span class="d"> │ </span>  ✓ Block 8 · Feature            5/5      1          0         0       —       0      0s
+<span class="d"> │ </span>  ✓ Block 9 · Feature            2/2      1          0         0       —       0      0s
+<span class="d"> │ </span>  ✓ Block 1 · Foundational       3/3      1    269,433        24  100.0%   9,099     44s
+<span class="d"> │ </span>  ✓ Block 3 · Service            4/4      1    277,948        22  100.0%   7,712     32s
+<span class="d"> │ </span>  ✓ Block 4 · Service            5/5      1    381,285        26  100.0%  11,436     49s
+<span class="d"> │ </span>  ✓ Block 5 · Service            2/2      1    374,810        28  100.0%   9,544     42s
+<span class="d"> │ </span>  ✓ Block 6 · Service            2/2      1    516,356        34  100.0%  10,350     47s
+<span class="d"> │ </span>  ✓ Block 7 · Service            4/4      1    647,729        34  100.0%  20,462  1m 27s
+<span class="d"> │ </span>  ──────────────────────────────────────────────────────────────────────────────────────
+<span class="d"> │ </span>  TOTAL                        30/30      9  2,467,561       168  100.0%  68,603  5m 04s
+<span class="d"> │ </span>
+<span class="d"> │ </span>  Blocks: 9/9 verified · 9 on first call · 0 repaired
+<span class="d"> │ </span>  Model:  haiku
+<span class="d"> │ </span>  Tokens: 2,467,561 cached · 168 uncached · 68,603 out
+<span class="d"> │ </span>
+<span class="d"> │ </span>  Note: 1 execution(s) have no usage record; their tokens read as zero.
+<span class="d"> │ </span>
+<span class="c32">── DRYDOCK SCORE BUILD READINGLIST ──────────────────────────────────────────────── OK   0.1s ──</span>
+
+<span class="c34">── DRYDOCK SCORE RELEASE READINGLIST ─────────────────────────────────────────────── 22:40:41 ──</span>
+<span class="d">   drydock score release ReadingList
+</span><span class="d"> │ </span>2026-12-22 22:40:42 EST  Calling CLAUDE/haiku (score release)...
+<span class="d"> │ </span>[output] json: content-shaped text outside JSON payload; retained for validation
+<span class="d"> │ </span>  Completed CLAUDE/claude-haiku-5-5 (score release)  rc=0
+<span class="d"> │ </span>
+<span class="d"> │ </span>ReadingList: ERROR — Drydock could not judge; this says nothing about the product
+<span class="d"> │ </span>  Grader output could not be read: score model output is invalid JSON: content-shaped text outside JSON payload
+<span class="d"> │ </span>
+<span class="d"> │ </span>Scorecard: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/SCORECARD.md
+<span class="d"> │ </span>Evidence: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/evidence/score-release.json
+<span class="c31"> ! </span>error: release gate ERROR for ReadingList
+<span class="c31"> ! </span>  see /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/SCORECARD.md
+<span class="c31">╭─ STEP ERROR: DRYDOCK SCORE RELEASE READINGLIST ──────────────────────────────────────────────────────────────╮</span>
+<span class="c31">│ Command exited 1 | 40.9s                                                                                     │</span>
+<span class="c31">│ error: release gate ERROR for ReadingList                                                                    │</span>
+<span class="c31">│ see                                                                                                          │</span>
+<span class="c31">│ /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/SCORECARD.md │</span>
+<span class="c31">╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────╯</span>
+
+<span class="c31">╭─ UAT DEGRADED: ReadingList ──────────────────────────────────────────────────────────────────────────────────────╮</span>
+<span class="c31">│ Run: 20261223.033100 | Execution: ERROR | Acceptance: NOT_RUN                                                    │</span>
+<span class="c31">│ Verdict: expected PASSED, observed ERROR                                                                         │</span>
+<span class="c31">│ Release Sea Trials: ERROR (scores the final application only; it does not override the failed campaign step)     │</span>
+<span class="c31">│ Last failed command: step 19: score-release (exit 1)                                                             │</span>
+<span class="c31">│ drydock score release ReadingList                                                                                │</span>
+<span class="c31">│ error: release gate ERROR for ReadingList                                                                        │</span>
+<span class="c31">│ see /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/workspace/targets/ReadingList/SCORECARD.md │</span>
+<span class="c31">│ Error: score release could not grade the project                                                                 │</span>
+<span class="c31">│ score release could not grade the project                                                                        │</span>
+<span class="c31">╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯</span>
+</pre></article>
+</main>
+</body>
+</html>

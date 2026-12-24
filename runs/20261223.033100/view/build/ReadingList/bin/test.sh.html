@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/bin/test.sh</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/bin/test.sh</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/bin/test.sh">Raw file</a></div></header>
+<article class="doc"><pre>#!/bin/sh
+# POSIX test runner for ReadingList. Run from anywhere: `sh bin/test.sh`.
+# Exits zero only when every automated test passes (pytest&#x27;s exit status is propagated).
+# Uses the project&#x27;s .venv interpreter explicitly rather than whatever python is on PATH.
+# Never installs dependencies; create the environment with: uv sync
+
+set -eu
+
+app_root=$(CDPATH= cd -- &quot;$(dirname -- &quot;$0&quot;)/..&quot; &amp;&amp; pwd)
+python=&quot;$app_root/.venv/bin/python&quot;
+
+if [ ! -x &quot;$python&quot; ]; then
+    echo &quot;error: project environment not found at $python.&quot; &gt;&amp;2
+    echo &quot;Install the declared dependencies with: cd \&quot;$app_root\&quot; &amp;&amp; uv sync&quot; &gt;&amp;2
+    exit 1
+fi
+
+cd &quot;$app_root&quot;
+exec &quot;$python&quot; -m pytest -q
+</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/FEATURE-AddBook.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/FEATURE-AddBook.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/FEATURE-AddBook.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 2cb31eb2-7fe6-460b-9364-b97c9ef02f43 drydock_core_id: 2cb31eb2-7fe6-460b-9364-b97c9ef02f43</p>
+<hr>
+<h1>FEATURE: Add Book</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261222 V1</td></tr><tr><td>Description</td><td>Adds a book with a title and author to the reading list.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>The reader adds a book by title and author. The book is stored and returned in the response.</p>
+<h2>Route</h2>
+<p><code>POST /books</code> with a JSON body <code>{&quot;title&quot;: &lt;string&gt;, &quot;author&quot;: &lt;string&gt;}</code>.</p>
+<div class="scroll"><table><thead><tr><th>Condition</th><th>Status</th><th>Body</th></tr></thead><tbody><tr><td>Book stored</td><td>201</td><td>JSON <code>{&quot;id&quot;: &lt;int&gt;, &quot;title&quot;: &lt;string&gt;, &quot;author&quot;: &lt;string&gt;}</code></td></tr><tr><td>Empty title or author after trimming</td><td>400</td><td>JSON <code>{&quot;error&quot;: &lt;message naming the empty field&gt;}</code></td></tr></tbody></table></div>
+<h2>Behavior</h2>
+<ol><li>Read the JSON body.</li><li>Call <code>validate_book(title, author)</code> from <code>app_server.validation</code>.</li><li>On <code>BookValidationError</code>, respond 400 with the error message in <code>error</code>. Store nothing.</li><li>Otherwise call <code>db.books.create(title=..., author=...)</code> with the stripped values.</li><li>Respond 201 with the stored book.</li></ol>
+<h2>Database Interface</h2>
+<ul><li><code>FEATURE-BOOK-001</code> — write: create a book - supplies: <code>title</code>, <code>author</code> - returns: <code>id</code>, <code>title</code>, <code>author</code></li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC add-book-stores-and-returns-book ===<br>Intent: Posting a title and author returns 201 with the book, and the stored book has that title and author.<br>Requires: python-package=werkzeug; scope=test</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>title = &quot;Dune&quot; author = &quot;Frank Herbert&quot; client = web_client() response = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: author}) assert response.status_code == 201 body = response.get_json() assert body[&quot;title&quot;] == title assert body[&quot;author&quot;] == author with db_session() as db: stored = [row for row in db.books.list() if row.id == body[&quot;id&quot;]] assert len(stored) == 1 assert stored[0].title == title assert stored[0].author == author === END AC add-book-stores-and-returns-book ===</p>
+<p>=== AC add-book-trims-surrounding-whitespace ===<br>Intent: A title and author padded with surrounding spaces are stored and returned without the padding.</p>
+<p>from app_server.testing import web_client</p>
+<p>bare_title = &quot;Dune&quot; bare_author = &quot;Frank Herbert&quot; client = web_client() response = client.post( &quot;/books&quot;, json={&quot;title&quot;: f&quot;  {bare_title}  &quot;, &quot;author&quot;: f&quot;  {bare_author}  &quot;}, ) assert response.status_code == 201 body = response.get_json() assert body[&quot;title&quot;] == bare_title assert body[&quot;author&quot;] == bare_author === END AC add-book-trims-surrounding-whitespace ===</p>
+<p>=== AC add-book-rejects-empty-title ===<br>Intent: A submission with an empty title returns 400 with a JSON error naming the title, and stores no book.</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>author = &quot;Frank Herbert&quot; client = web_client() with db_session() as db: before = {row.id for row in db.books.list()} response = client.post(&quot;/books&quot;, json={&quot;title&quot;: &quot;&quot;, &quot;author&quot;: author}) assert response.status_code == 400 body = response.get_json() assert &quot;error&quot; in body assert &quot;title&quot; in body[&quot;error&quot;] with db_session() as db: after = {row.id for row in db.books.list()} assert after == before === END AC add-book-rejects-empty-title ===</p>
+<p>=== AC add-book-rejects-empty-author ===<br>Intent: A submission with an empty author returns 400 with a JSON error naming the author, and stores no book.</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>title = &quot;Dune&quot; client = web_client() with db_session() as db: before = {row.id for row in db.books.list()} response = client.post(&quot;/books&quot;, json={&quot;title&quot;: title, &quot;author&quot;: &quot;&quot;}) assert response.status_code == 400 body = response.get_json() assert &quot;error&quot; in body assert &quot;author&quot; in body[&quot;error&quot;] with db_session() as db: after = {row.id for row in db.books.list()} assert after == before === END AC add-book-rejects-empty-author ===</p>
+<p>=== AC add-book-rejects-whitespace-only-title ===<br>Intent: A title made only of spaces returns 400 with a JSON error naming the title, and stores no book.</p>
+<p>from app_server.testing import web_client from persistence.testing import db_session</p>
+<p>blank_title = &quot;   &quot; author = &quot;Frank Herbert&quot; client = web_client() with db_session() as db: before = {row.id for row in db.books.list()} response = client.post(&quot;/books&quot;, json={&quot;title&quot;: blank_title, &quot;author&quot;: author}) assert response.status_code == 400 body = response.get_json() assert &quot;error&quot; in body assert &quot;title&quot; in body[&quot;error&quot;] with db_session() as db: after = {row.id for row in db.books.list()} assert after == before === END AC add-book-rejects-whitespace-only-title ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never accept an empty title or an empty author; reject with 400 and a clear JSON error message.</li><li>Never store a submission that failed validation.</li><li>Never present or reorder books here; insertion order is the store&#x27;s responsibility.</li></ul></article>
+</main>
+</body>
+</html>

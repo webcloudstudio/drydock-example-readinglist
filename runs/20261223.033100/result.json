@@ -33,7 +33,7 @@
         "drydock",
         "import",
         "ReadingList",
-        "/home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/sources",
+        "sources",
         "--format",
         "markdown"
       ],

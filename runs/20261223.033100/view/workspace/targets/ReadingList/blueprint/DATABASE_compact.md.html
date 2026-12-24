@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/blueprint/DATABASE_compact.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/blueprint/DATABASE_compact.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/blueprint/DATABASE_compact.md">Raw file</a></div></header>
+<article class="doc"><p>&lt;!-- Compacted from DATABASE.md sha256=5cdabf88e8b2fcd77bc18c303f083021af739c1b610822d066e40fde12466e35 on 2026-12-22 by drydock build agent --&gt;</p>
+<ul><li><code>books</code> table: <code>id INTEGER PK autoincrement</code> (insertion order), <code>title TEXT NOT NULL</code>, <code>author TEXT NOT NULL</code>.</li><li><code>books.create(title: str, author: str) -&gt; BookRow</code> (write; stores values exactly as given).</li><li><code>books.list() -&gt; list[BookRow]</code> (read; no filters; order <code>id</code> asc).</li><li><code>books.delete(id: int) -&gt; BookDeleteOutput{id}</code> (write; match by id; returns None when nothing matched).</li><li><code>BookRow{id:int, title:str, author:str}</code>.</li><li>Persistence does not validate empty fields; that belongs to the calling story.</li></ul></article>
+</main>
+</body>
+</html>

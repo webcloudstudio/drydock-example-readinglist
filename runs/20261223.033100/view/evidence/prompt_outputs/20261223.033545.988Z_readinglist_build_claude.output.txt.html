@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261223.033545.988Z_readinglist_build_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261223.033545.988Z_readinglist_build_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261223.033545.988Z_readinglist_build_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>Now I&#x27;ll write the blueprint, wire it into the factory, and update the foundation test that asserted &quot;no routes&quot;.The add-book story is implemented and the full suite passes: 59 tests, including the 37 existing ones, exit 0 from both `sh bin/test.sh` and `sh sources/full_test.sh`.
+
+**What changed**
+
+- `app_server/books.py` (new): the `books_bp` blueprint with `POST /books`. It validates with `validate_book`, stores through `db.books.create`, and returns 201 with `{id, title, author}`. A validation failure returns 400 with `{&quot;error&quot;: &quot;title must not be empty&quot;}` or the author equivalent. Each request opens its own store handle and closes it, so no connection is shared across threads.
+- `app_server/__init__.py`: `create_app()` registers the blueprint. Nothing runs at import time.
+- `tests/test_add_book.py` (new): 28 tests covering the three declared acceptance behaviors (store and return, trimming, rejection with no stored row), malformed input, ordering, distinct ids, and DSN resolution. They act through the HTTP client and read back through `db.books.list()`. Each test deletes the rows it created.
+- `tests/test_foundation.py`: one test changed. `test_create_app_registers_no_routes` asserted the factory had no routes, which this story makes false. It now allows only `static` and `books.add_book`. This is a foundation test, not a declared acceptance assertion, but it is a change to an existing test, so please review it.
+
+**Choices I made**
+
+- A missing or non-text `title` or `author` (including a non-JSON body) is treated as empty and rejected with 400 naming that field. The spec does not cover this case.
+- The store DSN is resolved in `books.py` as `DATABASE_URL`, then `DATABASE_PATH`, then `data/app.db`, matching the architecture note. It is not yet a shared settings module; later blocks may want to move it there.
+
+**Not run**
+
+- I did not run the three AC scripts directly. The test suite covers the same behaviors, and the Drydock harness owns the acceptance verdict.
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- app_server/__init__.py
+- app_server/books.py
+- tests/test_foundation.py
+- tests/test_add_book.py
+
+SUMMARY:
+Added `POST /books` in a `books_bp` blueprint, registered in `create_app()`. It validates title and author with `validate_book`, stores via `db.books.create`, and returns 201 with the stored book or 400 with a JSON error naming the empty field. Added 28 tests in `tests/test_add_book.py` that read state back through the persistence interface and clean up their rows. Updated one foundation test that asserted no routes existed. Full suite: 59 passed, exit 0.
+
+&lt;blueprint-decisions&gt;
+[{&quot;spec&quot;:&quot;FEATURE-AddBook.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Non-text or missing title/author values&quot;,&quot;decision&quot;:&quot;The spec only covers empty strings. I treat a missing or non-string title or author as empty and return 400 naming that field, so the store is never reached. Is that acceptable?&quot;}]
+&lt;/blueprint-decisions&gt;</pre></article>
+</main>
+</body>
+</html>

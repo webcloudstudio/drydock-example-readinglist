@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/block-2.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/block-2.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/block-2.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 2 · Foundational (block-2)</h1>
+<ul><li>block type: block</li><li>date: 2026-12-22</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 16210</li><li>execution id: -</li></ul>
+<h2>Stories built</h2>
+<ul><li>Provide the declared persistence contract for books, using the SQLite engine. (database) [story]</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1490)</li><li>compass: COMPASS.md (SP 816)</li><li>implements: DATABASE.md (SP 1886)</li><li>stack: persistence.md (SP 7674)</li><li>stack: sqlite.md (SP 4255)</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: 2bd6c42a-8e8c-59ea-acf6-b2fe6e1cec75 (DATABASE.md)</li></ul>
+<p>intent: Creating a book stores it, and a later list read returns the same title and author for that book. error: foundation not built: <code>persistence</code> is the package the database foundation (postgres.md, sqlite.md) builds, and the build directory has no <code>persistence/</code>. The criterion exercises the built application, so it was not run.</p>
+<ul><li>RED: aff9f512-6b61-5b42-a5f3-cc9575123a0e (DATABASE.md)</li></ul>
+<p>intent: Books listed later appear in the order they were created, so an earlier book precedes a later one. error: foundation not built: <code>persistence</code> is the package the database foundation (postgres.md, sqlite.md) builds, and the build directory has no <code>persistence/</code>. The criterion exercises the built application, so it was not run.</p>
+<ul><li>RED: 47aecdc4-fe3b-557d-9b5f-da0ccf544051 (DATABASE.md)</li></ul>
+<p>intent: Deleting a book by id removes it from later list reads, and deleting it again reports that nothing matched. error: foundation not built: <code>persistence</code> is the package the database foundation (postgres.md, sqlite.md) builds, and the build directory has no <code>persistence/</code>. The criterion exercises the built application, so it was not run.</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 2bd6c42a-8e8c-59ea-acf6-b2fe6e1cec75 (DATABASE.md)</li></ul>
+<p>intent: Creating a book stores it, and a later list read returns the same title and author for that book. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not requested return code: 0</p>
+<ul><li>PASS: aff9f512-6b61-5b42-a5f3-cc9575123a0e (DATABASE.md)</li></ul>
+<p>intent: Books listed later appear in the order they were created, so an earlier book precedes a later one. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not requested return code: 0</p>
+<ul><li>PASS: 47aecdc4-fe3b-557d-9b5f-da0ccf544051 (DATABASE.md)</li></ul>
+<p>intent: Deleting a book by id removes it from later list reads, and deleting it again reports that nothing matched. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not requested return code: 0</p>
+<h2>Build summary</h2>
+<p>(no summary returned)</p></article>
+</main>
+</body>
+</html>

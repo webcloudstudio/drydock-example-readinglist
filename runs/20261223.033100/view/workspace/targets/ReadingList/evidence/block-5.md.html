@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/ReadingList/evidence/block-5.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/ReadingList/evidence/block-5.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/ReadingList/evidence/block-5.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 5 · Service (block-5)</h1>
+<ul><li>block type: block</li><li>date: 2026-12-22</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 4772</li><li>execution id: 20261223.033640.674Z-4b4211dd</li></ul>
+<h2>Stories built</h2>
+<ul><li>List the books in the order they were added. (list-books) [story]</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: python_compact.md (SP 1490)</li><li>compass: COMPASS.md (SP 816)</li><li>implements: FEATURE-ListBooks.md (SP 1006)</li><li>context: ARCHITECTURE_compact.md (SP 388)</li><li>context: DATABASE_compact.md (SP 251)</li><li>stack: flask_compact.md (SP 773)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>app_server/books.py</li><li>data/app.db-shm</li><li>data/app.db-wal</li><li>tests/test_foundation.py</li><li>tests/test_list_books.py</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: 70a29bef-dac8-5d27-8f5a-dfbb3f1e0c1b (FEATURE-ListBooks.md)</li></ul>
+<p>intent: Books added earlier appear before books added later in the list response, and the ids are ascending. return code: 1 stderr: Traceback (most recent call last): File &quot;70a29bef-dac8-5d27-8f5a-dfbb3f1e0c1b.py&quot;, line 11, in &lt;module&gt; assert response.status_code == 200 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<ul><li>RED: 4dbed093-7a9f-5abb-9ab5-ebbad3257bcc (FEATURE-ListBooks.md)</li></ul>
+<p>intent: The ids returned by the list route match the rows the store returns, in the same order, so the route neither drops nor reorders books. return code: 1 stderr: Traceback (most recent call last): File &quot;4dbed093-7a9f-5abb-9ab5-ebbad3257bcc.py&quot;, line 8, in &lt;module&gt; assert response.status_code == 200 ^^^^^^^^^^^^^^^^^^^^^^^^^^^ AssertionError</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 70a29bef-dac8-5d27-8f5a-dfbb3f1e0c1b (FEATURE-ListBooks.md)</li></ul>
+<p>intent: Books added earlier appear before books added later in the list response, and the ids are ascending. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<ul><li>PASS: 4dbed093-7a9f-5abb-9ab5-ebbad3257bcc (FEATURE-ListBooks.md)</li></ul>
+<p>intent: The ids returned by the list route match the rows the store returns, in the same order, so the route neither drops nor reorders books. target interpreter: /home/barlo/projects/drydock/uat/ReadingList/runs/20261223.033100/build/.drydock-candidates/25a1510a-f9e9-4c9d-a4c3-c6485ff22809/4a92e930-a4fb-4fcd-805d-b40bba9af72d/application/.venv/bin/python provisioning: not required return code: 0</p>
+<h2>Build summary</h2>
+<p>I&#x27;ll start by inspecting the build directory and the staged test script.The working tree is clean and the app already has books, validation, and tests. Next I&#x27;ll read the existing code to see what the list-books route needs.The add-book route and its tests are in place. Now I&#x27;ll check the persistence <code>books.list</code> interface and the foundation tests before adding the GET route.The foundation test pins the registered endpoints to <code>books.add_book</code> only, so a new GET route will need that assertion updated. I&#x27;ll check where else that pin appears and confirm the existing suite is green before changing anything.Baseline is 59 passing. I&#x27;ll add the list route to the existing books blueprint, serializing only the three declared fields in store order.The route is in. Next I&#x27;ll update the foundation pin so it allows the new endpoint, and correct the module docstring that still says &quot;add a book&quot; only.Now the tests. They follow the existing pattern: act through the HTTP client, read back through persistence, and clean up created rows in teardown. The empty-list case can&#x27;t rely on a clean shared store, so I&#x27;ll cover it with a store double that returns no rows.The last test&#x27;s comment is muddled, so I&#x27;ll tighten it before running.Next I&#x27;ll run the full project suite through its declared runner, capturing the real exit status and not the output of <code>tail</code>.All 73 pass: the 59 existing tests plus 14 new ones. Next I&#x27;ll run the staged <code>full_test.sh</code> gate, and execute the two declared acceptance checks from the spec against the live app, so I&#x27;m not relying on my own tests alone.Both declared checks pass and the staged gate is green. Last, I&#x27;ll confirm the set of files I changed, with no stray artifacts in the repo.RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>app_server/books.py</li><li>tests/test_foundation.py</li><li>tests/test_list_books.py</li></ul>
+<p>SUMMARY: Added <code>GET /books</code> to the existing <code>books_bp</code> blueprint (<code>list_books</code>). It opens the store through the generated <code>persistence</code> package, calls <code>db.books.list()</code>, and returns 200 with a JSON list of <code>{&quot;id&quot;, &quot;title&quot;, &quot;author&quot;}</code> in the store&#x27;s ascending-id order. An empty store returns <code>[]</code>. The handler contains no business logic beyond serialization.</p>
+<p>Checks run in this session, all in the build directory:</p>
+<ul><li><code>sh bin/test.sh</code> → exit 0, 73 passed (59 pre-existing + 14 new in <code>tests/test_list_books.py</code>).</li><li><code>sh sources/full_test.sh</code> (staged gate) → exit 0, 73 passed.</li><li>Declared acceptance check <code>list-books-ascending-insertion-order</code> → PASS when run against the app.</li><li>Declared acceptance check <code>list-books-matches-store-order</code> → PASS when run against the app.</li></ul>
+<p>Decisions you may want to review:</p>
+<ul><li><code>tests/test_foundation.py</code> pinned the registered endpoints to <code>books.add_book</code> only, which the new route would break. I widened that assertion to also allow <code>books.list_books</code>. This is a project test, not a declared acceptance check, so I did not weaken any declared assertion.</li><li>The empty-list case is covered with a store double (monkeypatched <code>open_database</code>), since the shared store can&#x27;t be guaranteed empty.</li><li>I updated the <code>app_server/books.py</code> module docstring to mention listing.</li><li>The <code>/books</code> DELETE → 405 test is an extra check beyond the spec, which declares no DELETE on that path.</li></ul>
+<p>I did not commit anything (per the build rules). No files outside the build directory were modified; the acceptance-check scripts were written to <code>/tmp</code>.</p></article>
+</main>
+</body>
+</html>

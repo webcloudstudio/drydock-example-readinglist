@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build/ReadingList/tests/test_validation.py</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>build/ReadingList/tests/test_validation.py</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../build/ReadingList/tests/test_validation.py">Raw file</a></div></header>
+<article class="doc"><pre>&quot;&quot;&quot;Book validation tests: trimming, empty-title and empty-author rejection, boundaries.&quot;&quot;&quot;
+
+import pytest
+
+from app_server.validation import BookValidationError, validate_book
+
+
+def _rejected_field(title: str, author: str) -&gt; str:
+    &quot;&quot;&quot;Call validate_book and return the rejected field name; fail if it is accepted.&quot;&quot;&quot;
+    with pytest.raises(BookValidationError) as excinfo:
+        validate_book(title, author)
+    return excinfo.value.field
+
+
+# --- Acceptance: trimming -------------------------------------------------------------
+
+
+def test_surrounding_spaces_are_removed_from_title_and_author():
+    assert validate_book(&quot;  Dune  &quot;, &quot;  Frank Herbert  &quot;) == (&quot;Dune&quot;, &quot;Frank Herbert&quot;)
+
+
+def test_tabs_and_newlines_are_removed_as_surrounding_whitespace():
+    assert validate_book(&quot;\tDune\n&quot;, &quot;\nFrank Herbert\t&quot;) == (&quot;Dune&quot;, &quot;Frank Herbert&quot;)
+
+
+def test_inner_whitespace_is_preserved():
+    assert validate_book(&quot; The  Left Hand &quot;, &quot; Ursula K. Le Guin &quot;) == (
+        &quot;The  Left Hand&quot;,
+        &quot;Ursula K. Le Guin&quot;,
+    )
+
+
+def test_unpadded_values_are_returned_unchanged():
+    assert validate_book(&quot;Dune&quot;, &quot;Frank Herbert&quot;) == (&quot;Dune&quot;, &quot;Frank Herbert&quot;)
+
+
+def test_return_value_is_a_two_tuple_of_strings():
+    result = validate_book(&quot; Dune &quot;, &quot; Frank Herbert &quot;)
+    assert isinstance(result, tuple)
+    assert len(result) == 2
+    assert all(isinstance(part, str) for part in result)
+
+
+# --- Acceptance: empty and whitespace-only rejection ----------------------------------
+
+
+def test_empty_title_is_rejected_naming_title():
+    assert _rejected_field(&quot;&quot;, &quot;Frank Herbert&quot;) == &quot;title&quot;
+
+
+def test_empty_author_is_rejected_naming_author():
+    assert _rejected_field(&quot;Dune&quot;, &quot;&quot;) == &quot;author&quot;
+
+
+def test_whitespace_only_title_is_rejected_naming_title():
+    assert _rejected_field(&quot;   &quot;, &quot;Frank Herbert&quot;) == &quot;title&quot;
+
+
+def test_whitespace_only_author_is_rejected_naming_author():
+    assert _rejected_field(&quot;Dune&quot;, &quot; \t &quot;) == &quot;author&quot;
+
+
+def test_both_empty_names_title_first():
+    assert _rejected_field(&quot;&quot;, &quot;&quot;) == &quot;title&quot;
+
+
+def test_empty_title_with_whitespace_author_names_title():
+    assert _rejected_field(&quot;&quot;, &quot;   &quot;) == &quot;title&quot;
+
+
+def test_rejection_error_message_names_the_field():
+    with pytest.raises(BookValidationError) as excinfo:
+        validate_book(&quot;&quot;, &quot;Frank Herbert&quot;)
+    assert str(excinfo.value) == &quot;title must not be empty&quot;
+
+
+def test_author_rejection_error_message_names_the_field():
+    with pytest.raises(BookValidationError) as excinfo:
+        validate_book(&quot;Dune&quot;, &quot;&quot;)
+    assert str(excinfo.value) == &quot;author must not be empty&quot;
+
+
+# --- Error type ----------------------------------------------------------------------
+
+
+def test_book_validation_error_is_a_value_error():
+    assert issubclass(BookValidationError, ValueError)
+
+
+def test_empty_title_raises_book_validation_error_instance():
+    with pytest.raises(BookValidationError):
+        validate_book(&quot;&quot;, &quot;Frank Herbert&quot;)
+
+
+def test_empty_author_raises_book_validation_error_instance():
+    with pytest.raises(BookValidationError):
+        validate_book(&quot;Dune&quot;, &quot;&quot;)
+
+
+# --- Boundaries ----------------------------------------------------------------------
+
+
+def test_single_character_title_and_author_are_accepted():
+    assert validate_book(&quot;A&quot;, &quot;B&quot;) == (&quot;A&quot;, &quot;B&quot;)
+
+
+def test_single_character_padded_by_whitespace_is_accepted_and_trimmed():
+    assert validate_book(&quot;  A  &quot;, &quot;  B  &quot;) == (&quot;A&quot;, &quot;B&quot;)
+
+
+def test_long_title_and_author_are_accepted_unchanged():
+    long_title = &quot;T&quot; * 5000
+    long_author = &quot;A&quot; * 5000
+    assert validate_book(long_title, long_author) == (long_title, long_author)
+
+
+def test_non_breaking_space_only_is_treated_as_whitespace_and_rejected():
+    # str.strip() removes Unicode whitespace, including U+00A0.
+    assert _rejected_field(&quot;\u00a0&quot;, &quot;Frank Herbert&quot;) == &quot;title&quot;
+
+
+# --- Idempotence ---------------------------------------------------------------------
+
+
+def test_applying_validation_twice_gives_the_same_result():
+    once = validate_book(&quot;  Dune  &quot;, &quot;  Frank Herbert  &quot;)
+    twice = validate_book(*once)
+    assert twice == once == (&quot;Dune&quot;, &quot;Frank Herbert&quot;)
+</pre></article>
+</main>
+</body>
+</html>
